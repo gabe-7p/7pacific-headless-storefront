@@ -59,7 +59,7 @@ app/
   components/
     layout/      Header, Footer, PageLayout, Aside, Announcement, BodyRoot
     analytics/   Trackers (route-driven publishers to the Shopify analytics bus, `useCartViewed`, and the PostHog and Meta Pixel destination registrations)
-    cart/        CartDrawer (the Aside drawer, the openCart target), useCartDrawer.ts (the drawer's open/close hook), CartMain / CartLineItem / CartSummary
+    cart/        CartDrawer (the Aside drawer, the openCart target), useCartDrawer.ts (the drawer's open/close hook), CartMain / CartLineItem / CartSummary / FreeShippingProgress (the bar over the lines)
     product/     PDP components (ProductForm, SegmentedCell, ColorSwatches, TechStack, …)
     collection/  ProductCard, LoadMore
     home/        homepage sections
@@ -72,7 +72,7 @@ app/
     oxygen.ts       the `oxygenContext` key: env + sub-request cache + waitUntil, set by server.ts
     cart.server.ts  the `/api/cart` handlers · cart.ts the client store (`CartProvider`, `useCart`, `useCartForm`, `isOptimisticLine`, `nextDiscountCodes`) · cart.fixtures.ts test-only builders + `createCartStoreMock`
     fragments.ts    shared gql fragments + chrome queries · http.ts `notFound`, `unavailable`, `describeRouteError`, `deferQuery`
-    i18n.ts         MARKET, MONEY_LOCALE, DATE_LOCALE · money.ts price formats (`brand` / `compact` / `cart`)
+    i18n.ts         MARKET, MONEY_LOCALE, DATE_LOCALE · money.ts price formats (`brand` / `compact` / `cart`) · freeShipping.ts the cart's progress toward `BRAND.shipping.threshold`
     discountLinks.ts creator discount links (`/discount/:code` landing URL, the `?discount=` hand-off) · discountLinks.server.ts puts the code on the cart (runbooks/creator-links.md)
     urls.ts         every URL shape · shopifyFiles.ts Shopify Files CDN helpers + the `FilesImage`/`ContentMedia` content types · imageSizes.ts `sizes` presets for common/Image
     seo.ts          page-title format, `buildMeta()` · sitemap.ts the sitemaps · robots.ts `/robots.txt` · gid.ts `gidNumericId` · csp.ts + nonce.tsx the CSP header and nonce
