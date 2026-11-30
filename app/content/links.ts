@@ -40,8 +40,9 @@ export const HOME_GRID_PRODUCTS = {
 } as const;
 
 export const STORE_LINKS = {
-  /** Every product, in merchandised order — the header's (fallback) Shop and
-      the homepage's general shop CTAs (hero "Shop the kit", the Name/Spec
+  /** Every product, in merchandised order — the header's (fallback) Shop, the
+      empty cart's "Shop Collections", the /cart page's "Continue shopping",
+      and the homepage's general shop CTAs (hero "Shop the kit", the Name/Spec
       banner's "Shop All //", the Chase the Numbers card). */
   shopAll: collectionUrl(HANDLES.shopAllCollection),
   /** Core Values card CTAs ("Shop tees" / "Shop shorts"). */
@@ -57,8 +58,8 @@ export const STORE_LINKS = {
   /** The First Light collection grid — every "shop First Light" CTA (the
       homepage teaser card, the drop page closer). */
   firstLightCollection: collectionUrl(HANDLES.firstLightCollection),
-  /** The BASELINE collection grid — the homepage "Shop Baseline V01" card, the
-      Baseline drop page closer, and the cart's "Continue shopping". */
+  /** The BASELINE collection grid — the homepage "Shop Baseline V01" card and
+      the Baseline drop page closer. */
   baselineCollection: collectionUrl(HANDLES.baselineCollection),
   /** The /drops/first-light pieces grid. */
   shopQuarterzipBattleshipGray: productUrl('daybreak-quarterzip-battleship-gray'),

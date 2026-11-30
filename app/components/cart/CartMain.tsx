@@ -1,5 +1,6 @@
 import { CartLineItem } from '~/components/cart/CartLineItem';
 import { CartSummary } from '~/components/cart/CartSummary';
+import { FreeShippingProgress } from '~/components/cart/FreeShippingProgress';
 import { useCartDrawer } from '~/components/cart/useCartDrawer';
 import { Cta } from '~/components/common/Cta';
 import { CART_COPY } from '~/content/cart';
@@ -38,7 +39,16 @@ export const CartMain = ({ layout }: { layout: CartLayout }) => {
       <p id="cart-lines" className="sr-only">
         Line items
       </p>
-      <div className={layout === 'page' ? 'lg:flex-1' : 'flex-1 overflow-y-auto px-5'}>{list}</div>
+      {/* Above the lines. In the drawer it sits outside the scroll area, so it
+          stays in view however long the cart gets; on /cart it heads the lines
+          column. */}
+      {cartHasItems && layout === 'aside' && (
+        <FreeShippingProgress className="border-border-subtle border-b px-5 py-4" />
+      )}
+      <div className={layout === 'page' ? 'lg:flex-1' : 'flex-1 overflow-y-auto px-5'}>
+        {cartHasItems && layout === 'page' && <FreeShippingProgress className="mb-6" />}
+        {list}
+      </div>
       {cartHasItems && <CartSummary layout={layout} />}
     </div>
   );
@@ -49,14 +59,8 @@ const CartEmpty = ({ layout }: { layout: CartLayout }) => {
   return (
     <div className={layout === 'aside' ? 'px-5 py-10' : 'py-16 text-center'}>
       <p className="text-sm text-support">{MICROCOPY.emptyCart}</p>
-      <Cta
-        to={STORE_LINKS.baselineCollection}
-        onClick={close}
-        prefetch="viewport"
-        size="sm"
-        className="mt-4"
-      >
-        {CART_COPY.shopCta}
+      <Cta to={STORE_LINKS.shopAll} onClick={close} prefetch="viewport" size="sm" className="mt-4">
+        {CART_COPY.emptyCartCta}
       </Cta>
     </div>
   );

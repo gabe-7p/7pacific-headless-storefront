@@ -4,7 +4,7 @@
  * here; the guidelines page is the source of truth.
  */
 export const MICROCOPY = {
-  emptyCart: "Cart's empty. Try the new drop.",
+  emptyCart: 'Looking for gear to train in?',
   notFound: '404. We took a wrong turn at Lands End. Try the homepage.',
   /** The 404's button back to the homepage. */
   notFoundCta: 'Homepage',

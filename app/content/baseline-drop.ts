@@ -6,7 +6,6 @@
  */
 
 import type { MediaSlotSource } from '~/components/common/MediaSlot';
-import { CART_COPY } from '~/content/cart';
 import { PRODUCT_PRICES, STORE_LINKS } from '~/content/links';
 import { BEHIND_THE_BUILD_VIDEO_ID } from '~/content/media';
 import { filesImage, shopifyVideo, shopifyVideoThumbnail } from '~/lib/shopifyFiles';
@@ -193,6 +192,6 @@ only three pieces you need to get to work.',
     eyebrow: 'ED. 01 · Live now',
     headingLines: ['Set your baseline.', 'Then beat it.'],
     body: 'Height, pace, load, rounds. Whatever number you’re chasing, chase it in gear that was tested chasing the same thing.',
-    cta: { label: CART_COPY.shopCta, href: STORE_LINKS.baselineCollection },
+    cta: { label: 'Shop the drop', href: STORE_LINKS.baselineCollection },
   },
 } as const;

@@ -40,6 +40,7 @@ export const CartSummary = ({ layout }: { layout: CartLayout }) => {
       <p id="cart-summary" className="sr-only">
         {CART_COPY.summaryLabel}
       </p>
+      <p className="mb-3 text-xs text-support">{CART_COPY.returnsNote}</p>
       <div className="flex items-baseline justify-between" aria-busy={totalsPending}>
         {/* Live's drawer letterspaces the label; the /cart page keeps it plain. */}
         <span className={cn('text-sm', layout === 'aside' && SEGMENT_LABEL)}>Subtotal</span>
@@ -57,8 +58,6 @@ export const CartSummary = ({ layout }: { layout: CartLayout }) => {
         </div>
       )}
 
-      {/* Live puts the disclaimer above the checkout button. */}
-      <p className="mt-3 text-center text-xs text-support">{CART_COPY.disclaimer}</p>
       <CartCheckoutActions layout={layout} />
     </div>
   );

@@ -5,10 +5,20 @@
 export const CART_COPY = {
   /** The drawer heading and the page `<h1>`. */
   title: 'Cart',
-  /** The empty cart's CTA (also the Baseline drop closer's). */
-  shopCta: 'Shop the drop',
+  /** The empty cart's CTA, to the full shop (the header's Shop). */
+  emptyCartCta: 'Shop Collections',
   continueShopping: 'Continue shopping',
-  disclaimer: 'Shipping, taxes, and discount codes calculated at checkout.',
+  /** The summary's one reassurance line, above the subtotal. */
+  returnsNote: 'Free returns and exchanges',
+  /**
+   * The free-shipping progress line (`cart/FreeShippingProgress`). The amount
+   * left renders between `before` and `after` through `Price`.
+   */
+  freeShipping: {
+    before: "You're",
+    after: 'away from free shipping',
+    reached: "You've unlocked free shipping",
+  },
   /** The summary region's accessible name. */
   summaryLabel: 'Summary',
   /** The applied-codes row label. */

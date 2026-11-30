@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CartSummary } from '~/components/cart/CartSummary';
+import { CART_COPY } from '~/content/cart';
 import type { CartData } from '~/lib/cart';
 import { buildCartCost, buildCartState, buildPending } from '~/lib/cart.fixtures';
 
@@ -48,6 +49,15 @@ describe('CartSummary', () => {
     expect(screen.getByText('Subtotal')).toBeTruthy();
     expect(screen.getByText('$158.00')).toBeTruthy();
     expect(screen.getByRole('link', { name: /checkout/i }).getAttribute('href')).toBe(CHECKOUT_URL);
+  });
+
+  it('states free returns and exchanges above the subtotal, in place of the checkout disclaimer', () => {
+    state = cartState();
+    renderSummary('aside');
+    const note = screen.getByText(CART_COPY.returnsNote);
+    const subtotal = screen.getByText('Subtotal');
+    expect(note.compareDocumentPosition(subtotal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/calculated at checkout/i)).toBeNull();
   });
 
   it('names the summary region', () => {

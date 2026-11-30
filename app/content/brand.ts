@@ -7,7 +7,7 @@
 import { STORE_LINKS } from '~/content/links';
 import { instagramProfileUrl, pageUrl } from '~/lib/urls';
 
-/** Free shipping starts here (USD) — the announcement and the default meta description both quote it. */
+/** Free shipping starts here (USD) — the announcement, the default meta description and the cart's progress bar all read it. */
 const FREE_SHIPPING_THRESHOLD = 150;
 
 type SocialPlatform = 'Instagram';

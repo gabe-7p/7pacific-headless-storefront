@@ -6,9 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CartMain } from '~/components/cart/CartMain';
 import { Aside } from '~/components/layout/Aside';
+import { CART_COPY } from '~/content/cart';
+import { STORE_LINKS } from '~/content/links';
 import { MICROCOPY } from '~/content/microcopy';
 import type { CartData } from '~/lib/cart';
-import { buildCartLine, buildCartState } from '~/lib/cart.fixtures';
+import { buildCartCost, buildCartLine, buildCartState } from '~/lib/cart.fixtures';
 
 // The cart store is mocked at the hook boundary: `useCart(selector)` reads a
 // fixture state the test sets, `useCartForm` returns inert form bindings.
@@ -54,8 +56,35 @@ describe('CartMain', () => {
     state = buildCartState({ lines: { nodes: [] }, totalQuantity: 0 });
     renderCart('aside');
     expect(screen.getByText(MICROCOPY.emptyCart)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /shop the drop/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: CART_COPY.emptyCartCta }).getAttribute('href')).toBe(
+      STORE_LINKS.shopAll
+    );
     expect(screen.queryByText('Subtotal')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('heads a cart under the threshold with the amount left and a to-scale bar', () => {
+    state = buildCartState({
+      lines: { nodes: [line('gid://shopify/CartLine/1', 'AIRRAIL 6" PERFORMANCE SHORTS')] },
+      totalQuantity: 1,
+      cost: buildCartCost('79.0'),
+    });
+    renderCart('aside');
+    const bar = screen.getByRole('progressbar', { name: /away from free shipping/i });
+    expect(bar.textContent).toBe('');
+    expect(bar.getAttribute('value')).toBe('53');
+    expect(screen.getByText('$71')).toBeTruthy();
+  });
+
+  it('fills the bar and says so once the cart clears the threshold', () => {
+    state = buildCartState({
+      lines: { nodes: [line('gid://shopify/CartLine/1', 'AIRRAIL 6" PERFORMANCE SHORTS')] },
+      totalQuantity: 2,
+      cost: buildCartCost('158.0'),
+    });
+    renderCart('page');
+    const bar = screen.getByRole('progressbar', { name: CART_COPY.freeShipping.reached });
+    expect(bar.getAttribute('value')).toBe('100');
   });
 
   it('renders the line list and the summary when the cart has lines', () => {
