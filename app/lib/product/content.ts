@@ -13,9 +13,9 @@ export const isEditionStatus = (value: string): value is EditionStatus =>
 export type ProductDetailCard = { imageUrl: string; caption: string; subcaption: string };
 
 /**
- * The Spec Card (`custom.spec_card`) — the locked seven-field PDP device from
- * the brand guidelines (Fabric / Weight / Use / Seams / Pockets / Fit /
- * Origin). Every field is optional: a missing value (e.g. an unweighed piece)
+ * The Spec Card (`custom.spec_card`) — the locked PDP device from the brand
+ * guidelines (Weight / Use / Seams / Pockets / Fit / Origin). The metafield may
+ * also carry `fabric`, which the card no longer renders (see SpecCard.tsx). Every field is optional: a missing value (e.g. an unweighed piece)
  * omits its row — values are never invented in code.
  */
 export type SpecCardData = Partial<

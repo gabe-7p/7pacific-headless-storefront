@@ -1,9 +1,12 @@
 import { SpecLine } from '~/components/common/SpecLine';
 import type { SpecCardData } from '~/lib/product/content';
 
-/** The locked field order from the guidelines — never re-sort. */
+/**
+ * The locked field order from the guidelines — never re-sort. `fabric` is
+ * deliberately not rendered (PDP condensing, Nov 2026): the metafield may still
+ * carry it, it just isn't shown.
+ */
 const SPEC_ROWS = [
-  ['Fabric', 'fabric'],
   ['Weight', 'weight'],
   ['Use', 'use'],
   ['Seams', 'seams'],
@@ -20,7 +23,7 @@ export const SpecCard = ({ data }: { data: SpecCardData }) => {
   const rows = SPEC_ROWS.filter(([, key]) => data[key]);
   if (rows.length === 0) return null;
   return (
-    // Compact by design: seven rows sit inside the 500px buy card, so the
+    // Compact by design: six rows sit inside the 500px buy card, so the
     // device stays a reference strip rather than dominating the card.
     <dl className="border-border-subtle divide-border-subtle my-2 divide-y border-y font-mono text-2xs">
       {rows.map(([label, key]) => (
