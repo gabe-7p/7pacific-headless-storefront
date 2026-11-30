@@ -17,10 +17,10 @@ const FULL = {
 };
 
 describe('SpecCard', () => {
-  it('renders the seven fields in the locked order', () => {
+  it('renders the six fields in the locked order, without Fabric', () => {
     const { container } = render(<SpecCard data={FULL} />);
     const labels = Array.from(container.querySelectorAll('dt')).map((dt) => dt.textContent);
-    expect(labels).toEqual(['Fabric', 'Weight', 'Use', 'Seams', 'Pockets', 'Fit', 'Origin']);
+    expect(labels).toEqual(['Weight', 'Use', 'Seams', 'Pockets', 'Fit', 'Origin']);
   });
 
   it('omits rows without a value instead of inventing them (no measured weight → no WEIGHT row)', () => {
@@ -28,7 +28,7 @@ describe('SpecCard', () => {
     const { container } = render(<SpecCard data={withoutWeight} />);
     const labels = Array.from(container.querySelectorAll('dt')).map((dt) => dt.textContent);
     expect(labels).not.toContain('Weight');
-    expect(labels).toHaveLength(6);
+    expect(labels).toHaveLength(5);
   });
 
   it('renders nothing for an empty spec object', () => {
