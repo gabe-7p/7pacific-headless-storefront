@@ -17,6 +17,7 @@ import { Recommendations } from '~/components/product/Recommendations';
 import { SpecCard } from '~/components/product/SpecCard';
 import { StickyAddToCart } from '~/components/product/StickyAddToCart';
 import { TechStack } from '~/components/product/TechStack';
+import { getSizeGuide } from '~/content/size-guide';
 import { deferQuery, notFound } from '~/lib/http';
 import { IMAGE_SIZES } from '~/lib/imageSizes';
 import { getColorSwatches } from '~/lib/product/colors';
@@ -201,6 +202,7 @@ const ProductPage = () => {
                 swatches={getColorSwatches(product.colorSiblings)}
                 currentHandle={product.handle}
                 selectedOptions={selectedVariant?.selectedOptions}
+                sizeGuide={getSizeGuide(product.productType)}
               />
               {/* The fit line moves into the Spec Card's FIT row when a spec
                   card exists — don't render it twice. */}

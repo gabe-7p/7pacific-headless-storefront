@@ -88,7 +88,7 @@ The image rule is not just a bandwidth nicety. A bare `<img>` pointing at a full
 
 `common/MediaSlot` complies: its `kind: 'image'` source is a `FilesImage`, so a content file states the file's intrinsic `width`/`height` (read off the file, not the old `?width=` value) and each caller passes `sizes`. Three things about it bite. `Image` goes fluid only through `data`, since `src` plus a numeric `width` selects fixed mode, which is why `MediaSlot` hands it `data`. The box stays on a wrapper div and the image fills it, because `Image`'s inline ratio would otherwise beat the responsive `aspect-*` flips. And the candidates are not cropped to the box: one CDN crop can't serve a box that changes ratio, and `crop` has no equivalent of `FOCUS.upper`, so `object-cover` and `FOCUS` choose the window. A source wider than its box therefore paints up to 12.5% wider than its box (a 3:2 file in a 4:3 cell), so `sizes` should state the painted width, as `OurStory`'s mounted photos do; the ladder's rounding does not reliably cover the gap.
 
-To cap a slot's largest candidate below the source, pass the cap as `data.width` (the size guide: 3975px source, 1200px cap, so `560`/`1120` and no 3x). The only bare `<img>` left are `common/Logo` and `product/TechStack`, which render bundled SVGs from `~/assets` with no CDN ladder to apply.
+To cap a slot's largest candidate below the source, pass the cap as `data.width`: no candidate is generated past it. The only bare `<img>` left are `common/Logo` and `product/TechStack`, which render bundled SVGs from `~/assets` with no CDN ladder to apply.
 
 ## Videos: `LazyVideo` below the fold, a plain `<video autoPlay>` in the first viewport
 

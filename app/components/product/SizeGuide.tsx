@@ -19,7 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '~/components/ui/sheet';
-import { SIZE_GUIDE } from '~/content/size-guide';
+import { SIZE_GUIDE_COPY, type SizeGuideData } from '~/content/size-guide';
 import { cn } from '~/lib/cn';
 
 /** Imperial first — the storefront is US-only for v1. */
@@ -42,6 +42,9 @@ const UNIT_CELL = cn(SEGMENT_CELL, 'cursor-pointer px-6 py-2');
  * on mobile: at 13px the widest range (36.5 - 38.5) fills a full-bleed column
  * edge to edge, so neighbouring cells visually run together.
  */
+/** The drawer's width at `sm` and up, which the diagram is served at. */
+const PANEL_WIDTH = 560;
+
 const DATA_CELL = 'py-3 text-center font-mono text-2xs text-ink sm:text-[13px]';
 
 /**
@@ -50,12 +53,15 @@ const DATA_CELL = 'py-3 text-center font-mono text-2xs text-ink sm:text-[13px]';
  * measurement table (imperial/metric) and the how-to-measure explainer.
  *
  * Composes `Sheet` directly — see ui-components.md → Drawers. Open state stays
- * local: the cart drawer can't be opened alongside it.
+ * local: the cart drawer can't be opened alongside it. The guide is the
+ * product type's (`getSizeGuide` in `content/size-guide.ts`).
  */
-export const SizeGuide = () => {
+export const SizeGuide = ({ guide }: { guide: SizeGuideData }) => {
   const [unit, setUnit] = useState<Unit>('in');
-  const { columns, howToMeasure, title, units } = SIZE_GUIDE;
+  const { title, sizeColumn, howToMeasureHeading } = SIZE_GUIDE_COPY;
+  const { columns, howToMeasure, units } = guide;
   const { image } = howToMeasure;
+  const columnHeads = [sizeColumn, ...columns];
 
   return (
     <Sheet>
@@ -100,7 +106,7 @@ export const SizeGuide = () => {
               </button>
             ))}
           </div>
-          {/* `table-fixed` keeps the three measurement columns equal as the
+          {/* `table-fixed` keeps the measurement columns equal as the
               numbers change between units. */}
           <table className="w-full table-fixed border border-ink">
             <caption className="sr-only">
@@ -108,7 +114,7 @@ export const SizeGuide = () => {
             </caption>
             <thead>
               <tr className="border-b border-border-subtle">
-                {columns.map((column, index) => (
+                {columnHeads.map((column, index) => (
                   <th
                     key={column}
                     scope="col"
@@ -131,25 +137,28 @@ export const SizeGuide = () => {
                   <th scope="row" className={cn(SPEC_LINE_CLASS, 'py-3 font-normal text-ink')}>
                     {row.size}
                   </th>
-                  <td className={DATA_CELL}>{row.chest}</td>
-                  <td className={DATA_CELL}>{row.waist}</td>
-                  <td className={DATA_CELL}>{row.hip}</td>
+                  {row.values.map((value, index) => (
+                    <td key={columns[index]} className={DATA_CELL}>
+                      {value}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
           <div>
             <Heading as="h3" size="none" variant="caps" className="text-xs tracking-caps">
-              {howToMeasure.heading}
+              {howToMeasureHeading}
             </Heading>
             <p className="mt-3 text-xs leading-relaxed text-support">{howToMeasure.body}</p>
           </div>
-          {/* Fixed mode at the panel width; `data` carries the ladder's cap. */}
+          {/* Fixed mode at the panel width; `data.width` (the source) tops the
+              ladder. The height keeps each photo's own ratio. */}
           <Image
-            data={{ url: image.src, width: howToMeasure.imageMaxWidth }}
+            data={{ url: image.src, width: image.width }}
             alt={image.alt}
-            width={560}
-            height={700}
+            width={PANEL_WIDTH}
+            height={Math.round((PANEL_WIDTH * image.height) / image.width)}
             className="w-full"
           />
           <dl className="my-2 space-y-4">

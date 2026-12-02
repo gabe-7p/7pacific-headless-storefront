@@ -11,6 +11,7 @@ import {
   SEGMENT_SELECTED,
 } from '~/components/product/SegmentedCell';
 import { SizeGuide } from '~/components/product/SizeGuide';
+import type { SizeGuideData } from '~/content/size-guide';
 import { cn } from '~/lib/cn';
 import { isPlainActivation } from '~/lib/events';
 import type { ColorSwatch } from '~/lib/product/colors';
@@ -37,7 +38,7 @@ const OptionLabel = ({ children, action }: { children: string; action?: ReactNod
  * out; products with no real size option (e.g. the hat) render a single "One
  * Size" cell.
  */
-const SizeOptions = () => {
+const SizeOptions = ({ sizeGuide }: { sizeGuide: SizeGuideData | null }) => {
   const { options, register } = useProductForm();
   const { search } = useLocation();
 
@@ -63,8 +64,11 @@ const SizeOptions = () => {
           <div key={option.name}>
             {/* The size guide rides the first option's label row — the live
                 range is one option (Size) per product. It stays off the One
-                Size branch above, where an S-XL body chart would mislead. */}
-            <OptionLabel action={index === 0 ? <SizeGuide /> : undefined}>
+                Size branch above, where an S-XL body chart would mislead, and
+                off any product type without a guide. */}
+            <OptionLabel
+              action={index === 0 && sizeGuide ? <SizeGuide guide={sizeGuide} /> : undefined}
+            >
               {option.name}
             </OptionLabel>
             <div className="flex w-full">
@@ -149,10 +153,12 @@ export const ProductForm = ({
   swatches,
   currentHandle,
   selectedOptions,
+  sizeGuide,
 }: {
   swatches: Array<ColorSwatch>;
   currentHandle: string;
   selectedOptions?: Array<SelectedOption>;
+  sizeGuide: SizeGuideData | null;
 }) => (
   <>
     <div className="mt-4">
@@ -166,7 +172,7 @@ export const ProductForm = ({
       />
     </div>
     <div className="mt-4">
-      <SizeOptions />
+      <SizeOptions sizeGuide={sizeGuide} />
     </div>
   </>
 );
