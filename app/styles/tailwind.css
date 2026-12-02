@@ -1,12 +1,7 @@
 /**
- * Configure Tailwind v4 in this file using CSS variables and directives:
- * https://tailwindcss.com/docs/v4-beta#css-first-configuration
- *
- * Brand design tokens (colors, fonts) are added in their own `@theme` block by
- * the brand-migration work. The blocks below are the shadcn/ui primitive tokens
- * (see ADR 0006 / .claude/rules/ui-components.md) — they back the generated
- * components in app/components/ui/ and don't collide with the `--color-*` brand
- * names. Keep both; don't clobber one with the other.
+ * Tailwind v4 CSS-first configuration. Brand tokens live in the `@theme` block
+ * below; the shadcn/ui primitive tokens (ADR 0006) back app/components/ui/ and
+ * don't collide with the `--color-*` brand names. Keep both.
  */
 
 @import 'tailwindcss';
@@ -20,28 +15,22 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
-@custom-variant dark (&:is(.dark *));
-
 /* shadcn/ui base variables, aligned to the Meridian on Carbon brand palette
  * (values reference the brand tokens defined in the @theme block below) so the
  * generated primitives in app/components/ui/ sit on the same field as the rest
- * of the site. --secondary/--muted/--accent are a Zinc-into-Court mix so
- * ghost/hover states stay visible on a Court page field. */
+ * of the site. --secondary/--muted/--accent share --color-panel (a Zinc-into-
+ * Court mix) so ghost/hover states stay visible on a Court page field. */
 :root {
-  --radius: 0.625rem;
+  --radius: var(--radius-brand);
   --background: var(--color-court);
   --foreground: var(--color-carbon);
-  --card: var(--color-court);
-  --card-foreground: var(--color-carbon);
-  --popover: var(--color-court);
-  --popover-foreground: var(--color-carbon);
   --primary: var(--color-carbon);
   --primary-foreground: var(--color-court);
-  --secondary: color-mix(in srgb, var(--color-zinc) 35%, var(--color-court));
+  --secondary: var(--color-panel);
   --secondary-foreground: var(--color-carbon);
-  --muted: color-mix(in srgb, var(--color-zinc) 35%, var(--color-court));
+  --muted: var(--color-panel);
   --muted-foreground: var(--color-graphite);
-  --accent: color-mix(in srgb, var(--color-zinc) 35%, var(--color-court));
+  --accent: var(--color-panel);
   --accent-foreground: var(--color-carbon);
   --destructive: oklch(0.577 0.245 27.325);
   --border: var(--color-zinc);
@@ -49,39 +38,15 @@
   --ring: var(--color-graphite);
 }
 
-/* Night Session: Carbon becomes the field, Court becomes type. */
-.dark {
-  --background: var(--color-carbon);
-  --foreground: var(--color-court);
-  --card: var(--color-carbon);
-  --card-foreground: var(--color-court);
-  --popover: var(--color-carbon);
-  --popover-foreground: var(--color-court);
-  --primary: var(--color-court);
-  --primary-foreground: var(--color-carbon);
-  --secondary: var(--color-graphite-night);
-  --secondary-foreground: var(--color-court);
-  --muted: var(--color-graphite-night);
-  --muted-foreground: var(--color-zinc);
-  --accent: var(--color-graphite-night);
-  --accent-foreground: var(--color-court);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: var(--color-graphite-night);
-  --input: var(--color-graphite-night);
-  --ring: var(--color-zinc);
-}
-
 @theme inline {
+  /* --radius is 2px, so --radius-sm and --radius-md resolve to 0: a generated
+   * `rounded-sm` or `rounded-md` renders square. --radius-lg is 2px. */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -104,55 +69,93 @@
  */
 @theme {
   /* The three-face brand stack (7PA-228, Brand Guidelines → 03 Typography):
-   * display = Archivo Condensed Bold (ALL CAPS, the only display weight),
-   * sans = Inter (body + UI), mono = JetBrains Mono (every number, price,
-   * spec, and edition device). Hierarchy comes from size contrast (4:1–5:1),
-   * never weight. */
+   * display = Archivo Condensed Medium — 500 is the only display weight
+   * (Gabe's override of the guidelines' Bold), ALL CAPS; sans = Inter
+   * (body + UI); mono = JetBrains Mono (every number, price, spec, and
+   * edition device). Hierarchy comes from size contrast (4:1–5:1), never
+   * weight. */
   --font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
   --font-display--font-variation-settings: 'wdth' 75; /* Archivo Condensed */
+  /* Campaign faces — two more cuts of the same Archivo variable file, for
+   * drop/campaign pages only (see ui-components.md → Terminology for the
+   * scoped weight/usage exception): "Archivo Narrow" (wdth 87.5, section
+   * titles at 450 via Heading's campaign variant) and full-width Archivo
+   * (wdth 100, oversized stat figures at Light). wdth is pinned on both so
+   * neither inherits an ancestor's width axis. */
+  --font-display-narrow: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
+  --font-display-narrow--font-variation-settings: 'wdth' 87.5;
+  --font-archivo: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-archivo--font-variation-settings: 'wdth' 100;
   --font-sans: 'Inter Variable', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
+  /* The ONE corner radius: buttons, dialogs, the swatch tooltip. */
+  --radius-brand: 2px;
+
+  /* The campaign title weight (Heading's campaign variant). */
+  --font-weight-campaign: 450;
+
   /* Brand tracking scale — caps always track wider than default, body stays
-   * at 0. `tracking-caps` (+0.08em, nav/CTAs/edition numbers) and
-   * `tracking-spec` (+0.1em, mono spec strips) are the two load-bearing
-   * values called out by the guidelines. */
+   * at 0. `tracking-caps` and `tracking-spec` are the two load-bearing values. */
   --tracking-hero: -0.005em; /* hero display headlines */
   --tracking-header: 0.01em; /* section headers */
   --tracking-product: 0.04em; /* product names */
   --tracking-caps: 0.08em; /* caps UI: nav, CTAs, edition numbers */
   --tracking-spec: 0.1em; /* JetBrains Mono spec strips */
+  --tracking-segment: 0.3em; /* live's segmented cells and their labels */
+
+  /* The two steps under text-xs. No --line-height pair on purpose: they inherit
+   * their leading, as the arbitrary sizes they replace did. */
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-3xs: 0.625rem; /* 10px */
+
+  /* Live's Impulse theme breaks at 769/1025 (its media queries use max-width,
+   * so 768/1024 belong to the SMALLER tier — iPad portrait stacks), one past
+   * Tailwind's md/lg. `impulse:`/`impulse-lg:` are those tiers; don't reach
+   * for md:/lg: on surfaces that must flip exactly where live does. They are px,
+   * and Tailwind sorts breakpoints by unit, then width, so they emit ahead of
+   * every rem breakpoint and lose to a narrower one on the same property:
+   * `impulse:` to sm, hero-sm or md, `impulse-lg:` to those plus banner and lg. */
+  --breakpoint-impulse: 769px;
+  --breakpoint-impulse-lg: 1025px;
+  /* Where the error pages drop their side gutter (1440px). In rem on purpose:
+   * Tailwind sorts breakpoints by unit, then width, so a px value would emit
+   * ahead of `md:` and lose to it. */
+  --breakpoint-gutterless: 90rem;
+  --breakpoint-hero-sm: 35rem; /* 560px: where the homepage headline steps up */
+  --breakpoint-banner: 53.75rem; /* 860px: where the Name/Spec cells step up */
 
   /* The "Meridian on Carbon" palette (Brand Guidelines → 03 Color Palette,
    * rev. Jul 2026), with target usage weights: Court 50% · Carbon 27% ·
    * Graphite 10% · Zinc 8% · Ember 5%. Graphite carries ALL secondary text —
    * opacity-faded Carbon is banned. Zinc is structure only (hairlines,
    * dividers, borders, disabled) — never type on a light field. Ember is
-   * strictly rationed — it appears ONCE per page (enforced surface-by-surface
-   * in 7PA-230). New surfaces must use these names; never invent a hex. */
+   * strictly rationed — it appears ONCE per page. Never invent a hex. */
   --color-court: #f4f5f4; /* bright gallery white field — never warm cream */
   --color-carbon: #0f1518; /* near-black anchor with a faint blue undertone */
   --color-graphite: #4e5052; /* ALL secondary text, captions, mono attributes */
   --color-zinc: #c9cacb; /* hairlines, dividers, borders, disabled — never type */
   --color-ember: #c8431e; /* the earned moment — clay court, not traffic cone */
 
-  /* Night Session (dark surfaces only — drops, campaigns, night content):
-   * Carbon becomes the field, Court becomes type, and these two shift. */
+  /* Night Session (dark surfaces only): Graphite shifts. */
   --color-graphite-night: #363a3f; /* hairlines/structure on a Carbon field */
-  --color-ember-night: #e14e23; /* Ember burns brighter on Carbon */
 
   /* Role tokens — what a color MEANS, chained onto the palette above.
-   * Components reference ROLES (bg-field, text-ink, text-support,
-   * border-subtle, + their -night variants on dark surfaces), never raw
-   * palette names — so a future palette revision edits this file only.
-   * Raw palette utilities are reserved for the rare case where the specific
-   * color is the point (justify with a comment at the call site). */
+   * Components reference roles, never raw palette names (CLAUDE.md › Brand
+   * single-sources). */
   --color-field: var(--color-court); /* the light page ground & light surfaces */
   --color-field-night: var(--color-carbon); /* dark sections, badges, fills */
   --color-ink: var(--color-carbon); /* primary type & strong borders on light */
   --color-ink-night: var(--color-court); /* primary type on dark */
   --color-support: var(--color-graphite); /* secondary type on light */
   --color-support-night: var(--color-zinc); /* secondary/muted type on dark */
+  /* Washes over photography (common/Scrim, the gradient scrims). Pure black, off
+   * the palette on purpose: a scrim darkens media, it is never a surface or type. */
+  --color-scrim: #000;
+  /* Form error text (common/FieldError). On the support tier, not Ember: Ember
+   * is rationed to one moment per page, and an error line can't claim it. */
+  --color-error: var(--color-support);
+  --color-error-night: var(--color-support-night);
 
   /* Semantic surface tokens — chained onto the palette above so every hex
    * lives exactly once. */
@@ -164,16 +167,18 @@
   --color-footer-text: var(--color-court);
   --color-brand: var(--color-ember); /* primary CTA / accent */
   --color-brand-text: var(--color-court);
-  --color-savings: var(--color-ember); /* no separate sale red; we don't run sales */
-  --color-cart-dot: var(
-    --color-carbon
-  ); /* the header renders on every page, and Ember is rationed to one moment per page (7PA-230) */
+  /* The header renders on every page, and Ember is rationed to one moment per page. */
+  --color-cart-dot: var(--color-carbon);
   --color-border-subtle: var(--color-zinc); /* the hairline color on light */
   --color-border-subtle-night: var(--color-graphite-night); /* hairlines on a Carbon field */
   /* Subtle Zinc-tinted panel for surfaces that must read as a card ON the
    * Court page field (light tenet card, desktop cart summary). Composed from
    * palette tokens — never invent a hex. */
   --color-panel: color-mix(in srgb, var(--color-zinc) 35%, var(--color-court));
+  /* Pending media slots (common/MediaSlot) — full Zinc so an empty slot
+   * visibly reads as "asset coming" on the Court field; the faint --color-panel
+   * mix disappears next to it. */
+  --color-media-placeholder: var(--color-zinc);
 
   /* Homepage tenet cards */
   --color-tenet-dark: var(--color-carbon);
@@ -183,8 +188,7 @@
 
   /* Homepage Name/Spec banner marquee — rightward (content moves
      left-to-right). The cell set is duplicated in the track, so -50% → 0
-     loops seamlessly. 66.5s = the approved 50s slowed 10% three times
-     (Gabe 2026-07-24). */
+     loops seamlessly. */
   --animate-marquee-right: marquee-right 85s linear infinite;
 
   @keyframes marquee-right {
@@ -208,6 +212,60 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  /* Drop countdown caret — a macOS-style text-insertion cursor that flicks
+     once (half a second on, then off) when a number redraws, then rests
+     hidden until the next change. The caller re-mounts the element, keyed on
+     the changed value, to replay it — so the ticking seconds column reads as
+     a steady 1Hz caret. */
+  --animate-caret-blink: caret-blink 1s linear forwards;
+
+  @keyframes caret-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Live-status dot ping — a thin ring expands out of the dot and dissolves,
+     then rests until the next sweep ("signal live", e.g. the FIRST LIGHT
+     eyebrow dot while its countdown runs). Goes on an absolutely-positioned
+     ring element over a static dot; the dot itself never moves. Hide the
+     ring under motion-reduce. */
+  --animate-radar-ping: radar-ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes radar-ping {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: scale(2.5);
+    }
+  }
+
+  /* Mono-readout type-on — the line reveals left-to-right in character steps
+     (a GPS acquiring its fix), then rests (the 404 coordinates line).
+     clip-path, not width, so the line's space is reserved and nothing below
+     shifts. The step count approximates the string length so the reveal reads
+     per-character; a few characters' drift is invisible. Pair with
+     motion-reduce:animate-none — the un-animated state is fully visible. */
+  --animate-type-on: type-on 0.6s steps(30, end) both;
+
+  @keyframes type-on {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
     }
   }
 
@@ -255,47 +313,49 @@
 }
 
 /**
- * Brand layout & motion constants — the single source of truth for page width,
- * the top-bar heights, and the signature easing. Consumed via Tailwind
- * arbitrary values, e.g. `max-w-[var(--page-max)]`, `h-[var(--header-h)]`,
- * `top-[var(--announcement-h)]`, `ease-[var(--ease-brand)]`. Change a value here
- * and every consumer follows — the sticky topbar offsets itself by
- * `--announcement-h` so the announcement scrolls away while the header pins.
+ * Brand layout & motion constants (page width, top-bar heights, easing), used
+ * as `max-w-(--page-max)`, `h-(--header-h)`, `ease-(--ease-brand)`. The
+ * announcement and the header pin together at the top, so anything sticky
+ * beneath them clears `--topbar-h`.
  */
 :root {
   --page-max: 1400px;
-  --header-h: 4.5rem; /* 72px — trimmed from live's 92px Impulse header; the rebrand nav wants a tighter bar */
-  --announcement-h: 1.75rem; /* 28px — bumped back to live's height for the static bar (Gabe 2026-07-24) */
+  --page-narrow: 60rem; /* contact and generic content pages */
+  --page-cart: 1100px;
+  --header-h: 3.375rem; /* 54px */
+  --announcement-h: 1.75rem; /* 28px */
+  --topbar-h: calc(var(--header-h) + var(--announcement-h)); /* pinned announcement + header */
+  --hero-min-h: 34rem; /* common/HeroShell */
+  --hero-min-h-md: 44rem;
   --ease-brand: cubic-bezier(0.165, 0.84, 0.44, 1);
+  /* Film grain for night-surface photography (Our Story "The File"): a tiled
+     160px fractal-noise SVG, laid over a photo as `bg-[image:var(--grain)]`
+     at ~7% opacity with mix-blend-overlay. Grain is part of the brand's photo
+     direction (direct flash, grain, motion blur); keep it on photos only,
+     never under body copy. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* The file's ground (Our Story, athlete signings): a 72px hairline grid at
+     2.5% white, laid on a field-night surface as `bg-[image:var(--file-grid)]`. */
+  --file-grid:
+    repeating-linear-gradient(
+      to right,
+      rgb(255 255 255 / 0.025) 0px,
+      rgb(255 255 255 / 0.025) 1px,
+      transparent 1px,
+      transparent 72px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.025) 0px,
+      rgb(255 255 255 / 0.025) 1px,
+      transparent 1px,
+      transparent 72px
+    );
 }
 
-/* ============================================================================
- * Migrated base + component styles (was reset.css + app.css)
- *
- * These now live INSIDE Tailwind layers (`@layer base` / `@layer components`)
- * so utilities always win. They were unlayered originally, which let element
- * rules (h1/h2/p sizes, `a { color }`, `body > main` margins, `section`
- * padding, `img { border-radius }`) silently override Tailwind classes and
- * caused visual-parity bugs vs the live theme (7PA-122 et al.) — those rules
- * were deleted outright. Only rules whose elements/classes are still
- * referenced were kept.
- *
- * Long-term these legacy classes should migrate to Tailwind utilities in the
- * components that use them (product-*, order-search-*), at which point this
- * block shrinks away.
- *
- * NB: don't set `font-family` here — Tailwind owns it via `font-sans` (Inter)
- * on <body>; display/mono faces come from `font-display`/`font-mono`.
- * ========================================================================== */
-
-/* --- base element defaults (was reset.css) ---
- * Now inside @layer base so any Tailwind utility wins. The old unlayered
- * versions silently beat utilities site-wide and caused live-parity bugs:
- * h1/h2/p font-size rules shrank hero + section headings, `a { color:#000 }`
- * made CTAs on dark cards invisible, `body > main` margins produced white
- * gutters around full-bleed sections, `section { padding }` added stray white
- * strips, and `img { border-radius: 4px }` rounded every image. Those rules
- * are deleted — Tailwind preflight + per-component utilities own them now. */
+/* --- base element defaults ---
+ * Inside @layer base so utilities win; never add unlayered element rules, and
+ * never set `font-family` here (Tailwind owns it via `font-sans` on <body>). */
 @layer base {
   body {
     display: flex;
@@ -303,170 +363,7 @@
     min-height: 100vh;
   }
 
-  hr {
-    border-bottom: none;
-    border-top: 1px solid var(--color-zinc);
-    margin: 0;
-  }
-
   pre {
     white-space: pre-wrap;
-  }
-
-  fieldset {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 0.5rem;
-    padding: 1rem;
-  }
-
-  form {
-    max-width: 100%;
-    @media (min-width: 768px) {
-      max-width: 400px;
-    }
-  }
-
-  input {
-    border-radius: 4px;
-    border: 1px solid var(--color-zinc);
-    font-size: 1rem;
-    margin-bottom: 0.5rem;
-    margin-top: 0.25rem;
-    padding: 0.5rem;
-  }
-
-  legend {
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  li {
-    margin-bottom: 0.5rem;
-  }
-
-  dl {
-    margin: 0.5rem 0;
-  }
-
-  code {
-    background: var(--color-zinc);
-    border-radius: 4px;
-    font-family: monospace;
-    padding: 0.25rem;
-  }
-}
-
-/* --- component styles still referenced by JSX (was app.css) ---
- * Layered for the same reason as the base block: utilities must win. */
-@layer components {
-  /* routes/products.$handle.tsx */
-  .product {
-    display: grid;
-    @media (min-width: 45em) {
-      grid-template-columns: 1fr 1fr;
-      grid-gap: 4rem;
-    }
-  }
-
-  .product h1 {
-    margin-top: 0;
-  }
-
-  .product-image img {
-    height: auto;
-    width: 100%;
-  }
-
-  .product-main {
-    align-self: start;
-    position: sticky;
-    top: 6rem;
-  }
-
-  .product-price-on-sale {
-    display: flex;
-    grid-gap: 0.5rem;
-  }
-
-  .product-price-on-sale s {
-    opacity: 0.5;
-  }
-
-  .product-options-grid {
-    display: flex;
-    flex-wrap: wrap;
-    grid-gap: 0.75rem;
-  }
-
-  .product-options-item,
-  .product-options-item:disabled {
-    padding: 0.25rem 0.5rem;
-    background-color: transparent;
-    font-size: 1rem;
-    font-family: inherit;
-  }
-
-  .product-option-label-swatch {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0.25rem 0;
-  }
-
-  .product-option-label-swatch img {
-    width: 100%;
-  }
-
-  /* routes/account */
-  .account-logout {
-    display: inline-block;
-  }
-
-  .order-search-form {
-    margin-bottom: 1.5rem;
-  }
-
-  .order-search-fieldset {
-    border: 1px solid var(--color-zinc);
-    border-radius: 4px;
-    padding: 1rem;
-  }
-
-  .order-search-legend {
-    font-weight: 600;
-    padding: 0 0.5rem;
-  }
-
-  .order-search-inputs {
-    display: grid;
-    gap: 1rem;
-    margin: 0.25rem 0 1rem;
-    grid-template-columns: 1fr;
-  }
-
-  @media (min-width: 640px) {
-    .order-search-inputs {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .order-search-input {
-    width: 100%;
-    padding: 0.5rem;
-    border: 1px solid var(--color-zinc);
-    border-radius: 4px;
-    font-size: 1rem;
-  }
-
-  .order-search-buttons {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
   }
 }

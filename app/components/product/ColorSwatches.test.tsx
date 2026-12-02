@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ColorSwatches } from '~/components/product/ColorSwatches';
-import type { ColorSwatch } from '~/lib/colors';
+import type { ColorSwatch } from '~/lib/product/colors';
 
 const TEE_FAMILY: Array<ColorSwatch> = [
   { handle: 'tee-mountain-mist', name: 'Mountain Mist', hex: '#6A7E8D' },
@@ -31,6 +31,22 @@ describe('ColorSwatches (shared behavior)', () => {
         'pathname',
         `/products/${swatch.handle}`
       );
+    }
+  });
+
+  it('preserves the given selected options in every swatch link (PDP size hold)', () => {
+    renderSwatches({ selectedOptions: [{ name: 'Size', value: 'Medium' }] });
+    for (const swatch of TEE_FAMILY) {
+      const link = screen.getByRole('link', { name: swatch.name });
+      expect(link).toHaveProperty('pathname', `/products/${swatch.handle}`);
+      expect(link).toHaveProperty('search', '?Size=Medium');
+    }
+  });
+
+  it('links bare product paths when no selected options are given (grid behavior)', () => {
+    renderSwatches();
+    for (const swatch of TEE_FAMILY) {
+      expect(screen.getByRole('link', { name: swatch.name })).toHaveProperty('search', '');
     }
   });
 

@@ -1,8 +1,6 @@
 name: CI
 
-# Quality gate: runs on every PR and on pushes to main.
-# Complements the Oxygen deploy workflow — this fails the PR if code doesn't
-# type-check, lint, format, satisfy the dependency rules, or build.
+# Complements the Oxygen deploy workflow. Mirrored step-for-step by the /check command.
 on:
   pull_request:
   push:
@@ -35,7 +33,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Type-check
+      - name: Hydrogen agent skills in sync with the installed package
+        run: pnpm exec hydrogen skills check
+
+      - name: Type-check (+ Storefront API query validation)
         run: pnpm type-check
 
       - name: Lint
@@ -46,6 +47,9 @@ jobs:
 
       - name: Dependency rules
         run: pnpm depcruise
+
+      - name: Unused exports and dependencies
+        run: pnpm knip
 
       - name: Unit tests
         run: pnpm test

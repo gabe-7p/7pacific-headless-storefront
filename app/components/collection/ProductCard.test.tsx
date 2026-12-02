@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import type { ProductCardFragment } from 'storefrontapi.generated';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ProductCard } from '~/components/collection/ProductCard';
+import type { ProductCardData } from '~/lib/fragments';
 
 const image = (name: string) => ({
   id: `gid://shopify/MediaImage/${name}`,
@@ -15,20 +15,22 @@ const image = (name: string) => ({
 });
 
 const sibling = (handle: string, name: string, hex: string) => ({
+  __typename: 'Product' as const,
   handle,
   colorName: { value: name },
   colorHex: { value: hex },
 });
 
-/** Minimal fragment fixture — same shape codegen produces for ProductCard. */
-const TEE: ProductCardFragment = {
+/** Minimal fixture — the `ProductCardData` shape derived from the ProductCard fragment. */
+const TEE: ProductCardData = {
   id: 'gid://shopify/Product/1',
   handle: 'tee-white',
   title: 'TRACEFIBER TEE - WHITE',
-  vendor: '7Pacific',
   featuredImage: image('front'),
   images: { nodes: [image('front'), image('back')] },
   priceRange: { minVariantPrice: { amount: '74.0', currencyCode: 'USD' } },
+  editionNumber: null,
+  editionStatus: null,
   colorSiblings: {
     references: {
       nodes: [
@@ -38,17 +40,17 @@ const TEE: ProductCardFragment = {
       ],
     },
   },
-} as ProductCardFragment;
+};
 
-const HAT: ProductCardFragment = {
+const HAT: ProductCardData = {
   ...TEE,
   handle: 'hat-white',
   title: 'MOTIONFRAME HAT - WHITE',
   images: { nodes: [image('hat-front')] }, // single image — no crossfade
   colorSiblings: { references: { nodes: [sibling('hat-white', 'White', '#ffffff')] } },
-} as ProductCardFragment;
+};
 
-const renderCard = (product: ProductCardFragment) =>
+const renderCard = (product: ProductCardData) =>
   render(
     <MemoryRouter>
       <ProductCard product={product} />
@@ -119,20 +121,11 @@ describe('ProductCard hover ensemble', () => {
     expect(container.querySelectorAll('ul li')).toHaveLength(1);
   });
 
-  it('lifts the card on hover instead of scaling the image', () => {
+  it('keeps the card still on hover: no lift, shadow or scale', () => {
     const { container } = renderCard(TEE);
     const root = container.firstElementChild;
-    expect(root?.className).toContain('hover:-translate-y-1');
-    expect(root?.className).toContain('hover:shadow-[0_4px_8px_rgba(0,0,0,0.3)]');
-    expect(container.innerHTML).not.toContain('group-hover:scale-105');
-  });
-
-  it('transitions the translate property so the lift animates instead of snapping', () => {
-    const { container } = renderCard(TEE);
-    const root = container.firstElementChild;
-    // -translate-y-* sets the native `translate` property in Tailwind v4; a
-    // `transform`-only transition list would make the 4px lift jump.
-    expect(root?.className).toContain('transition-[translate,box-shadow]');
+    expect(root?.className).not.toMatch(/hover:(-?translate|shadow|scale)/);
+    expect(container.innerHTML).not.toContain('group-hover:scale');
   });
 });
 

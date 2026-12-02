@@ -1,9 +1,10 @@
 import { type RouteConfig } from '@react-router/dev/routes';
 import { flatRoutes } from '@react-router/fs-routes';
-import { hydrogenRoutes } from '@shopify/hydrogen';
 
-export default hydrogenRoutes([
-  ...(await flatRoutes()),
-  // Manual route definitions can be added to this array, in addition to or instead of using the `flatRoutes` file-based routing convention.
-  // See https://reactrouter.com/api/framework-conventions/routes.ts#routests
-]) satisfies RouteConfig;
+// Flat file routes only (Shopify-owned URLs: module-boundaries.md).
+// Route tests sit beside their route (`api.subscribe.test.ts`) and must not
+// become routes themselves — or the build sees a client route importing
+// server-only modules.
+export default [
+  ...(await flatRoutes({ ignoredRouteFiles: ['**/*.test.{ts,tsx}'] })),
+] satisfies RouteConfig;

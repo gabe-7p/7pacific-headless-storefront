@@ -1,29 +1,44 @@
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { useNewsletterDialog } from '~/components/common/NewsletterDialog';
+import { useJoinDialog } from '~/components/common/useJoinDialog';
 import { Button } from '~/components/ui/button';
+import { NEWSLETTER_HREF } from '~/content/links';
 
 /**
- * Content files mark membership CTAs with this href instead of a real path;
- * `Cta` turns it into a button that opens the newsletter dialog.
+ * The brand CTA label device: text + trailing ArrowRight — see
+ * ui-components.md › CtaLabel. The slide distance reads the `--cta-slide` var
+ * and the gap inherits from the button, both published per size by the Button
+ * `size` variants (ui/button.tsx).
  */
-export const NEWSLETTER_HREF = '#newsletter';
+export const CtaLabel = ({ children }: { children: ReactNode }) => (
+  <span data-cta-label className="inline-flex [gap:inherit] overflow-hidden">
+    <span className="inline-flex items-center [gap:inherit] transition-transform duration-500 ease-(--ease-brand) group-hover/cta:translate-x-(--cta-slide) group-focus-visible/cta:translate-x-(--cta-slide) motion-reduce:transition-none">
+      <ArrowRight aria-hidden className="-ml-(--cta-slide)" />
+      {children}
+      <ArrowRight aria-hidden />
+    </span>
+  </span>
+);
+
+/** `brand` is the page's ONE Ember moment; everything else is outline or
+    the borderless `brand-text` treatment. */
+export type CtaVariant = 'brand' | 'brand-outline' | 'brand-text';
 
 type CtaProps = {
-  /** `brand` is the page's ONE Ember moment; everything else is outline or
-      the borderless `brand-text` treatment. */
-  variant?: 'brand' | 'brand-outline' | 'brand-text';
+  variant?: CtaVariant;
   size?: ComponentProps<typeof Button>['size'];
   className?: string;
-  /** The label only — the trailing chevron is added here, once. */
+  /** The label only — the arrow device (`CtaLabel`) is added here, once. */
   children: ReactNode;
   /** Internal link (renders a react-router <Link>). */
   to?: ComponentProps<typeof Link>['to'];
   prefetch?: ComponentProps<typeof Link>['prefetch'];
   /** External/absolute link, e.g. checkout (renders an <a>). */
   href?: string;
+  /** For external links that should leave the storefront in a new tab. */
+  target?: '_blank';
   /** With neither `to` nor `href`, renders a real <button>. */
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -31,12 +46,9 @@ type CtaProps = {
 };
 
 /**
- * The brand CTA — mono caps label + trailing ChevronRight (which nudges right
- * and grows on hover; the animation lives in the `brand`/`brand-outline`
- * Button variants). ALL link/button CTAs render through this so the icon and
- * its behavior are defined once — don't hand-assemble `Button` + chevron at
- * callsites. The one exception is the PDP `AddToCartButton` (a CartForm
- * submit), which composes `buttonVariants` directly.
+ * The brand CTA — mono caps label + trailing ArrowRight (via `CtaLabel`). ALL
+ * link/button CTAs render through this; don't hand-assemble `Button` + arrow.
+ * The one exception is `product/AddToCartBar` (see ui-components.md).
  */
 export const Cta = ({
   variant = 'brand-outline',
@@ -46,29 +58,25 @@ export const Cta = ({
   to,
   prefetch,
   href,
+  target,
   type = 'button',
   disabled,
   onClick,
 }: CtaProps) => {
-  const newsletter = useNewsletterDialog();
+  const join = useJoinDialog();
 
-  const label = (
-    <>
-      {children}
-      <ChevronRight />
-    </>
-  );
+  const label = <CtaLabel>{children}</CtaLabel>;
 
-  // Membership CTAs open the signup dialog rather than navigating. Falls
-  // through to a normal link if rendered outside the provider.
-  if ((href === NEWSLETTER_HREF || to === NEWSLETTER_HREF) && newsletter) {
+  // Membership CTAs open the roster signup dialog rather than navigating.
+  // Falls through to a normal link if rendered outside the provider.
+  if ((href === NEWSLETTER_HREF || to === NEWSLETTER_HREF) && join) {
     return (
       <Button
         type="button"
         variant={variant}
         size={size}
         className={className}
-        onClick={newsletter.open}
+        onClick={() => join.open('newsletter')}
       >
         {label}
       </Button>
@@ -88,7 +96,12 @@ export const Cta = ({
   if (href !== undefined) {
     return (
       <Button asChild variant={variant} size={size} className={className}>
-        <a href={href} onClick={onClick}>
+        <a
+          href={href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          onClick={onClick}
+        >
           {label}
         </a>
       </Button>

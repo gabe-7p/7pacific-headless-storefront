@@ -1,16 +1,17 @@
 # Migration Playbook: Liquid → Hydrogen
 
+> **Historical.** The Impulse → Hydrogen port is complete and nothing is left to port. This is kept as a record of the process; the conventions live in [CLAUDE.md](../CLAUDE.md) and [.claude/rules/](../.claude/rules/), and the viewport verification loop now lives in [ui-components.md](../.claude/rules/ui-components.md) › "Matching live".
+
 The repeatable, step-by-step process for porting one page or component from the live Impulse
 Liquid theme to this Hydrogen storefront with **high visual and functional fidelity**. Follow it in
 order for every migration unit; don't skip the verification loop.
 
 ## Reference sources (the ground truth)
 
-| Source                                                                  | Use it for                                                                        |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **Live storefront** — https://7pacificapparel.com                       | The source of truth for look, feel, spacing, type, color, motion, and behavior.   |
-| **Liquid codebase** — `/Users/gabrieldalessandro/shopify-storefront-v2` | Section/snippet structure, exact asset names + their Shopify source, JS behavior. |
-| This repo's `.claude/rules/*` + [CLAUDE.md](../CLAUDE.md)               | How the React/TS/Tailwind code must be written (boundaries, naming, fragments).   |
+| Source                                                    | Use it for                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Live storefront** — https://7pacificapparel.com         | The source of truth for look, feel, spacing, type, color, motion, and behavior. |
+| This repo's `.claude/rules/*` + [CLAUDE.md](../CLAUDE.md) | How the React/TS/Tailwind code must be written (boundaries, naming, fragments). |
 
 **Rule of the playbook: always compare against the live site, never against your memory of it.**
 Open both side by side; re-screenshot after every change. "Close enough" is not done.
@@ -37,7 +38,7 @@ you're reproducing. Produce a short written audit (in the PR description or a sc
 5. **Inventory behavior.** Note every interaction: hovers, clicks, drawers/modals, form submits,
    scroll effects, responsive changes, JS in `assets/*.js` (e.g. `color-map.js`, `theme.js`).
 6. **Map data → Storefront API.** Decide what comes from a loader (products, menu, cart,
-   metafields) vs. typed content constants (marketing copy → `content/*.ts` or `lib/brand.ts`).
+   metafields) vs. typed content constants (marketing copy → `content/*.ts`, brand content → `content/brand.ts`).
 7. **Flag deviations & unknowns.** If the live site differs from the Liquid source, the live site
    wins — record the deviation. If you can't find an asset or verify a behavior, flag it; don't guess.
 
@@ -62,8 +63,8 @@ an asset.
    Shopify Files / the live page's rendered `src`.
 3. **Vendor into the build.** Put static brand assets in `app/assets/` and import them
    (`import whiteLogo from '~/assets/white_logo.svg'` → Vite returns a URL string). Storefront
-   **product/CMS images come from the API** at render time — render those with Hydrogen's
-   `<Image data={...} sizes="..." />`, not a vendored copy.
+   **product/CMS images come from the API** at render time — render those with the repo's
+   `common/Image` (`<Image data={...} sizes="..." />`), not a vendored copy.
 4. **Verify fidelity.** Confirm the vendored asset's intrinsic dimensions / viewBox match the
    original (set correct `width`/`height` to avoid layout shift). For multi-tone assets (e.g. the
    logo on light vs. dark backgrounds) vendor each variant — see [Logo.tsx](../app/components/common/Logo.tsx).
@@ -73,35 +74,7 @@ an asset.
 
 ## 3. Implementation conventions
 
-Translate Liquid into React + TypeScript following the repo rules (the rules files are the source
-of truth — read the relevant one before changing that area).
-
-- **Layering.** Data fetching/GraphQL lives in route **loaders/actions** and `app/lib/`; components
-  are **presentational** and render typed props. No `context.storefront` or `#graphql` in a
-  component. See [module-boundaries.md](../.claude/rules/module-boundaries.md).
-- **GraphQL.** Co-located `#graphql` template strings ending `as const`; shared shapes are fragments
-  in `app/lib/fragments.ts`; import generated types, never hand-write; run `pnpm graphql:generate`
-  after edits. See [graphql-fragments.md](../.claude/rules/graphql-fragments.md).
-- **Components.** `const` arrow functions, PascalCase, one per file; props as a `type`. Data helpers
-  `getX` / `getXOrThrow` by null behavior. See [naming-conventions.md](../.claude/rules/naming-conventions.md).
-- **Styling.** Tailwind v4 only — no inline `style={{}}` (the dynamic-color swatch is the one
-  documented exception), no CSS-in-JS. Reach for a **shadcn/ui primitive** in `app/components/ui/`
-  only for behaviorally-hard widgets (modal/drawer, dropdown, select, accordion, tooltip);
-  hand-build everything visual. See [ui-components.md](../.claude/rules/ui-components.md).
-- **Brand single-sources — never hardcode.** Colors/font → `app/styles/tailwind.css` `@theme`
-  (use `bg-nav`, `text-brand`, …). Layout/motion (page width, header heights, easing) →
-  `tailwind.css` `:root` (use `max-w-(--page-max)`, `h-(--header-h)`, `ease-(--ease-brand)`).
-  Content/links (name, wordmark, announcement, social, newsletter, fallback nav) →
-  [app/lib/brand.ts](../app/lib/brand.ts). SEO titles → [app/lib/seo.ts](../app/lib/seo.ts).
-  Repeated UI → `app/components/common/` (`Container`, `Logo`, `Heading`). If a brand value would be
-  reused, put it in its single source and import it — don't redefine it inline.
-- **Content.** Marketing/product copy → typed `content/*.ts` constants, not JSX literals.
-- **Domain gotcha.** Color = a separate Shopify product (not a variant); switch colors by navigating
-  sibling handles via the `custom.color_siblings` metafield, read by [lib/colors.ts](../app/lib/colors.ts). See
-  [common-pitfalls.md](../.claude/rules/common-pitfalls.md).
-- **Nullability.** Storefront fields are mostly nullable and `noUncheckedIndexedAccess` is on —
-  optional-chain and guard. Use `<Image>`/`<Money>`. Parallelize independent loader queries; defer +
-  `.catch` below-the-fold data.
+See [CLAUDE.md](../CLAUDE.md) and the files in [.claude/rules/](../.claude/rules/).
 
 ---
 
@@ -172,7 +145,7 @@ nav becomes a mobile drawer, the cart opens differently), so each must be exerci
 - **Responsive breakpoints:** resize across the mobile↔desktop boundary; confirm drawers/menus swap
   correctly.
 - **Console & network:** `browser_console_messages` shows no errors; no failed GraphQL requests;
-  codegen types resolve (`pnpm type-check`).
+  `pnpm type-check` (incl. `hydrogen gql check`) passes.
 
 ---
 
@@ -197,5 +170,4 @@ A migrated unit is complete only when **all** pass:
 
 ---
 
-_This playbook is the standard process for the Impulse → Hydrogen migration. If you discover a
-better step, update this file in the same PR._
+_Historical record of the Impulse → Hydrogen migration process._

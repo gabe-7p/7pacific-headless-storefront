@@ -11,9 +11,7 @@ type AsideContextValue = {
 
 /**
  * A slide-in drawer, anchored to `side` (right by default; the mobile menu uses
- * left to match live). Built on the shadcn/ui `Sheet` (Radix Dialog), so focus
- * trap, scroll lock, return-focus, Esc-to-close, and ARIA come for free. Open
- * state is shared via {@link useAside}.
+ * left). Built on `Sheet`; open state is shared via {@link useAside}.
  */
 export const Aside = ({
   children,
@@ -43,7 +41,6 @@ export const Aside = ({
         className="w-[350px] gap-0 p-0 sm:w-[450px] sm:max-w-none"
         // Live's mobile menu leaves the page behind undimmed.
         overlayClassName={showHeader ? undefined : 'bg-transparent'}
-        aria-describedby={undefined}
       >
         {showHeader ? (
           <SheetHeader className="border-border-subtle h-16 justify-center border-b px-5">

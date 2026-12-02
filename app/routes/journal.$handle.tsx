@@ -1,12 +1,18 @@
-import { Image } from '@shopify/hydrogen';
+import { Cache, gql } from '@shopify/hydrogen';
 import { useLoaderData } from 'react-router';
 
 import { Container } from '~/components/common/Container';
 import { Heading } from '~/components/common/Heading';
+import { Image } from '~/components/common/Image';
 import { Prose } from '~/components/common/Prose';
+import { SpecLine } from '~/components/common/SpecLine';
+import { HANDLES } from '~/content/links';
+import { IMAGE_FRAGMENT } from '~/lib/fragments';
 import { notFound } from '~/lib/http';
-import { formatJournalDate, readingTimeMinutes } from '~/lib/journal';
+import { IMAGE_SIZES } from '~/lib/imageSizes';
+import { formatJournalDate, readingTimeMinutes } from '~/lib/journalFormat';
 import { buildMeta } from '~/lib/seo';
+import { queryStorefrontOrThrow, storefrontClientContext } from '~/lib/storefront';
 
 import type { Route } from './+types/journal.$handle';
 
@@ -21,12 +27,13 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   const { handle } = params;
   if (!handle) throw notFound('Article not found');
 
-  const { blog } = await context.storefront.query(ARTICLE_QUERY, {
-    variables: { handle },
-    cache: context.storefront.CacheLong(),
-  });
-  const article = blog?.articleByHandle;
-  if (!article) throw notFound('Article not found');
+  const article = await queryStorefrontOrThrow(
+    context.get(storefrontClientContext),
+    ARTICLE_QUERY,
+    { variables: { blogHandle: HANDLES.journalBlog, handle }, cache: Cache.long() },
+    (data) => data.blog?.articleByHandle,
+    'Article not found'
+  );
 
   return { article };
 }
@@ -47,14 +54,18 @@ const Article = () => {
   return (
     <article className="pb-24">
       <Container className="py-16 md:py-24">
-        <p className="tracking-spec font-mono text-xs text-support uppercase">{meta}</p>
+        <SpecLine className="text-support">{meta}</SpecLine>
         <Heading as="h1" size="none" className="mt-3 max-w-[20ch] text-4xl md:text-6xl">
           {article.title}
         </Heading>
       </Container>
 
       {article.image && (
-        <Image data={article.image} sizes="100vw" className="h-auto w-full object-cover" />
+        <Image
+          data={article.image}
+          sizes={IMAGE_SIZES.full}
+          className="h-auto w-full object-cover"
+        />
       )}
 
       <Container className={article.image ? 'pt-12 md:pt-16' : ''}>
@@ -64,27 +75,30 @@ const Article = () => {
   );
 };
 
-const ARTICLE_QUERY = `#graphql
-  query JournalArticle($handle: String!, $country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-    blog(handle: "journal") {
-      articleByHandle(handle: $handle) {
-        id
-        handle
-        title
-        excerpt
-        contentHtml
-        publishedAt
-        image {
+const ARTICLE_QUERY = gql(
+  `
+    query JournalArticle(
+      $blogHandle: String!
+      $handle: String!
+      $country: CountryCode
+      $language: LanguageCode
+    ) @inContext(country: $country, language: $language) {
+      blog(handle: $blogHandle) {
+        articleByHandle(handle: $handle) {
           id
-          url
-          altText
-          width
-          height
+          handle
+          title
+          excerpt
+          contentHtml
+          publishedAt
+          image {
+            ...Image
+          }
         }
       }
     }
-  }
-` as const;
+  `,
+  [IMAGE_FRAGMENT]
+);
 
 export default Article;

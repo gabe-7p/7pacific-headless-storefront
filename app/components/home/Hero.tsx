@@ -1,52 +1,48 @@
-import { Image } from '@shopify/hydrogen';
-
-import { Container } from '~/components/common/Container';
 import { Cta } from '~/components/common/Cta';
 import { Heading } from '~/components/common/Heading';
+import { HeroContent, HeroShell } from '~/components/common/HeroShell';
+import { Scrim } from '~/components/common/Scrim';
+import { SpecLine } from '~/components/common/SpecLine';
 import { HOME_HERO } from '~/content/home';
 
 /**
- * Full-bleed homepage hero. Structure per the drop-01 mockup (Gabe,
- * 2026-07-21): mono spec-strip eyebrow, the locked ≤8-word ALL-CAPS headline
- * (7PA-232, unchanged), a filled + text CTA pair, and two mono spec lines
- * (coordinates, location/time). Deliberate deviations from 7PA-232: two CTAs
- * instead of one and no subline — the secondary renders in chalk, so the
- * page's one Ember moment is still the primary CTA alone. Sits under the
- * transparent overlay header. The photograph itself is replaced by the
- * photography program (7PA-236/237).
+ * Full-bleed homepage hero: mono spec-strip eyebrow, the ALL-CAPS headline
+ * (two forced lines, ≤8 words), an Inter subhead, and a filled + text CTA
+ * pair. The secondary CTA renders in chalk, so the page's one Ember moment is
+ * still the primary CTA alone. Sits under the transparent overlay header.
  */
 export const Hero = () => (
-  // -mt pulls the hero up beneath the sticky header (transparent overlay);
-  // the announcement bar above it stays opaque.
-  <section className="bg-field-night relative -mt-(--header-h) flex min-h-[34rem] items-center overflow-hidden text-ink-night md:min-h-[44rem]">
-    <Image
-      src={HOME_HERO.backgroundImage.url}
-      width={HOME_HERO.backgroundImage.width}
-      height={HOME_HERO.backgroundImage.height}
-      alt=""
-      sizes="100vw"
-      loading="eager"
-      fetchPriority="high"
+  <HeroShell className="bg-field-night items-center text-ink-night">
+    {/* Plain autoplay video, not LazyVideo: above the fold it must start
+        before hydration. The poster is the clip's first frame. */}
+    <video
+      src={HOME_HERO.backgroundVideo.src}
+      poster={HOME_HERO.backgroundVideo.poster}
+      aria-label={HOME_HERO.backgroundVideo.alt}
+      autoPlay
+      loop
+      muted
+      playsInline
       className="absolute inset-0 size-full object-cover"
     />
     {/* Live's .custom-hero-overlay verbatim: a flat rgba(0,0,0,0.10) wash over
-        the whole frame, nothing graded. pointer-events-none so it never eats a
-        click meant for the CTA beneath it. */}
-    <div className="pointer-events-none absolute inset-0 bg-black/10" />
-    <Container className="relative z-10 flex flex-col items-start gap-5 py-16 pt-[calc(var(--header-h)+4rem)]">
-      {/* Spec-strip tier (7PA-242): JetBrains Mono caps at +0.1em. */}
-      <p className="text-support-night font-mono text-xs tracking-spec uppercase">
-        {HOME_HERO.eyebrow}
-      </p>
-      {/* Hero display tier: 48px mobile → 72/96px desktop, -0.005em, lh 0.95
-          (leading repeats per size — text-* utilities reset line-height). */}
+        the whole frame, nothing graded. */}
+    <Scrim strength="10" />
+    <HeroContent clearance="lg" className="items-start gap-5 py-16">
+      {/* Spec-strip tier: JetBrains Mono caps at +0.1em. */}
+      <SpecLine className="text-support-night">{HOME_HERO.eyebrow}</SpecLine>
+      {/* Hero display tier, -0.005em, lh 0.95. Each line is a nowrap block so
+          the break lands at the period on every viewport. Each step is the
+          largest size whose longer line fits the content box at
+          that width. Re-measure if the headline copy changes. */}
       <Heading
         as="h1"
         size="none"
-        className="max-w-[16ch] text-5xl leading-[0.95] tracking-hero md:text-7xl md:leading-[0.95] xl:text-8xl xl:leading-[0.95]"
-      >
-        {HOME_HERO.headline}
-      </Heading>
+        lines={HOME_HERO.headlineLines}
+        className="text-[2rem] leading-[0.95] tracking-hero [&>span]:whitespace-nowrap hero-sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
+      />
+      {/* Body tier: Inter, sentence case. */}
+      <p className="max-w-[42ch] text-sm leading-[1.55] md:text-base">{HOME_HERO.subhead}</p>
       <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Cta to={HOME_HERO.cta.href} variant="brand" size="lg">
           {HOME_HERO.cta.label}
@@ -55,10 +51,6 @@ export const Hero = () => (
           {HOME_HERO.secondaryCta.label}
         </Cta>
       </div>
-      <div className="text-support-night mt-2 flex flex-col gap-1 font-mono text-xs tracking-spec uppercase">
-        <span>{HOME_HERO.coordinates}</span>
-        <span>{HOME_HERO.tagline}</span>
-      </div>
-    </Container>
-  </section>
+    </HeroContent>
+  </HeroShell>
 );

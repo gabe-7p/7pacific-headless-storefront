@@ -4,8 +4,14 @@
  * here; the guidelines page is the source of truth.
  */
 export const MICROCOPY = {
-  emptyCart: "Cart's empty. Try the new drop.",
-  /** Ready for the search surface — no search route exists yet (7PA-243). */
-  searchNoResults: 'Nothing for that. Try a single word.',
+  emptyCart: 'Looking for gear to train in?',
   notFound: '404. We took a wrong turn at Lands End. Try the homepage.',
+  /** The 404's button back to the homepage. */
+  notFoundCta: 'Homepage',
+  /** The route error boundary's non-404 surface. */
+  serverError: {
+    heading: 'Something went wrong',
+    body: 'An unexpected error occurred. Please try again.',
+    cta: 'Back to shopping',
+  },
 } as const;

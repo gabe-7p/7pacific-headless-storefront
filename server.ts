@@ -1,49 +1,45 @@
-import { createRequestHandler, storefrontRedirect } from '@shopify/hydrogen';
+import { createRequestHandler, RouterContextProvider } from 'react-router';
 import * as serverBuild from 'virtual:react-router/server-build';
 
-import { createHydrogenRouterContext } from '~/lib/context';
+import { createPostHogClient, posthogContext } from '~/lib/analytics/posthog.server';
+import { oxygenContext } from '~/lib/oxygen';
 
 /**
- * Export a fetch handler in module format.
+ * The Oxygen worker entry: threads the worker bindings (env, cache, waitUntil)
+ * onto the router context; the root middleware (app/lib/shopifyMiddleware.ts)
+ * does the rest.
  */
 export default {
   async fetch(request: Request, env: Env, executionContext: ExecutionContext): Promise<Response> {
+    const posthog = createPostHogClient(env, request);
+
     try {
-      const hydrogenContext = await createHydrogenRouterContext(request, env, executionContext);
-
-      /**
-       * Create a Hydrogen request handler that internally
-       * delegates to React Router for routing and rendering.
-       */
-      const handleRequest = createRequestHandler({
-        build: serverBuild,
-        mode: process.env.NODE_ENV,
-        getLoadContext: () => hydrogenContext,
-      });
-
-      const response = await handleRequest(request);
-
-      if (hydrogenContext.session.isPending) {
-        response.headers.set('Set-Cookie', await hydrogenContext.session.commit());
-      }
-
-      if (response.status === 404) {
-        /**
-         * Check for redirects only when there's a 404 from the app.
-         * If the redirect doesn't exist, then `storefrontRedirect`
-         * will pass through the 404 response.
-         */
-        return storefrontRedirect({
-          request,
-          response,
-          storefront: hydrogenContext.storefront,
+      const url = new URL(request.url);
+      if (url.pathname.includes('//')) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: url.pathname.replace(/[/]+/g, '/') },
         });
       }
 
-      return response;
+      const routerContext = new RouterContextProvider();
+      routerContext.set(oxygenContext, {
+        env,
+        cache: await caches.open('hydrogen-v1'),
+        waitUntil: executionContext.waitUntil.bind(executionContext),
+      });
+      routerContext.set(posthogContext, posthog);
+
+      const handleRequest = createRequestHandler(serverBuild, process.env.NODE_ENV);
+      return await handleRequest(request, routerContext);
     } catch (error) {
       console.error(error);
+      posthog?.captureException(error);
       return new Response('An unexpected error occurred', { status: 500 });
+    } finally {
+      // Flush after the response is sent — awaiting here would hold every
+      // response until PostHog answers.
+      if (posthog) executionContext.waitUntil(posthog.shutdown().catch(() => undefined));
     }
   },
 };

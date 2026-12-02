@@ -1,31 +1,26 @@
-import { createContentSecurityPolicy, type HydrogenRouterContextProvider } from '@shopify/hydrogen';
 import { isbot } from 'isbot';
 import { renderToReadableStream } from 'react-dom/server';
-import type { EntryContext } from 'react-router';
-import { ServerRouter } from 'react-router';
+import { type EntryContext, type RouterContextProvider, ServerRouter } from 'react-router';
+
+import { createCsp, createNonce } from '~/lib/csp';
+import { withRevalidate } from '~/lib/http';
+import { NonceProvider } from '~/lib/nonce';
+import { oxygenContext } from '~/lib/oxygen';
 
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
   responseHeaders: Headers,
   reactRouterContext: EntryContext,
-  context: HydrogenRouterContextProvider
+  context: RouterContextProvider
 ) {
-  const { nonce, header, NonceProvider } = createContentSecurityPolicy({
-    shop: {
-      checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
-      storeDomain: context.env.PUBLIC_STORE_DOMAIN,
-    },
-    // Brand fonts are self-hosted (@fontsource-variable imports in
-    // tailwind.css, bundled by Vite and served same-origin), so no
-    // third-party font hosts are allowed. These are merged with Hydrogen's
-    // defaults.
-    styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.shopify.com'],
-    fontSrc: ["'self'", 'https://cdn.shopify.com'],
-  });
+  // CSP is app-owned (lib/csp.ts). One nonce per request, threaded to
+  // <Scripts> and <ShopifyScripts> through NonceProvider.
+  const nonce = createNonce();
+  const csp = createCsp({ nonce, env: context.get(oxygenContext).env });
 
   const body = await renderToReadableStream(
-    <NonceProvider>
+    <NonceProvider value={nonce}>
       <ServerRouter context={reactRouterContext} url={request.url} nonce={nonce} />
     </NonceProvider>,
     {
@@ -43,10 +38,18 @@ export default async function handleRequest(
   }
 
   responseHeaders.set('Content-Type', 'text/html');
-  responseHeaders.set('Content-Security-Policy', header);
+  responseHeaders.set('Content-Security-Policy', csp);
+  // Pages revalidate on every load, so a deploy shows up without a hard refresh.
+  withRevalidate(responseHeaders);
 
   return new Response(body, {
     headers: responseHeaders,
     status: responseStatusCode,
   });
+}
+
+/** Client-side navigations fetch `.data`: same policy as the page itself. */
+export function handleDataRequest(response: Response) {
+  withRevalidate(response.headers);
+  return response;
 }

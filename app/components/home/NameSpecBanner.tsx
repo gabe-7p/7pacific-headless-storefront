@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { SpecLine } from '~/components/common/SpecLine';
 import { HOME_NAME_SPEC_BANNER } from '~/content/home';
 import { cn } from '~/lib/cn';
 
@@ -35,23 +36,23 @@ const CellSet = ({
               one deliberate deviation from the site's 500-only display weight.
               Not a Heading: these are marquee cells (duplicated, aria-hidden
               copy included), not document headings. */}
-          <span className="font-display text-ink tracking-product text-lg leading-[1.15] font-bold whitespace-nowrap uppercase min-[860px]:text-xl min-[860px]:leading-[1.15]">
+          <span className="font-display text-ink tracking-product text-lg leading-[1.15] font-bold whitespace-nowrap uppercase banner:text-xl">
             {cell.name}
           </span>
-          <span className="font-mono text-support tracking-spec text-[10px] whitespace-nowrap uppercase">
+          <SpecLine as="span" className="text-support text-3xs whitespace-nowrap">
             {cell.spec.join(' · ')}
             {' · '}
             <span className="text-ink font-medium">{cell.price}</span>
-          </span>
+          </SpecLine>
         </Link>
       ))}
       {/* Deliberately not `Cta`: the approved banner CTA is the bare mono
-          "Shop All //" device with no chevron. text-brand (Ember) is allowed
+          "Shop All //" device with no arrow. text-brand (Ember) is allowed
           here and ONLY here on the banner — hard brand rule. */}
       <Link
         to={HOME_NAME_SPEC_BANNER.cta.href}
         tabIndex={tabIndex}
-        className="border-border-subtle text-brand tracking-caps flex items-center border-r px-6 font-mono text-[11px] font-medium uppercase"
+        className="border-border-subtle text-brand tracking-caps flex items-center border-r px-6 font-mono text-2xs font-medium uppercase"
       >
         {HOME_NAME_SPEC_BANNER.cta.label}
       </Link>
@@ -63,11 +64,10 @@ const CellSet = ({
 const SETS_PER_HALF = 4;
 
 /**
- * The Name/Spec product banner (approved prototype, Jul 2026): a full-bleed,
- * one-row marquee directly below the homepage hero — three product-family
- * cells (display name over a mono spec line) plus a Shop All cell, scrolling
- * rightward on a 50s loop that keeps rolling under the cursor (no hover-pause,
- * per Gabe 2026-07-24); reduced-motion users get a static, horizontally
+ * The Name/Spec product banner: a full-bleed, one-row marquee directly below
+ * the homepage hero — three product-family cells (display name over a mono
+ * spec line) plus a Shop All cell, scrolling rightward on the
+ * `--animate-marquee-right` loop with no hover-pause; reduced-motion users get a static, horizontally
  * scrollable strip instead (the duplicate sets are dropped so nothing repeats).
  */
 export const NameSpecBanner = () => (

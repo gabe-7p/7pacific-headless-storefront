@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 describe('SectionHeader reveal (ember title wipe)', () => {
   it('wraps the heading in the wipe spans with cover + text animations and motion-reduce escapes', () => {
-    render(<SectionHeader heading="Our First Drop" reveal />);
+    render(<SectionHeader heading="Our First Drop" scale="section" reveal />);
     const heading = screen.getByRole('heading', { name: 'Our First Drop' });
     const cover = heading.querySelector('span');
     expect(cover?.className).toContain('after:animate-title-wipe-cover');
@@ -25,7 +25,7 @@ describe('SectionHeader reveal (ember title wipe)', () => {
   });
 
   it('renders the plain heading text without a wrapper span by default', () => {
-    render(<SectionHeader heading="Product Details" subtitle="A subtitle" />);
+    render(<SectionHeader heading="Product Details" subtitle="A subtitle" scale="panel" />);
     const heading = screen.getByRole('heading', { name: 'Product Details' });
     expect(heading.querySelector('span')).toBeNull();
     expect(heading.innerHTML).not.toContain('animate-title-wipe');

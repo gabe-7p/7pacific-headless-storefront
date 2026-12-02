@@ -1,0 +1,90 @@
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
+
+import {
+  BrandDialogContent,
+  BrandDialogDescription,
+  BrandDialogTitle,
+} from '~/components/common/BrandDialog';
+import { Image } from '~/components/common/Image';
+import { JoinForm } from '~/components/common/JoinForm';
+import { JoinDialogContext } from '~/components/common/useJoinDialog';
+import { Dialog } from '~/components/ui/dialog';
+import { JOIN_COPY, type JoinList } from '~/content/join';
+import { IMAGE_SIZES } from '~/lib/imageSizes';
+
+/**
+ * The signup modal, one per list, opened through `useJoinDialog().open(list)`.
+ * `Cta` opens the newsletter for any CTA whose href is the `#newsletter`
+ * marker, so the content files stay declarative; the homepage Coming Soon
+ * card opens the waitlist the same way.
+ *
+ * Click-triggered only (7PA-241) — nothing opens on load or on exit intent.
+ */
+export const JoinDialogProvider = ({ children }: { children: ReactNode }) => {
+  // The list stays set while the dialog closes so the exit fade doesn't flip
+  // panels mid-animation.
+  const [list, setList] = useState<JoinList>('newsletter');
+  const [isOpen, setIsOpen] = useState(false);
+
+  const open = useCallback((next: JoinList) => {
+    setList(next);
+    setIsOpen(true);
+  }, []);
+  const value = useMemo(() => ({ open }), [open]);
+
+  return (
+    <JoinDialogContext.Provider value={value}>
+      {children}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        {list === 'newsletter' ? <NewsletterPanel /> : <WaitlistPanel />}
+      </Dialog>
+    </JoinDialogContext.Provider>
+  );
+};
+
+/**
+ * Production's two-up layout: image left, copy right. Carbon ground on the
+ * copy panel so the form's light-on-dark styling carries over from the
+ * footer unchanged. The image is hidden on phones, where a half-width crop
+ * would read as a sliver.
+ */
+const NewsletterPanel = () => {
+  const copy = JOIN_COPY.newsletter;
+  return (
+    <BrandDialogContent className="grid gap-0 overflow-hidden p-0 sm:max-w-3xl sm:grid-cols-2">
+      {copy.image && (
+        <Image
+          src={copy.image.src}
+          alt={copy.image.alt}
+          width={copy.image.width}
+          height={copy.image.height}
+          sizes={IMAGE_SIZES.dialogPanel}
+          className="hidden size-full object-cover sm:block"
+        />
+      )}
+      <div className="p-8">
+        <BrandDialogTitle>{copy.heading}</BrandDialogTitle>
+        <BrandDialogDescription>{copy.body}</BrandDialogDescription>
+        <JoinForm list="newsletter" copy={copy} submit="mail" className="mt-5" />
+      </div>
+    </BrandDialogContent>
+  );
+};
+
+/** The Drop 02 waitlist — a single dark panel with the name/email form. */
+const WaitlistPanel = () => {
+  const copy = JOIN_COPY.waitlist;
+  return (
+    <BrandDialogContent className="p-8 sm:max-w-md">
+      <BrandDialogTitle>{copy.heading}</BrandDialogTitle>
+      <BrandDialogDescription>{copy.body}</BrandDialogDescription>
+      <JoinForm
+        list="waitlist"
+        copy={copy}
+        noValidate
+        className="mt-5 space-y-4"
+        ctaClassName="mt-2"
+      />
+    </BrandDialogContent>
+  );
+};

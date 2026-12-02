@@ -1,11 +1,12 @@
+import { Cache, gql } from '@shopify/hydrogen';
 import { useLoaderData } from 'react-router';
 
 import { Container } from '~/components/common/Container';
 import { Heading } from '~/components/common/Heading';
 import { Prose } from '~/components/common/Prose';
 import { notFound } from '~/lib/http';
-import { redirectIfHandleIsLocalized } from '~/lib/redirect';
 import { buildMeta } from '~/lib/seo';
+import { queryStorefrontOrThrow, storefrontClientContext } from '~/lib/storefront';
 
 import type { Route } from './+types/pages.$handle';
 
@@ -20,34 +21,27 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   });
 };
 
-export async function loader({ context, request, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
   if (!params.handle) {
     throw notFound('Page not found');
   }
 
-  const { page } = await context.storefront.query(PAGE_QUERY, {
-    variables: {
-      handle: params.handle,
-    },
-    cache: context.storefront.CacheLong(),
-  });
+  const page = await queryStorefrontOrThrow(
+    context.get(storefrontClientContext),
+    PAGE_QUERY,
+    { variables: { handle: params.handle }, cache: Cache.long() },
+    (data) => data.page,
+    'Page not found'
+  );
 
-  if (!page) {
-    throw notFound('Page not found');
-  }
-
-  redirectIfHandleIsLocalized(request, { handle: params.handle, data: page });
-
-  return {
-    page,
-  };
+  return { page };
 }
 
 const Page = () => {
   const { page } = useLoaderData<typeof loader>();
 
   return (
-    <Container className="max-w-[60rem] py-12 md:py-16">
+    <Container className="max-w-(--page-narrow) py-12 md:py-16">
       <Heading as="h1" size="display">
         {page.title}
       </Heading>
@@ -56,7 +50,7 @@ const Page = () => {
   );
 };
 
-const PAGE_QUERY = `#graphql
+const PAGE_QUERY = gql(`
   query Page(
     $language: LanguageCode,
     $country: CountryCode,
@@ -74,6 +68,6 @@ const PAGE_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
 
 export default Page;

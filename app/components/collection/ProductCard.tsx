@@ -1,41 +1,46 @@
-import { Image, Money } from '@shopify/hydrogen';
 import { Link } from 'react-router';
-import type { ProductCardFragment } from 'storefrontapi.generated';
 
 import { Heading } from '~/components/common/Heading';
+import { Image } from '~/components/common/Image';
+import { Price } from '~/components/common/Price';
+import { SpecLine } from '~/components/common/SpecLine';
 import { ColorSwatches } from '~/components/product/ColorSwatches';
 import { EditionTag } from '~/components/product/EditionTag';
-import { getColorSwatches } from '~/lib/colors';
-import { getShortTitle } from '~/lib/productDisplay';
+import type { ProductCardData } from '~/lib/fragments';
+import { IMAGE_SIZES } from '~/lib/imageSizes';
+import { getColorSwatches } from '~/lib/product/colors';
+import { getShortTitle } from '~/lib/product/display';
+import { productUrl } from '~/lib/urls';
+
+/** The one card shape: a 4:5 portrait. */
+const CARD_ASPECT_RATIO = '4/5';
 
 type ProductCardProps = {
-  product: ProductCardFragment;
+  product: ProductCardData;
   /** Optional badge text (e.g. the `theme.label` metafield, "Sold out"). */
   label?: string | null;
-  /** Responsive `sizes` hint for the image. */
-  imageSizes?: string;
   /** Eager-load the featured image (for above-the-fold cards). Default lazy. */
   priority?: boolean;
+  /** The grid's slot width for the image candidates. Default: 2-up mobile / 3-up desktop. */
+  sizes?: string;
 };
 
 /**
- * Grid product card, matching the live card's hover ensemble: the card lifts
- * with a shadow, the product's second image crossfades in, and the color
- * swatches rise from the bottom edge of the image one-by-one (left to right),
+ * Grid product card. On hover the product's second image crossfades in and
+ * the color swatches rise from the bottom edge of the image one-by-one (left to right),
  * each with a color-name tooltip and linking to its sibling color product.
- * Presentational: renders the typed `ProductCardFragment` it's given and
- * fetches nothing.
+ * Renders the typed `ProductCardData` it's given.
  */
 export const ProductCard = ({
   product,
   label,
-  imageSizes = '(min-width: 768px) 33vw, 50vw',
   priority = false,
+  sizes = IMAGE_SIZES.card,
 }: ProductCardProps) => {
   const { handle, title, featuredImage, priceRange } = product;
   // Second Shopify image crossfades in on hover (live's product-image-hover).
   const hoverImage = product.images.nodes[1];
-  const to = `/products/${handle}`;
+  const to = productUrl(handle);
 
   // The signature two-line device (7PA-234): short name + mono strip.
   // The product's own color name comes from its entry in the sibling list.
@@ -44,25 +49,29 @@ export const ProductCard = ({
   const shortTitle = getShortTitle(title, colorName);
 
   return (
-    // transition-[translate,…], NOT transform: Tailwind v4's -translate-y-*
-    // sets the native `translate` property, which a `transform` transition
-    // list won't animate (the lift would snap).
-    <div className="group flex flex-col transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_4px_8px_rgba(0,0,0,0.3)]">
+    // The card itself stays put on hover (no lift, shadow or scale): only the
+    // photo swap and the swatch rise move.
+    <div className="group flex flex-col">
       <div className="relative overflow-hidden bg-field">
         <Link to={to} prefetch="intent" className="block" aria-label={title}>
           {label && (
+            // 8px: a one-off, below the type scale, for a badge on the card image.
             <span className="absolute top-0 right-0 z-10 bg-field-night px-1.5 py-0.5 text-[8px] font-semibold tracking-wide text-ink-night uppercase">
               {label}
             </span>
           )}
+          {/* Every card is a 4:5 portrait whatever the source photo's shape,
+              so a grid row lines up. The ratio goes through `aspectRatio`, not
+              an `aspect-*` class: Image's inline ratio beats any utility, and
+              this way the CDN crops each candidate to 4:5 as well. */}
           {featuredImage && (
             <Image
               data={featuredImage}
-              sizes={imageSizes}
-              // Eager-load the first visible row (above the fold) so the grid
-              // paints immediately; the rest lazy-load on scroll.
+              sizes={sizes}
+              aspectRatio={CARD_ASPECT_RATIO}
+              crop="center"
               loading={priority ? 'eager' : 'lazy'}
-              className="aspect-square w-full object-cover"
+              className="w-full object-cover"
             />
           )}
           {hoverImage && (
@@ -70,7 +79,9 @@ export const ProductCard = ({
             // on first hover, which reads as flicker instead of a crossfade.
             <Image
               data={hoverImage}
-              sizes={imageSizes}
+              sizes={sizes}
+              aspectRatio={CARD_ASPECT_RATIO}
+              crop="center"
               loading="eager"
               className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             />
@@ -93,18 +104,18 @@ export const ProductCard = ({
           </Link>
         </Heading>
         {/* Line 2 — the mono spec strip: middle dots (never slash/pipe as a
-            separator), Carbon at 80%, price lives here in mono. The edition
-            device (7PA-246) leads it, carrying its own status color. */}
-        <span className="text-support tracking-spec font-mono text-[11px] uppercase">
+            separator), Graphite (`text-support`), price lives here in mono.
+            The edition device leads it. */}
+        <SpecLine as="span" size="strip" className="text-support">
           <EditionTag
             number={product.editionNumber?.value}
             status={product.editionStatus?.value}
-            className="tracking-spec text-[11px]"
+            variant="strip"
           />
           {product.editionNumber?.value ? ' · ' : ''}
           {colorName ? `${colorName} · ` : ''}
-          <Money data={priceRange.minVariantPrice} withoutTrailingZeros as="span" />
-        </span>
+          <Price data={priceRange.minVariantPrice} variant="compact" />
+        </SpecLine>
       </div>
     </div>
   );

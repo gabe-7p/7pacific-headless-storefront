@@ -1,20 +1,37 @@
-import { Money } from '@shopify/hydrogen';
-import type { MoneyV2 } from '@shopify/hydrogen/storefront-api-types';
-
 import { cn } from '~/lib/cn';
+import { formatPrice, type MoneyLike, type PriceFormat } from '~/lib/money';
+
+type PriceVariant = PriceFormat;
 
 /**
- * Brand price format — whole-dollar amount plus the currency code, e.g.
- * "$74 USD" (live's format), set in JetBrains Mono per the brand type rule
- * that numbers, prices, and specs always live in mono. Single-sources the
- * formatting so the PDP and product cards stay consistent.
- *
- * Scope note: the CART deliberately does NOT use this — live's cart shows
- * plain "$74.00" (cents, no suffix), so CartSummary renders raw <Money>
- * (with the mono face applied at the call site).
+ * The one price element — every money value renders through it, in mono.
+ * Formats live in lib/money.ts (`brand` / `compact` / `cart`). `compareAt` sets
+ * the struck-through original beside the price.
  */
-export const Price = ({ data, className }: { data: MoneyV2; className?: string }) => (
-  <span className={cn('font-mono', className)}>
-    <Money data={data} withoutTrailingZeros as="span" /> {data.currencyCode}
-  </span>
-);
+export const Price = ({
+  data,
+  compareAt,
+  variant = 'brand',
+  className,
+}: {
+  data: MoneyLike | null | undefined;
+  compareAt?: MoneyLike | null;
+  variant?: PriceVariant;
+  className?: string;
+}) => {
+  const formatted = formatPrice(data, variant);
+  if (formatted === null) return null;
+  // `compact` inherits the mono face from the spec strip it sits in.
+  const price = (
+    <span className={cn(variant !== 'compact' && 'font-mono', className)}>{formatted}</span>
+  );
+  if (!compareAt) return price;
+  return (
+    <span className="flex gap-2">
+      {price}
+      <s className="text-support opacity-50">
+        <Price data={compareAt} variant={variant} className={className} />
+      </s>
+    </span>
+  );
+};

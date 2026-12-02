@@ -1,0 +1,62 @@
+import { Cta } from '~/components/common/Cta';
+import { Heading } from '~/components/common/Heading';
+import { Image } from '~/components/common/Image';
+import { FadeIn, MotionProvider, SettleIn } from '~/components/common/Motion';
+import { TypeOnReadout } from '~/components/common/Readout';
+import { ErrorShell } from '~/components/content/ErrorShell';
+import { MICROCOPY } from '~/content/microcopy';
+import { NOT_FOUND_PAGE } from '~/content/not-found';
+import { IMAGE_SIZES } from '~/lib/imageSizes';
+
+/**
+ * The 404 view, rendered by the root ErrorBoundary. Must stay free of
+ * layout-context dependencies — when the root loader itself fails it renders
+ * bare, outside PageLayout (MotionProvider is self-contained for that reason).
+ *
+ * Entrance choreography: the coordinates type on like a GPS acquiring a fix
+ * (an Ember caret flicks twice, then rests — the page's one Ember moment),
+ * the sentence and CTA rise in behind it, and the photograph settles from
+ * 1.04 to rest. Everything ends still; nothing loops.
+ */
+export const NotFound = () => (
+  <MotionProvider>
+    <ErrorShell>
+      <div className="grid gap-10 md:grid-cols-2 md:items-center md:gap-16">
+        <div>
+          <TypeOnReadout className="text-support">
+            {NOT_FOUND_PAGE.coordinates} · {NOT_FOUND_PAGE.location}
+          </TypeOnReadout>
+          <FadeIn delay={0.15}>
+            {/* 404 copy is locked microcopy (7PA-243) — verbatim. */}
+            <Heading
+              as="h1"
+              size="none"
+              variant="quiet"
+              className="mt-4 max-w-md text-[22px] leading-snug text-balance md:text-[26px]"
+            >
+              {MICROCOPY.notFound}
+            </Heading>
+          </FadeIn>
+          <FadeIn delay={0.3}>
+            <Cta to="/" size="sm" className="mt-6">
+              {MICROCOPY.notFoundCta}
+            </Cta>
+          </FadeIn>
+        </div>
+        {/* overflow-hidden clips SettleIn's 1.04 overshoot at the cell edge. */}
+        <div className="overflow-hidden">
+          <SettleIn delay={0.1}>
+            <Image
+              src={NOT_FOUND_PAGE.image.src}
+              width={NOT_FOUND_PAGE.image.width}
+              height={NOT_FOUND_PAGE.image.height}
+              alt={NOT_FOUND_PAGE.image.alt}
+              sizes={IMAGE_SIZES.half}
+              className="w-full"
+            />
+          </SettleIn>
+        </div>
+      </div>
+    </ErrorShell>
+  </MotionProvider>
+);

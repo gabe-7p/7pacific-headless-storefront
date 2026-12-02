@@ -1,50 +1,50 @@
-import { CartForm, Image, Money, type OptimisticCartLine } from '@shopify/hydrogen';
-import type { CartLineUpdateInput } from '@shopify/hydrogen/storefront-api-types';
 import { Minus, Plus } from 'lucide-react';
 import { Link } from 'react-router';
-import type { CartApiQueryFragment } from 'storefrontapi.generated';
 
-import type { CartLayout, LineItemChildrenMap } from '~/components/cart/CartMain';
-import { useAside } from '~/components/layout/Aside';
-import { useVariantUrl } from '~/lib/variants';
+import type { CartLayout } from '~/components/cart/CartMain';
+import { useCartDrawer } from '~/components/cart/useCartDrawer';
+import { FieldError } from '~/components/common/FieldError';
+import { Image } from '~/components/common/Image';
+import { Price } from '~/components/common/Price';
+import { CART_COPY } from '~/content/cart';
+import { type CartLine, isOptimisticLine, useCart, useCartForm } from '~/lib/cart';
+import { cn } from '~/lib/cn';
+import { cartUrl, productUrl } from '~/lib/urls';
 
-export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
+const STEP_BUTTON =
+  'flex size-8 cursor-pointer items-center justify-center transition-opacity hover:opacity-60 disabled:cursor-default disabled:opacity-30';
 
 /**
- * A single cart line: product image, title, options, price, a quantity stepper,
- * and a remove control. Child component lines (warranties, gift wrapping) render
- * nested below the parent.
+ * A single cart line. A line the server hasn't confirmed yet (`optimistic:` id)
+ * can't be edited.
  */
-export const CartLineItem = ({
-  layout,
-  line,
-  childrenMap,
-}: {
-  layout: CartLayout;
-  line: CartLine;
-  childrenMap: LineItemChildrenMap;
-}) => {
-  const { id, merchandise } = line;
-  const { product, title, image, selectedOptions } = merchandise;
-  const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
-  const { close } = useAside();
-  const lineItemChildren = childrenMap[id];
-  const childrenLabelId = `cart-line-children-${id}`;
+export const CartLineItem = ({ layout, line }: { layout: CartLayout; line: CartLine }) => {
+  const { id, merchandise, quantity } = line;
+  const { formProps, register } = useCartForm();
+  const lineError = useCart((state) => state.errors.lines.get(id));
+  const pending = useCart((state) => state.pending.lines.has(id));
+  const { close } = useCartDrawer();
   const closeIfAside = () => layout === 'aside' && close();
 
+  const product = merchandise?.product;
+  const title = product?.title ?? merchandise?.title ?? CART_COPY.productFallback;
+  const selectedOptions = merchandise?.selectedOptions ?? [];
+  const lineItemUrl = product?.handle ? productUrl(product.handle, selectedOptions) : cartUrl();
+  const isOptimistic = isOptimisticLine(line);
+  const errorMessage = lineError?.userErrors[0]?.message;
+
   return (
-    <li key={id} className="py-4">
+    <li className={cn('mb-2 py-4 transition-opacity', pending && 'opacity-60')} aria-busy={pending}>
       <div className="flex gap-4">
-        {image && (
+        {merchandise?.image && (
           <Link prefetch="intent" to={lineItemUrl} onClick={closeIfAside} className="flex-none">
             <Image
               alt={title}
-              aspectRatio="1/1"
-              data={image}
+              data={merchandise.image}
+              width={80}
               height={96}
               loading="lazy"
-              width={80}
-              className="h-24 w-20 bg-field object-cover"
+              className="bg-field"
             />
           </Link>
         )}
@@ -56,136 +56,68 @@ export const CartLineItem = ({
             onClick={closeIfAside}
             className="text-sm font-medium transition-opacity hover:opacity-70"
           >
-            {product.title}
+            {title}
           </Link>
           {selectedOptions.length > 0 && (
             <ul className="mt-1 text-sm text-ink">
               {selectedOptions.map((option) => (
-                <li key={option.name}>
+                <li key={option.name} className="mb-2">
                   <span className="font-semibold text-ink">{option.name}:</span> {option.value}
                 </li>
               ))}
             </ul>
           )}
-          <div className="mt-3 flex items-center justify-between gap-4">
-            <QuantityStepper line={line} />
-            <div className="font-mono text-sm font-medium">
-              {/* Raw <Money> ("$79.00") to match the cart's subtotal, not the
-                  brand <Price> ("$79 USD") the PDP and product cards use.
-                  Mono face per the numbers-live-in-mono rule. */}
-              {line?.cost?.totalAmount ? <Money data={line.cost.totalAmount} /> : null}
+          <form
+            {...formProps()}
+            className="mt-3 flex items-center justify-between gap-4 md:max-w-100"
+          >
+            <button {...register('set')} />
+            <input type="hidden" {...register('lineId', { value: id })} />
+            <div className="border-border-subtle inline-flex items-center border">
+              <button
+                type="submit"
+                {...register('decrease')}
+                aria-label={quantity <= 1 ? 'Remove item' : 'Decrease quantity'}
+                disabled={isOptimistic}
+                className={STEP_BUTTON}
+              >
+                <Minus className="size-3.5" />
+              </button>
+              <input
+                {...register('quantity', { value: quantity, interactive: true })}
+                aria-label="Quantity"
+                aria-invalid={errorMessage ? true : undefined}
+                disabled={isOptimistic}
+                className="w-9 bg-transparent text-center font-mono text-sm tabular-nums [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <button
+                type="submit"
+                {...register('increase')}
+                aria-label="Increase quantity"
+                disabled={isOptimistic}
+                className={STEP_BUTTON}
+              >
+                <Plus className="size-3.5" />
+              </button>
             </div>
-          </div>
-          {/* Live's drawer removes via the stepper; the /cart page has the link. */}
-          {layout === 'page' && (
-            <CartLineRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
-          )}
+            <div className="text-sm font-medium">
+              <Price data={line.cost.totalAmount} variant="cart" />
+            </div>
+          </form>
+          <form {...formProps()}>
+            <input type="hidden" {...register('lineId', { value: id })} />
+            <button
+              type="submit"
+              {...register('remove')}
+              disabled={isOptimistic}
+              className="mt-2 cursor-pointer text-xs text-support transition-colors hover:text-ink disabled:cursor-default"
+            >
+              Remove
+            </button>
+          </form>
+          {errorMessage && <FieldError className="mt-2">{errorMessage}</FieldError>}
         </div>
       </div>
-
-      {lineItemChildren ? (
-        <div>
-          <p id={childrenLabelId} className="sr-only">
-            Line items with {product.title}
-          </p>
-          <ul aria-labelledby={childrenLabelId} className="mt-2 ml-24">
-            {lineItemChildren.map((childLine) => (
-              <CartLineItem
-                childrenMap={childrenMap}
-                key={childLine.id}
-                line={childLine}
-                layout={layout}
-              />
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </li>
   );
 };
-
-/** Quantity stepper (−/value/+). */
-const QuantityStepper = ({ line }: { line: CartLine }) => {
-  if (!line || typeof line?.quantity === 'undefined') return null;
-  const { id: lineId, quantity, isOptimistic } = line;
-  const prevQuantity = Number(Math.max(0, quantity - 1).toFixed(0));
-  const nextQuantity = Number((quantity + 1).toFixed(0));
-
-  return (
-    <div className="border-border-subtle inline-flex items-center border">
-      <CartLineUpdateButton lines={[{ id: lineId, quantity: prevQuantity }]}>
-        <button
-          aria-label="Decrease quantity"
-          disabled={quantity <= 1 || !!isOptimistic}
-          name="decrease-quantity"
-          value={prevQuantity}
-          className="flex size-8 items-center justify-center transition-opacity hover:opacity-60 disabled:opacity-30"
-        >
-          <Minus className="size-3.5" />
-        </button>
-      </CartLineUpdateButton>
-      <span className="min-w-8 text-center font-mono text-sm tabular-nums">{quantity}</span>
-      <CartLineUpdateButton lines={[{ id: lineId, quantity: nextQuantity }]}>
-        <button
-          aria-label="Increase quantity"
-          name="increase-quantity"
-          value={nextQuantity}
-          disabled={!!isOptimistic}
-          className="flex size-8 items-center justify-center transition-opacity hover:opacity-60 disabled:opacity-30"
-        >
-          <Plus className="size-3.5" />
-        </button>
-      </CartLineUpdateButton>
-    </div>
-  );
-};
-
-const CartLineRemoveButton = ({
-  lineIds,
-  disabled,
-}: {
-  lineIds: Array<string>;
-  disabled: boolean;
-}) => {
-  return (
-    <CartForm
-      fetcherKey={getUpdateKey(lineIds)}
-      route="/cart"
-      action={CartForm.ACTIONS.LinesRemove}
-      inputs={{ lineIds }}
-    >
-      <button
-        disabled={disabled}
-        type="submit"
-        className="mt-2 text-xs text-support transition-colors hover:text-ink"
-      >
-        Remove
-      </button>
-    </CartForm>
-  );
-};
-
-const CartLineUpdateButton = ({
-  children,
-  lines,
-}: {
-  children: React.ReactNode;
-  lines: Array<CartLineUpdateInput>;
-}) => {
-  const lineIds = lines.map((line) => line.id);
-
-  return (
-    <CartForm
-      fetcherKey={getUpdateKey(lineIds)}
-      route="/cart"
-      action={CartForm.ACTIONS.LinesUpdate}
-      inputs={{ lines }}
-    >
-      {children}
-    </CartForm>
-  );
-};
-
-/** Stable key so rapid +/- on the same line cancel rather than race. */
-const getUpdateKey = (lineIds: Array<string>) =>
-  [CartForm.ACTIONS.LinesUpdate, ...lineIds].join('-');

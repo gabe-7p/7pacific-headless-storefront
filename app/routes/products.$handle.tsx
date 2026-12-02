@@ -1,42 +1,36 @@
-import {
-  Analytics,
-  getAdjacentAndFirstAvailableVariants,
-  getProductOptions,
-  getSelectedProductOptions,
-  Image,
-  useOptimisticVariant,
-  useSelectedOptionInUrlParam,
-} from '@shopify/hydrogen';
+import { Cache, getSelectedProductOptions } from '@shopify/hydrogen';
 import { Suspense } from 'react';
-import { Await, useLoaderData } from 'react-router';
+import { Await, useLoaderData, useLocation, useNavigate } from 'react-router';
 
+import { ProductViewedTracker } from '~/components/analytics/Trackers';
 import { Container } from '~/components/common/Container';
-import { Eyebrow } from '~/components/common/Eyebrow';
 import { Heading } from '~/components/common/Heading';
+import { Image } from '~/components/common/Image';
+import { Price } from '~/components/common/Price';
 import { Prose } from '~/components/common/Prose';
 import { AddToCartBar } from '~/components/product/AddToCartBar';
 import { BrandBanner } from '~/components/product/BrandBanner';
-import { ColorSwatches } from '~/components/product/ColorSwatches';
 import { EditionTag } from '~/components/product/EditionTag';
-import { EnvironmentalHero } from '~/components/product/EnvironmentalHero';
 import { ProductDetails } from '~/components/product/ProductDetails';
 import { ProductForm } from '~/components/product/ProductForm';
-import { ProductPrice } from '~/components/product/ProductPrice';
 import { Recommendations } from '~/components/product/Recommendations';
 import { SpecCard } from '~/components/product/SpecCard';
 import { StickyAddToCart } from '~/components/product/StickyAddToCart';
 import { TechStack } from '~/components/product/TechStack';
-import { getColorSwatches } from '~/lib/colors';
-import { PRODUCT_CARD_FRAGMENT } from '~/lib/fragments';
-import { notFound } from '~/lib/http';
-import { getMetafieldImage, parseJsonMetafield } from '~/lib/metafields';
-import type {
-  ProductDetailCard,
-  SpecCardData,
-  TechStack as TechStackData,
-} from '~/lib/productContent';
-import { redirectIfHandleIsLocalized } from '~/lib/redirect';
+import { deferQuery, notFound } from '~/lib/http';
+import { IMAGE_SIZES } from '~/lib/imageSizes';
+import { getColorSwatches } from '~/lib/product/colors';
+import { getHeroImages, parseProductContent, selectRecommendedProducts } from '~/lib/product/page';
+import { PRODUCT_QUERY, RECOMMENDATIONS_QUERY } from '~/lib/product/queries';
+import {
+  ProductProvider,
+  resolveSelectedVariant,
+  selectionTarget,
+  useProductForm,
+} from '~/lib/product/store';
 import { buildMeta } from '~/lib/seo';
+import { queryStorefront, queryStorefrontOrThrow, storefrontClientContext } from '~/lib/storefront';
+import { productUrl } from '~/lib/urls';
 
 import type { Route } from './+types/products.$handle';
 
@@ -45,156 +39,124 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
     ...buildMeta({
       title: loaderData?.product.title,
       description: loaderData?.product.description,
+      canonical: loaderData ? productUrl(loaderData.product.handle) : undefined,
     }),
-    {
-      rel: 'canonical',
-      href: `/products/${loaderData?.product.handle}`,
-    },
   ];
 };
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return { ...deferredData, ...criticalData };
-}
-
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-async function loadCriticalData({ context, params, request }: Route.LoaderArgs) {
+export async function loader({ context, params, url }: Route.LoaderArgs) {
   const { handle } = params;
-  const { storefront } = context;
+  if (!handle) throw notFound('Product not found');
 
-  if (!handle) {
-    throw notFound('Product not found');
-  }
+  const storefront = context.get(storefrontClientContext);
 
-  const [{ product }] = await Promise.all([
-    storefront.query(PRODUCT_QUERY, {
-      variables: { handle, selectedOptions: getSelectedProductOptions(request) },
-      // Price/availability-sensitive: keep the cache window short.
-      cache: storefront.CacheShort(),
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
-
-  if (!product?.id) {
-    throw notFound('Product not found');
-  }
-
-  // The API handle might be localized, so redirect to the localized handle
-  redirectIfHandleIsLocalized(request, { handle, data: product });
-
-  return {
-    product,
-    productDetails: parseJsonMetafield<Array<ProductDetailCard>>(product.productDetails),
-    techStack: parseJsonMetafield<TechStackData>(product.techStack),
-    specCard: parseJsonMetafield<SpecCardData>(product.specCard),
-  };
-}
-
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({ context, params }: Route.LoaderArgs) {
-  const { handle } = params;
-
-  // No handle → the critical loader is about to 404; skip the deferred fetch.
-  if (!handle) return { recommendations: Promise.resolve(null) };
-
-  // "PLANNING TO SWEAT MORE?" — read the curated recommended_products metafield
-  // references. Deferred + guarded so a failure never 500s the PDP.
-  const recommendations = context.storefront
-    .query(RECOMMENDATIONS_QUERY, {
+  // Below the fold: "PLANNING TO SWEAT MORE?" (custom.recommended_products), deferred.
+  const recommendations = deferQuery(
+    queryStorefront(storefront, RECOMMENDATIONS_QUERY, {
       variables: { handle },
-      cache: context.storefront.CacheLong(),
-    })
-    .then(({ product }) => {
-      const nodes = product?.recommended?.references?.nodes ?? [];
-      // Exclude the product being viewed; cap at 3 like live.
-      return nodes.filter((node) => node.handle !== handle).slice(0, 3);
-    })
-    .catch((error: Error) => {
-      console.error(error);
-      return null;
-    });
+      cache: Cache.long(),
+    }).then((data) => selectRecommendedProducts(data, handle))
+  );
 
-  return { recommendations };
+  // Above the fold — a failure here errors the whole page.
+  const product = await queryStorefrontOrThrow(
+    storefront,
+    PRODUCT_QUERY,
+    {
+      variables: {
+        handle,
+        // The ?Size=… params pick the variant; unknown params are ignored.
+        selectedOptions: getSelectedProductOptions({
+          searchParams: url.searchParams,
+        }),
+      },
+      // Price/availability-sensitive: keep the cache window short.
+      cache: Cache.short(),
+    },
+    (data) => data.product,
+    'Product not found'
+  );
+
+  return { ...parseProductContent(product), recommendations };
 }
 
 const Product = () => {
+  const { product } = useLoaderData<typeof loader>();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  return (
+    // The product-form store resolves size clicks client-side; `onSelect`
+    // keeps the URL in sync (replace, no scroll reset) and skips the loader
+    // when the selection resolved to a variant the page already has.
+    <ProductProvider
+      product={product}
+      onSelect={(result) => {
+        const { to, skipRevalidate } = selectionTarget(result, product.handle, location.search);
+        if (to === `${location.pathname}${location.search}`) return;
+        void navigate(to, {
+          replace: true,
+          preventScrollReset: true,
+          ...(skipRevalidate ? { defaultShouldRevalidate: false } : {}),
+        });
+      }}
+    >
+      <ProductPage />
+    </ProductProvider>
+  );
+};
+
+const ProductPage = () => {
   const { product, productDetails, techStack, specCard, recommendations } =
     useLoaderData<typeof loader>();
-
-  // Optimistically selects a variant with given available variant information
-  const selectedVariant = useOptimisticVariant(
-    product.selectedOrFirstAvailableVariant,
-    getAdjacentAndFirstAvailableVariants(product)
-  );
-
-  // Sets the search param to the selected variant without navigation
-  // only when no search params are set in the url
-  useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
-
-  // Get the product options array
-  const productOptions = getProductOptions({
-    ...product,
-    selectedOrFirstAvailableVariant: selectedVariant,
-  });
+  const { selectedVariant: formVariant } = useProductForm();
+  const selectedVariant = resolveSelectedVariant(formVariant, product);
 
   const { title, descriptionHtml } = product;
 
-  // Dedicated per-product hero images (the theme's Background Image / …Mobile),
-  // falling back to the variant image when a product has none.
-  const heroDesktop = getMetafieldImage(product.heroImage) ?? selectedVariant?.image;
-  const heroMobile = getMetafieldImage(product.heroImageMobile) ?? selectedVariant?.image;
-  const environmentalHero = getMetafieldImage(product.environmentalHero);
+  const { desktop: heroDesktop, mobile: heroMobile } = getHeroImages(product, selectedVariant);
 
   return (
     <>
-      {/* The floating-card layout holds down to 769px (live's Impulse
-          breakpoint), not Tailwind's `lg`; below that the hero stacks. `min-h`
-          (not a fixed height) so a tall buy card grows the hero instead of
-          overflowing it under the header and past the fold; the vertical
-          padding keeps the card inset like live's. */}
-      <section className="overflow-hidden bg-field text-ink min-[769px]:relative min-[769px]:flex min-[769px]:min-h-[50rem] min-[769px]:items-center min-[769px]:py-10 min-[769px]:text-ink-night">
+      <ProductViewedTracker product={product} variant={selectedVariant} />
+      {/* Desktop stacks the photo and the buy card in one grid cell, so the
+          hero is as tall as the taller of the two: the photo at its own
+          aspect ratio (it never zooms past what the card needs, so the wide
+          end shows the whole shot), or the card. `min-h` keeps live's 800px
+          floor; below ~1213px that floor crops the photo's sides instead. */}
+      <section className="overflow-hidden bg-field text-ink impulse:relative impulse:grid impulse:min-h-[50rem] impulse:text-ink-night">
         {/* Mobile: in-flow hero shot. Desktop: full-bleed cover hero behind the
             buy card — two images because live uses a distinct desktop vs mobile
             source (matches its .desktop-image / .mobile-image divs). */}
-        {/* Mobile matches live's .product-background-image: 75% wide, 400px
-            tall, cover-center (not a letterboxed contain). */}
+        {/* Mobile: full-bleed at the photo's own aspect ratio (Image's inline
+            ratio), so the whole shot shows edge to edge with no side gutters. */}
         {heroMobile && (
-          <Image
-            data={heroMobile}
-            sizes="75vw"
-            className="mx-auto h-[400px] w-3/4 object-cover min-[769px]:hidden"
-          />
+          <Image data={heroMobile} sizes={IMAGE_SIZES.full} className="impulse:hidden" />
         )}
-        {/* Desktop matches live's background-position: center — an off-center
-            anchor cropped the top of the shot out of the frame. */}
+        {/* Desktop: stretched to the grid cell. Anchored right of centre
+            horizontally, because the hero photos leave the left side clear for
+            the buy card and put the subject on the right, which is the side a
+            narrow (tablet) cell crops. Anchored to the top vertically, so the
+            wide-screen zoom trims from the feet up and keeps the face. `max-h` caps the
+            hero at its 1440px height (950px), so wider screens zoom in rather
+            than grow the section; `min-h-full` still fills a taller cell
+            (a long buy card), because min-height beats max-height. */}
         {heroDesktop && (
           <Image
             data={heroDesktop}
-            sizes="100vw"
-            className="hidden object-cover object-center min-[769px]:absolute min-[769px]:inset-0 min-[769px]:block min-[769px]:size-full"
+            sizes={IMAGE_SIZES.full}
+            className="hidden object-cover object-[75%_0%] impulse:col-start-1 impulse:row-start-1 impulse:block impulse:h-full impulse:max-h-[59.375rem] impulse:min-h-full impulse:self-stretch"
           />
         )}
-        <div className="hidden min-[769px]:absolute min-[769px]:inset-0 min-[769px]:block min-[769px]:bg-linear-to-r min-[769px]:from-black/20 min-[769px]:via-transparent min-[769px]:to-transparent" />
+        <div className="hidden impulse:absolute impulse:inset-0 impulse:block impulse:bg-linear-to-r impulse:from-scrim/20 impulse:via-transparent impulse:to-transparent" />
         {/* The card carries its own left inset rather than the Container taking
-            horizontal padding: Tailwind emits `md:` after `min-[769px]:`, so a
-            `md:px-0` reset would win over `min-[769px]:px-8` at 769+. */}
-        <Container className="px-0 sm:px-0 md:px-0 min-[769px]:relative min-[769px]:z-10">
+            horizontal padding: `impulse:` is px and `md:` is rem, and Tailwind
+            sorts breakpoints by unit first, so `impulse:` emits before `md:` and
+            `md:px-0` would still win over an `impulse:px-8` at 769+. */}
+        <Container className="px-0 sm:px-0 md:px-0 impulse:relative impulse:z-10 impulse:col-start-1 impulse:row-start-1 impulse:self-center impulse:py-10">
           {/* Live's card is 500px wide with 20px padding (460px of content) —
               the measure the description was authored against. */}
-          <div className="flex flex-col bg-field text-ink min-[769px]:ml-8 min-[769px]:max-w-[500px]">
+          <div className="flex flex-col bg-field text-ink impulse:ml-8 impulse:max-w-[500px]">
             <div className="p-5">
               {/* Edition device above the name (7PA-246). */}
               <EditionTag
@@ -207,15 +169,22 @@ const Product = () => {
               <Heading
                 as="h1"
                 size="none"
-                className="text-2xl leading-[1.15] tracking-product md:text-[2rem] md:leading-[1.15]"
+                className="text-2xl leading-[1.15] tracking-product md:text-[2rem]"
               >
                 {title}
               </Heading>
+              {/* font-medium, not bold: mono runs Regular/Medium only. The
+                  non-breaking space holds the row when no variant resolves. */}
               <div className="mt-3 text-lg">
-                <ProductPrice
-                  price={selectedVariant?.price}
-                  compareAtPrice={selectedVariant?.compareAtPrice}
-                />
+                {selectedVariant?.price ? (
+                  <Price
+                    data={selectedVariant.price}
+                    compareAt={selectedVariant.compareAtPrice}
+                    className="font-medium"
+                  />
+                ) : (
+                  <span>&nbsp;</span>
+                )}
               </div>
               {descriptionHtml && (
                 <Prose html={descriptionHtml} variant="description" className="mt-4" />
@@ -228,37 +197,22 @@ const Product = () => {
                   <SpecCard data={specCard} />
                 </div>
               )}
-              <div className="mt-4">
-                <Eyebrow className="mb-2 text-support">Color</Eyebrow>
-                <ColorSwatches
-                  swatches={getColorSwatches(product.colorSiblings)}
-                  currentHandle={product.handle}
-                  size="lg"
-                  alwaysRender
-                />
-              </div>
-              <div className="mt-4">
-                <ProductForm productOptions={productOptions} />
-              </div>
+              <ProductForm
+                swatches={getColorSwatches(product.colorSiblings)}
+                currentHandle={product.handle}
+                selectedOptions={selectedVariant?.selectedOptions}
+              />
               {/* The fit line moves into the Spec Card's FIT row when a spec
                   card exists — don't render it twice. */}
               {!specCard?.fit && product.fitNote?.value && (
                 <p className="mt-3 text-xs text-support italic">{product.fitNote.value}</p>
               )}
             </div>
-            <AddToCartBar selectedVariant={selectedVariant} />
+            <AddToCartBar product={product} />
           </div>
         </Container>
       </section>
-      <StickyAddToCart selectedVariant={selectedVariant} />
-      {/* Locked order step 6: single environmental hero + one caption, first
-          thing below the fold. Renders once 7PA-236 supplies the imagery. */}
-      {environmentalHero && (
-        <EnvironmentalHero
-          image={environmentalHero}
-          caption={product.environmentalHeroCaption?.value}
-        />
-      )}
+      <StickyAddToCart product={product} />
       {productDetails && productDetails.length > 0 && <ProductDetails cards={productDetails} />}
       {techStack && <TechStack data={techStack} />}
       <BrandBanner />
@@ -269,215 +223,8 @@ const Product = () => {
           }
         </Await>
       </Suspense>
-      <Analytics.ProductView
-        data={{
-          products: [
-            {
-              id: product.id,
-              title: product.title,
-              price: selectedVariant?.price.amount || '0',
-              vendor: product.vendor,
-              variantId: selectedVariant?.id || '',
-              variantTitle: selectedVariant?.title || '',
-              quantity: 1,
-            },
-          ],
-        }}
-      />
     </>
   );
 };
-
-const PRODUCT_VARIANT_FRAGMENT = `#graphql
-  fragment ProductVariant on ProductVariant {
-    availableForSale
-    compareAtPrice {
-      amount
-      currencyCode
-    }
-    id
-    image {
-      __typename
-      id
-      url
-      altText
-      width
-      height
-    }
-    price {
-      amount
-      currencyCode
-    }
-    product {
-      title
-      handle
-    }
-    selectedOptions {
-      name
-      value
-    }
-    sku
-    title
-    unitPrice {
-      amount
-      currencyCode
-    }
-  }
-` as const;
-
-const PRODUCT_FRAGMENT = `#graphql
-  fragment Product on Product {
-    id
-    title
-    vendor
-    handle
-    descriptionHtml
-    description
-    encodedVariantExistence
-    encodedVariantAvailability
-    options {
-      name
-      optionValues {
-        name
-        firstSelectableVariant {
-          ...ProductVariant
-        }
-        swatch {
-          color
-          image {
-            previewImage {
-              url
-            }
-          }
-        }
-      }
-    }
-    selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {
-      ...ProductVariant
-    }
-    adjacentVariants (selectedOptions: $selectedOptions) {
-      ...ProductVariant
-    }
-    seo {
-      description
-      title
-    }
-    fitNote: metafield(namespace: "custom", key: "fit_note") {
-      value
-    }
-    colorSiblings: metafield(namespace: "custom", key: "color_siblings") {
-      references(first: 10) {
-        nodes {
-          ... on Product {
-            handle
-            colorName: metafield(namespace: "custom", key: "color_name") {
-              value
-            }
-            colorHex: metafield(namespace: "custom", key: "color_hex") {
-              value
-            }
-          }
-        }
-      }
-    }
-    productDetails: metafield(namespace: "custom", key: "product_details") {
-      value
-    }
-    techStack: metafield(namespace: "custom", key: "tech_stack") {
-      value
-    }
-    # The Spec Card (7PA-231) — the locked seven-field JSON device
-    # (fabric/weight/use/seams/pockets/fit/origin); see lib/productContent.
-    specCard: metafield(namespace: "custom", key: "spec_card") {
-      value
-    }
-    # Edition device (7PA-246) — rendered above the product name.
-    editionNumber: metafield(namespace: "custom", key: "edition_number") {
-      value
-    }
-    editionStatus: metafield(namespace: "custom", key: "edition_status") {
-      value
-    }
-    # Below-the-fold environmental hero + caption (locked PDP order step 6).
-    # Imagery lands with the photography program (7PA-236); renders if present.
-    environmentalHero: metafield(namespace: "custom", key: "environmental_hero") {
-      reference {
-        ... on MediaImage {
-          image {
-            id
-            url
-            altText
-            width
-            height
-          }
-        }
-      }
-    }
-    environmentalHeroCaption: metafield(namespace: "custom", key: "environmental_hero_caption") {
-      value
-    }
-    # Dedicated PDP hero images (the theme's "Background Image" / "…Mobile"),
-    # per product. Falls back to the variant image when unset.
-    heroImage: metafield(namespace: "custom", key: "hero_image") {
-      reference {
-        ... on MediaImage {
-          image {
-            id
-            url
-            altText
-            width
-            height
-          }
-        }
-      }
-    }
-    heroImageMobile: metafield(namespace: "custom", key: "hero_image_mobile") {
-      reference {
-        ... on MediaImage {
-          image {
-            id
-            url
-            altText
-            width
-            height
-          }
-        }
-      }
-    }
-  }
-  ${PRODUCT_VARIANT_FRAGMENT}
-` as const;
-
-const PRODUCT_QUERY = `#graphql
-  query Product(
-    $country: CountryCode
-    $handle: String!
-    $language: LanguageCode
-    $selectedOptions: [SelectedOptionInput!]!
-  ) @inContext(country: $country, language: $language) {
-    product(handle: $handle) {
-      ...Product
-    }
-  }
-  ${PRODUCT_FRAGMENT}
-` as const;
-
-const RECOMMENDATIONS_QUERY = `#graphql
-  ${PRODUCT_CARD_FRAGMENT}
-  query ProductRecommendations($handle: String!, $country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-    product(handle: $handle) {
-      recommended: metafield(namespace: "custom", key: "recommended_products") {
-        references(first: 10) {
-          nodes {
-            ... on Product {
-              ...ProductCard
-            }
-          }
-        }
-      }
-    }
-  }
-` as const;
 
 export default Product;

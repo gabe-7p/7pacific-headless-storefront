@@ -1,14 +1,12 @@
 import logoDarkBg from '~/assets/logo-dark-bg.svg';
 import logoLightBg from '~/assets/logo-light-bg.svg';
-import { BRAND } from '~/lib/brand';
+import { BRAND } from '~/content/brand';
 import { cn } from '~/lib/cn';
 
 /**
- * The sport-tag lockup (7PA-245) — the final D9 V5 artwork from the brand's
- * Logo & Assets: boxed race-bib "7" + PACIFIC wordmark. `tone` picks the
- * variant by surface luminance: 'dark' = the Light-Bg file for light
- * surfaces (default), 'light' = the Dk-Bg file for dark/overlay surfaces
- * (hero header, footer). Never recolor these outside the artwork itself.
+ * The sport-tag lockup: boxed race-bib "7" + PACIFIC wordmark. `tone` picks the
+ * file: 'dark' = the Light-Bg file for light surfaces (default), 'light' = the
+ * Dk-Bg file for dark/overlay surfaces. Never recolor.
  */
 export const Logo = ({
   tone = 'dark',
@@ -17,6 +15,7 @@ export const Logo = ({
   tone?: 'dark' | 'light';
   className?: string;
 }) => (
+  // eslint-disable-next-line react/forbid-elements -- bundled SVG wordmark, nothing to resize
   <img
     src={tone === 'light' ? logoDarkBg : logoLightBg}
     alt={BRAND.name}

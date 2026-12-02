@@ -1,48 +1,23 @@
 import { redirect } from 'react-router';
 
+import { discountLandingUrl, normalizeDiscountCode } from '~/lib/discountLinks';
+import { applyDiscountCode } from '~/lib/discountLinks.server';
+import { storefrontClientContext } from '~/lib/storefront';
+
 import type { Route } from './+types/discount.$code';
 
 /**
- * Automatically applies a discount found on the url
- * If a cart exists it's updated with the discount, otherwise a cart is created with the discount already applied
- *
- * @example
- * Example path applying a discount and optional redirecting (defaults to the home page)
- * ```js
- * /discount/FREESHIPPING?redirect=/products
- *
- * ```
+ * `/discount/<CODE>`: the creator link on our own domain (lib/discountLinks.ts).
+ * Applies the code to the visitor's cart, then 302s to the landing page with
+ * the link's UTMs and `creator_code`. Link-preview crawlers follow the
+ * redirect and read the landing page's share tags. An unusable code skips the
+ * cart and still lands the visitor.
  */
-export async function loader({ request, context, params }: Route.LoaderArgs) {
-  const { cart } = context;
-  const { code } = params;
+export async function loader({ context, params, request, url }: Route.LoaderArgs) {
+  const code = normalizeDiscountCode(params.code);
+  if (!code) return redirect('/', 302);
 
-  const url = new URL(request.url);
-  const searchParams = new URLSearchParams(url.search);
-  let redirectParam = searchParams.get('redirect') || searchParams.get('return_to') || '/';
-
-  if (redirectParam.includes('//')) {
-    // Avoid redirecting to external URLs to prevent phishing attacks
-    redirectParam = '/';
-  }
-
-  searchParams.delete('redirect');
-  searchParams.delete('return_to');
-
-  const redirectUrl = `${redirectParam}?${searchParams}`;
-
-  if (!code) {
-    return redirect(redirectUrl);
-  }
-
-  const result = await cart.updateDiscountCodes([code]);
-  const headers = cart.setCartId(result.cart.id);
-
-  // Using set-cookie on a 303 redirect will not work if the domain origin have port number (:3000)
-  // If there is no cart id and a new cart id is created in the progress, it will not be set in the cookie
-  // on localhost:3000
-  return redirect(redirectUrl, {
-    status: 303,
-    headers,
-  });
+  const headers = await applyDiscountCode(context.get(storefrontClientContext), request, code);
+  headers.set('Cache-Control', 'no-store');
+  return redirect(discountLandingUrl(url, code), { status: 302, headers });
 }

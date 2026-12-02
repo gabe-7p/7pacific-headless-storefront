@@ -1,50 +1,31 @@
 import { cn } from '~/lib/cn';
+import { formatEditionLabel } from '~/lib/product/display';
 
-export type EditionStatus = 'live' | 'soon' | 'archived';
-
-/**
- * Status colors per the guidelines' edition-number spec: Ember when LIVE,
- * Fog when SOON, Carbon at 60% when ARCHIVED. Ember is rationed to one
- * moment per page (7PA-230), so LIVE renders Fog unless the surface opts in
- * via `accent` (e.g. a drop-archive row with no other Ember on the page).
- */
-const STATUS_CLASS: Record<EditionStatus, string> = {
-  live: 'text-support',
-  soon: 'text-support',
-  archived: 'text-support',
-};
-
-const isEditionStatus = (value: string): value is EditionStatus =>
-  value === 'live' || value === 'soon' || value === 'archived';
+/** `strip` drops into a card's mono spec strip, at that strip's size and tracking. */
+const VARIANTS = {
+  default: 'text-xs tracking-caps',
+  strip: 'text-2xs tracking-spec',
+} as const;
 
 /**
- * The edition-number device (7PA-246): `ED. 01 · LIVE` — JetBrains Mono
- * Medium caps at +0.08em, colored by status. Renders nothing without a
- * number (the device is data-driven, never invented).
+ * The edition-number device: `ED. 01 · LIVE`. Renders nothing without a number.
  */
 export const EditionTag = ({
   number,
   status,
-  accent = false,
+  variant = 'default',
   className,
 }: {
   number?: string | null;
   status?: string | null;
-  accent?: boolean;
+  variant?: keyof typeof VARIANTS;
   className?: string;
 }) => {
-  const parsed = Number.parseInt(number ?? '', 10);
-  if (Number.isNaN(parsed)) return null;
-  const normalized = status && isEditionStatus(status) ? status : null;
-  const label = `ED. ${String(parsed).padStart(2, '0')}${normalized ? ` · ${normalized}` : ''}`;
+  const label = formatEditionLabel(number, status);
+  if (!label) return null;
   return (
     <span
-      className={cn(
-        'font-mono text-xs font-medium tracking-caps uppercase',
-        normalized ? STATUS_CLASS[normalized] : 'text-support',
-        accent && normalized === 'live' && 'text-brand',
-        className
-      )}
+      className={cn('font-mono font-medium uppercase text-support', VARIANTS[variant], className)}
     >
       {label}
     </span>

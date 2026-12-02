@@ -1,18 +1,39 @@
-import { type CartViewPayload, useAnalytics, useOptimisticCart } from '@shopify/hydrogen';
-import { Suspense, useEffect, useState } from 'react';
-import { Await, NavLink, useAsyncValue, useLocation } from 'react-router';
-import type { CartApiQueryFragment, HeaderQuery } from 'storefrontapi.generated';
+import { useEffect, useId, useState } from 'react';
+import { NavLink, useLocation } from 'react-router';
 
+import { useCartDrawer } from '~/components/cart/useCartDrawer';
 import { Container } from '~/components/common/Container';
-import { BagIcon, HamburgerIcon, UserIcon } from '~/components/common/icons';
+import { BagIcon, HamburgerIcon, InstagramIcon, UserIcon } from '~/components/common/icons';
 import { Logo } from '~/components/common/Logo';
+import { TextLink } from '~/components/common/TextLink';
 import { useAside } from '~/components/layout/Aside';
-import { BRAND } from '~/lib/brand';
+import {
+  CollectionsMegaMenu,
+  CollectionsMobileGroup,
+  getCollectionEntries,
+} from '~/components/layout/CollectionsMegaMenu';
+import {
+  HeaderDropdown,
+  type HeaderMenuItem,
+  MOBILE_ROW_CLASS,
+  NAV_DESKTOP_CLASS,
+  NAV_LABEL_CLASS,
+} from '~/components/layout/HeaderDropdown';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuList,
+} from '~/components/ui/navigation-menu';
+import { BRAND } from '~/content/brand';
+import { BANNER_PATHS } from '~/content/collection-banners';
+import { useCart } from '~/lib/cart';
 import { cn } from '~/lib/cn';
+import { isPlainActivation } from '~/lib/events';
+import type { HeaderData } from '~/lib/fragments';
+import { accountUrl, cartUrl, toInternalPath } from '~/lib/urls';
 
 type HeaderProps = {
-  header: HeaderQuery;
-  cart: Promise<CartApiQueryFragment | null>;
+  header: HeaderData;
   publicStoreDomain: string;
 };
 
@@ -34,24 +55,31 @@ const useScrolledPast = (threshold: number) => {
   return scrolled;
 };
 
-export const Header = ({ header, cart, publicStoreDomain }: HeaderProps) => {
+export const Header = ({ header, publicStoreDomain }: HeaderProps) => {
   const { shop, menu } = header;
   const { pathname } = useLocation();
   const scrolled = useScrolledPast(STICKY_THRESHOLD);
+  const [hovered, setHovered] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Transparent over the hero on the homepage until scrolled; solid elsewhere.
-  const isHome = pathname === '/';
-  const overlay = isHome && !scrolled;
+  // Transparent over the homepage hero and the drop collections' banners until
+  // scrolled, hovered or a nav panel is open (keyboard too); solid elsewhere.
+  const hasHero = pathname === '/' || BANNER_PATHS.has(pathname);
+  const overlay = hasHero && !scrolled && !hovered && !menuOpen;
 
   return (
     <header
+      // `relative`: the containing block the full-width mega panel hangs from.
       className={cn(
-        // positioned by the sticky topbar wrapper in PageLayout
-        'transition-colors duration-300 ease-(--ease-brand)',
+        'relative transition-colors duration-300 ease-(--ease-brand)',
         overlay
-          ? 'bg-linear-to-b from-black/30 to-transparent text-ink-night'
-          : 'bg-nav text-nav-text shadow-sm'
+          ? 'bg-linear-to-b from-scrim/30 to-transparent text-ink-night'
+          : 'bg-nav text-nav-text',
+        // The open panel carries the shadow, so the header doesn't cast one onto it.
+        !overlay && !menuOpen && 'shadow-sm'
       )}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
     >
       <Container className="grid h-(--header-h) grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-6">
@@ -61,6 +89,7 @@ export const Header = ({ header, cart, publicStoreDomain }: HeaderProps) => {
             viewport="desktop"
             primaryDomainUrl={shop.primaryDomain.url}
             publicStoreDomain={publicStoreDomain}
+            onOpenChange={setMenuOpen}
           />
         </div>
 
@@ -73,11 +102,11 @@ export const Header = ({ header, cart, publicStoreDomain }: HeaderProps) => {
         >
           <Logo
             tone={overlay ? 'light' : 'dark'}
-            className={cn('h-5 lg:h-8', overlay && 'opacity-70')}
+            className={cn('h-4.5 lg:h-7', overlay && 'opacity-70')}
           />
         </NavLink>
 
-        <HeaderCtas cart={cart} publicStoreDomain={publicStoreDomain} />
+        <HeaderCtas publicStoreDomain={publicStoreDomain} />
       </Container>
     </header>
   );
@@ -88,110 +117,181 @@ export const HeaderMenu = ({
   primaryDomainUrl,
   viewport,
   publicStoreDomain,
+  onOpenChange,
 }: {
   menu: HeaderProps['header']['menu'];
   primaryDomainUrl: HeaderProps['header']['shop']['primaryDomain']['url'];
   viewport: Viewport;
   publicStoreDomain: HeaderProps['publicStoreDomain'];
+  /** Desktop: whether a dropdown panel is open (the header stays solid while one is). */
+  onOpenChange?: (open: boolean) => void;
 }) => {
   const { close } = useAside();
-  const isMobile = viewport === 'mobile';
+  const { key: locationKey } = useLocation();
+  // Controlled so a navigation closes the open panel: a Cta inside one is a
+  // plain link, which Radix doesn't treat as a menu selection.
+  const [openItem, setOpenItem] = useState('');
+  useEffect(() => setOpenItem(''), [locationKey]);
+  useEffect(() => onOpenChange?.(openItem !== ''), [openItem, onOpenChange]);
+  const items = (menu || FALLBACK_HEADER_MENU).items;
+  const resolveUrl = (url: string) => toInternalPath(url, { publicStoreDomain, primaryDomainUrl });
 
-  const toInternalPath = (itemUrl: string) =>
-    itemUrl.includes('myshopify.com') ||
-    itemUrl.includes(publicStoreDomain) ||
-    itemUrl.includes(primaryDomainUrl)
-      ? new URL(itemUrl).pathname
-      : itemUrl;
+  // Live never marks the current page in the nav, so no active state.
+  if (viewport === 'desktop') {
+    return (
+      // Radix renders the <nav>. Collapses at live's Impulse breakpoint
+      // (769px), not Tailwind's lg — the 12px nav fits well before 1024.
+      // `static` (and `static!` on the list wrapper Radix positions with an
+      // inline style) so CollectionsMegaMenu's panel spans the <header>.
+      <NavigationMenu
+        viewport={false}
+        value={openItem}
+        onValueChange={setOpenItem}
+        className="static hidden flex-none impulse:flex [&>div]:static!"
+      >
+        <NavigationMenuList className="gap-5">
+          {items.map((item) => {
+            if (item.items.length === 0) {
+              return (
+                item.url && (
+                  <NavigationMenuItem key={item.id}>
+                    <NavLink
+                      end
+                      prefetch="intent"
+                      to={resolveUrl(item.url)}
+                      className={NAV_DESKTOP_CLASS}
+                    >
+                      {item.title}
+                    </NavLink>
+                  </NavigationMenuItem>
+                )
+              );
+            }
+            const collections = getCollectionEntries(item, resolveUrl);
+            if (collections?.length === 0) return null;
+            return collections ? (
+              <CollectionsMegaMenu key={item.id} item={item} entries={collections} />
+            ) : (
+              <HeaderDropdown key={item.id} item={item} resolveUrl={resolveUrl} />
+            );
+          })}
+        </NavigationMenuList>
+      </NavigationMenu>
+    );
+  }
 
   return (
     <nav
       // Live's mobile drawer clears the close button before the first link and
       // rules a hairline above it.
-      className={cn(
-        isMobile
-          ? 'border-border-subtle mt-[68px] flex flex-col border-t'
-          : // Collapses at live's Impulse breakpoint (769px), not Tailwind's
-            // lg — the 12px nav fits well before 1024.
-            'hidden items-center gap-5 min-[769px]:flex'
-      )}
+      className="border-border-subtle mt-[68px] flex flex-col border-t"
       role="navigation"
     >
-      {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (!item.url) return null;
-        return (
-          <NavLink
+      {items.map((item) => {
+        if (item.items.length === 0) {
+          return (
+            item.url && (
+              <NavLink
+                key={item.id}
+                end
+                onClick={close}
+                prefetch="intent"
+                to={resolveUrl(item.url)}
+                className={MOBILE_ROW_CLASS}
+              >
+                {item.title}
+              </NavLink>
+            )
+          );
+        }
+        const collections = getCollectionEntries(item, resolveUrl);
+        if (collections?.length === 0) return null;
+        return collections ? (
+          <CollectionsMobileGroup
             key={item.id}
-            end
-            onClick={close}
-            prefetch="intent"
-            to={toInternalPath(item.url)}
-            // Live never marks the current page in the nav, so no active state.
-            // Caps-UI tier: Inter Medium, ALL CAPS, +0.08em — the tracked-caps
-            // treatment the brand type rules call the most important UI move.
-            className={cn(
-              'font-medium tracking-caps uppercase',
-              isMobile
-                ? 'border-border-subtle border-b px-5 py-4 text-sm transition-opacity hover:opacity-70'
-                : // Live's underline wipe (.site-nav__link--underline:after):
-                  // a 2px rule that grows left-to-right over 500ms on hover.
-                  'relative py-1 text-xs after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:content-[""] hover:after:scale-x-100 motion-reduce:after:transition-none'
-            )}
-          >
-            {item.title}
-          </NavLink>
+            item={item}
+            entries={collections}
+            onNavigate={close}
+          />
+        ) : (
+          <MobileMenuGroup key={item.id} item={item} resolveUrl={resolveUrl} onNavigate={close} />
         );
       })}
-      {/* Account is a first-class menu item now (7PA-235 locked nav), so the
-          drawer no longer needs its own Log in link. */}
-      {isMobile &&
-        BRAND.social
-          .filter((social) => social.platform === 'Instagram')
-          .map((social) => (
-            <a
-              key={social.platform}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={social.platform}
-              className="border-border-subtle mx-5 mt-4 inline-flex size-11 items-center justify-center border transition-opacity hover:opacity-70"
-            >
-              <InstagramGlyph />
-            </a>
-          ))}
+      {BRAND.social
+        .filter((social) => social.platform === 'Instagram')
+        .map((social) => (
+          <TextLink
+            key={social.platform}
+            href={social.href}
+            aria-label={social.platform}
+            variant="bare"
+            className="border-border-subtle mx-5 mt-4 inline-flex size-11 items-center justify-center border transition-opacity hover:opacity-70"
+          >
+            <InstagramIcon className="size-5" />
+          </TextLink>
+        ))}
     </nav>
   );
 };
 
-// lucide-react v1 dropped brand/logo icons, so the Instagram glyph is inline
-// (mirrors the footer's icon).
-const InstagramGlyph = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-    <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.6" />
-    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.6" />
-    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
-  </svg>
-);
+/**
+ * A nested item in the drawer: its title as a plain label row, then its
+ * children indented beneath. Always expanded — with a handful of children a
+ * disclosure would only hide them.
+ */
+const MobileMenuGroup = ({
+  item,
+  resolveUrl,
+  onNavigate,
+}: {
+  item: HeaderMenuItem;
+  resolveUrl: (url: string) => string;
+  onNavigate: () => void;
+}) => {
+  const labelId = useId();
+  return (
+    <div role="group" aria-labelledby={labelId} className="flex flex-col">
+      <span
+        id={labelId}
+        className={cn(
+          NAV_LABEL_CLASS,
+          'border-border-subtle text-support border-b px-5 py-4 text-sm'
+        )}
+      >
+        {item.title}
+      </span>
+      {item.items.map(
+        (child) =>
+          child.url && (
+            <NavLink
+              key={child.id}
+              end
+              onClick={onNavigate}
+              prefetch="intent"
+              to={resolveUrl(child.url)}
+              className={cn(MOBILE_ROW_CLASS, 'pl-8')}
+            >
+              {child.title}
+            </NavLink>
+          )
+      )}
+    </div>
+  );
+};
 
-const HeaderCtas = ({
-  cart,
-  publicStoreDomain,
-}: Pick<HeaderProps, 'cart' | 'publicStoreDomain'>) => {
+const HeaderCtas = ({ publicStoreDomain }: Pick<HeaderProps, 'publicStoreDomain'>) => {
   return (
     <nav className="flex items-center justify-end gap-4" role="navigation">
-      {/* Customer login lives on Shopify's hosted account portal, not this headless
-          storefront (we don't use the Customer Account API). `{store-domain}/account`
-          302-redirects to it; the myshopify domain is always Shopify-served, so this
-          link survives the custom-domain cutover. Desktop-only, mirroring the cart. */}
+      {/* Desktop-only; the portal itself is documented on accountUrl. */}
       <a
-        href={`https://${publicStoreDomain}/account`}
-        className="hidden items-center transition-opacity hover:opacity-70 min-[769px]:inline-flex"
+        href={accountUrl(publicStoreDomain)}
+        className="hidden items-center transition-opacity hover:opacity-70 impulse:inline-flex"
         title="Log in"
       >
         <UserIcon className="size-7" />
         <span className="sr-only">Log in</span>
       </a>
-      <CartToggle cart={cart} />
+      <CartBadge />
     </nav>
   );
 };
@@ -202,7 +302,7 @@ const HeaderMenuMobileToggle = () => {
     <button
       type="button"
       // Must flip at the same width the desktop nav appears (769px).
-      className="transition-opacity hover:opacity-70 min-[769px]:hidden"
+      className="transition-opacity hover:opacity-70 impulse:hidden"
       aria-label="Open menu"
       onClick={() => open('mobile')}
     >
@@ -211,50 +311,35 @@ const HeaderMenuMobileToggle = () => {
   );
 };
 
-const CartBadge = ({ count }: { count: number | null }) => {
-  const { open } = useAside();
-  const { publish, shop, cart, prevCart } = useAnalytics();
+/**
+ * The bag: a real /cart link that opens the drawer instead on a plain click
+ * (the drawer publishes `cart_viewed`). The count comes from the client cart
+ * store, so an optimistic add shows at once.
+ */
+const CartBadge = () => {
+  const { open: openCart } = useCartDrawer();
+  const count = useCart((state) => state.data.totalQuantity);
 
   return (
     <a
-      href="/cart"
+      href={cartUrl()}
       className="relative inline-flex transition-opacity hover:opacity-70"
       aria-label={`Cart${count ? `, ${count} items` : ''}`}
+      aria-haspopup="dialog"
       onClick={(e) => {
+        if (!isPlainActivation(e)) return;
         e.preventDefault();
-        open('cart');
-        publish('cart_viewed', {
-          cart,
-          prevCart,
-          shop,
-          url: window.location.href || '',
-        } as CartViewPayload);
+        openCart();
       }}
     >
       <BagIcon className="size-7" />
-      {count !== null && count > 0 && (
-        <span className="bg-cart-dot absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-ink-night">
+      {count > 0 && (
+        <span className="bg-cart-dot absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-3xs font-bold text-ink-night">
           {count}
         </span>
       )}
     </a>
   );
-};
-
-const CartToggle = ({ cart }: Pick<HeaderProps, 'cart'>) => {
-  return (
-    <Suspense fallback={<CartBadge count={null} />}>
-      <Await resolve={cart}>
-        <CartBanner />
-      </Await>
-    </Suspense>
-  );
-};
-
-const CartBanner = () => {
-  const originalCart = useAsyncValue() as CartApiQueryFragment | null;
-  const cart = useOptimisticCart(originalCart);
-  return <CartBadge count={cart?.totalQuantity ?? 0} />;
 };
 
 // Used only if the Storefront `main-menu` is empty; links come from BRAND.
@@ -265,7 +350,7 @@ const FALLBACK_HEADER_MENU = {
     resourceId: null,
     tags: [],
     title: link.title,
-    type: 'HTTP',
+    type: 'HTTP' as const,
     url: link.url,
     items: [],
   })),

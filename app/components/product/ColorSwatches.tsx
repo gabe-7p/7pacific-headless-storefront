@@ -1,7 +1,9 @@
+import type { SelectedOption } from '@shopify/hydrogen/storefront-api-types';
 import { Link } from 'react-router';
 
 import { cn } from '~/lib/cn';
-import type { ColorSwatch } from '~/lib/colors';
+import { type ColorSwatch, isLightSwatch } from '~/lib/product/colors';
+import { productUrl } from '~/lib/urls';
 
 /**
  * Per-index stagger for the card-hover cascade — matches the live theme's
@@ -31,19 +33,24 @@ type ColorSwatchesProps = {
    */
   alwaysRender?: boolean;
   /**
-   * Card-hover mode (product grids): swatches animate in one-by-one
-   * left-to-right while the parent `group` is hovered, styled like the live
-   * card swatches (24px, white border, black outline when active) with a
-   * color-name tooltip pill above each. The PDP row leaves this off.
+   * Card-hover mode (product grids): swatches animate in one-by-one while the
+   * parent `group` is hovered, each with a color-name tooltip. The PDP row
+   * leaves this off.
    */
   cascade?: boolean;
+  /**
+   * Carried into each swatch link as search params so the sibling PDP keeps
+   * the shopper's size (color = separate product, so a color change is a
+   * navigation). Safe when a sibling doesn't stock the size — the PDP query
+   * resolves with `ignoreUnknownOptions` and falls back gracefully. Grid
+   * callers omit it and keep bare product paths.
+   */
+  selectedOptions?: Array<SelectedOption>;
   className?: string;
 };
 
 /**
- * One swatch per color in the product's family, each linking to the sibling
- * color product (separate-product-per-color model). The current color is
- * highlighted.
+ * One swatch per color in the product's family, linking to each sibling.
  */
 export const ColorSwatches = ({
   swatches,
@@ -51,6 +58,7 @@ export const ColorSwatches = ({
   size = 'sm',
   alwaysRender = false,
   cascade = false,
+  selectedOptions,
   className,
 }: ColorSwatchesProps) => {
   if (swatches.length < (alwaysRender ? 1 : 2)) return null;
@@ -66,6 +74,7 @@ export const ColorSwatches = ({
           <li
             key={swatch.handle}
             className={cn(
+              'mb-2',
               cascade && 'group/swatch relative opacity-0 group-hover:animate-cascade-in',
               cascade && CASCADE_DELAYS[Math.min(index, CASCADE_DELAYS.length - 1)]
             )}
@@ -74,16 +83,18 @@ export const ColorSwatches = ({
               // Color-name pill above the swatch (live's .color-swatch-tooltip).
               // Raw palette (bg-graphite) by design: the pill is specifically a
               // Graphite chip, not a themed surface — like the functional
-              // border-zinc/border-white swatch frames below.
+              // border-zinc/border-white swatch frames and the ring-black
+              // selection ring below.
               <span
-                className="bg-graphite after:border-t-graphite pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-[2px] px-2 py-1 text-xs whitespace-nowrap text-ink-night opacity-0 transition-opacity duration-200 group-hover/swatch:visible group-hover/swatch:opacity-100 after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[5px] after:border-transparent after:content-['']"
+                // eslint-disable-next-line no-restricted-syntax -- the tooltip is a Graphite chip by design (see the comment above)
+                className="bg-graphite after:border-t-graphite pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-brand px-2 py-1 text-xs whitespace-nowrap text-ink-night opacity-0 transition-opacity duration-200 group-hover/swatch:visible group-hover/swatch:opacity-100 after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[5px] after:border-transparent after:content-['']"
                 aria-hidden
               >
                 {swatch.name}
               </span>
             )}
             <Link
-              to={`/products/${swatch.handle}`}
+              to={productUrl(swatch.handle, selectedOptions)}
               prefetch="intent"
               title={cascade ? undefined : swatch.name}
               aria-label={swatch.name}
@@ -92,10 +103,11 @@ export const ColorSwatches = ({
                 'block rounded-full',
                 cascade
                   ? // Live card swatch: 24px, white border, black outline on
-                    // hover/active (border-zinc keeps White visible).
+                    // hover/active (border-zinc keeps a light swatch visible).
                     cn(
                       'size-6 border transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,1)]',
-                      swatch.name === 'White' ? 'border-zinc' : 'border-white',
+                      // eslint-disable-next-line no-restricted-syntax -- functional frame: zinc keeps a light swatch visible
+                      isLightSwatch(swatch.hex) ? 'border-zinc' : 'border-white',
                       isActive && 'shadow-[0_0_0_1px_rgba(0,0,0,1)]'
                     )
                   : cn(

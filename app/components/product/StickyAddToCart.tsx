@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ProductFragment } from 'storefrontapi.generated';
 
 import { AddToCartBar } from '~/components/product/AddToCartBar';
 import { cn } from '~/lib/cn';
+import type { ProductPageData } from '~/lib/product/queries';
 
 /**
  * Mobile/tablet sticky add-to-cart bar (7PA-166). The in-card bar can't pin via
@@ -11,11 +11,7 @@ import { cn } from '~/lib/cn';
  * again when it returns. From 769px up (live's breakpoint, where the floating
  * card appears) the static in-card bar takes over.
  */
-export const StickyAddToCart = ({
-  selectedVariant,
-}: {
-  selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
-}) => {
+export const StickyAddToCart = ({ product }: { product: ProductPageData }) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(false);
 
@@ -40,11 +36,11 @@ export const StickyAddToCart = ({
       <div ref={sentinelRef} aria-hidden className="h-0" />
       <div
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 min-[769px]:hidden',
+          'fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 impulse:hidden',
           pinned ? 'translate-y-0' : 'translate-y-full'
         )}
       >
-        <AddToCartBar selectedVariant={selectedVariant} />
+        <AddToCartBar product={product} />
       </div>
     </>
   );
