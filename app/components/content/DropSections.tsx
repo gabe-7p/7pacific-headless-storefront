@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { Container } from '~/components/common/Container';
 import { Cta } from '~/components/common/Cta';
 import { Eyebrow } from '~/components/common/Eyebrow';
@@ -127,7 +129,10 @@ export const DropStandard = ({ content }: { content: DropStandardContent }) => (
   </section>
 );
 
-/** One product tile: 4:5 photo, campaign name + price, Ember Shop link. */
+/** One product tile: 4:5 photo, campaign name + price, Ember Shop link. The
+    photo links to the same product as Shop. It's a pointer convenience only:
+    out of the tab order and hidden from screen readers, so keyboard and
+    screen-reader users meet one link per product (Shop), not two. */
 const PieceCell = ({
   piece,
   shopLabel,
@@ -140,7 +145,15 @@ const PieceCell = ({
   className?: string;
 }) => (
   <div className={className}>
-    <MediaSlot media={piece.media} ratio="product" sizes={sizes} />
+    <Link
+      to={piece.href}
+      prefetch="intent"
+      tabIndex={-1}
+      aria-hidden
+      className="block transition-opacity duration-300 hover:opacity-90 motion-reduce:transition-none"
+    >
+      <MediaSlot media={piece.media} ratio="product" sizes={sizes} />
+    </Link>
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 pt-2.5 pb-4 md:px-4.5 md:pt-3.5 md:pb-5">
       {/* Product names ride the campaign Archivo, not the mono spec strip. */}
       <span className="font-archivo text-2xs tracking-caps text-ink uppercase md:text-xs">
