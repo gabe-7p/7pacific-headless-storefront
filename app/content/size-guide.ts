@@ -76,6 +76,10 @@ const POINT = {
     label: 'Waist',
     body: 'Measure around your waist where the waistband sits, level with your belly button. Use this number, not your jeans size: a pair labelled 33 usually measures 34 - 35 around.',
   },
+  sleeve: {
+    label: 'Sleeve',
+    body: 'Ask someone to help. Stand with your arm relaxed at your side and measure from the center back of your neck, across the top of your shoulder and down the outside of your arm to your wrist bone.',
+  },
   hip: {
     label: 'Hip',
     body: 'Feet together, measure around the fullest part of your hips and seat, keeping the tape level all the way round.',
@@ -86,12 +90,12 @@ const POINT = {
  * One body scale for the whole range, set on our fit model, who wears an L in
  * every piece: 42" chest, 34" waist (at the navel), 40" hip, 32" inseam, an
  * athletic build. An athletic build runs broad through the chest and seat for
- * its waist, so he sits mid-L in chest (41 - 43) and hip (39 - 41) and in the
- * lower half of its waist (33.5 - 35.5). Sizes step 2.5" a size, the
+ * its waist, so he sits near the top of L's chest (40.5 - 42.5), mid-L in hip
+ * (39 - 41) and in the lower half of its waist (33.5 - 35.5). Sizes step 2.5" a size, the
  * factories' grade (1.25" flat).
  */
-const CHEST_IN = ['36 - 38', '38.5 - 40.5', '41 - 43', '43.5 - 45.5'] as const;
-const CHEST_CM = ['91 - 97', '98 - 103', '104 - 109', '110 - 116'] as const;
+const CHEST_IN = ['35.5 - 37.5', '38 - 40', '40.5 - 42.5', '43 - 45'] as const;
+const CHEST_CM = ['90 - 95', '97 - 102', '103 - 108', '109 - 114'] as const;
 const WAIST_IN = ['28.5 - 30.5', '31 - 33', '33.5 - 35.5', '36 - 38'] as const;
 const WAIST_CM = ['72 - 77', '79 - 84', '85 - 90', '91 - 97'] as const;
 const HIP_IN = ['34 - 36', '36.5 - 38.5', '39 - 41', '41.5 - 43.5'] as const;
@@ -132,22 +136,27 @@ const SHIRT: SizeGuideData = {
 };
 
 /**
- * Same body scale and measurements as the tee. The quarter-zip's L (42"
- * garment chest, PO#00001) wears closer than the tee's (44.5").
+ * Same chest and waist scale as the tee; the quarter-zip's L (42" garment
+ * chest, PO#00001) wears closer than the tee's (44.5"). Sleeve is centre back
+ * to wrist: estimated from the tech pack (raglan seam-to-cuff plus half the
+ * neck) until the fit model's own sleeve is measured.
  */
 const QUARTER_ZIP: SizeGuideData = {
-  columns: ['Chest', 'Waist', 'Hip'],
-  units: units([CHEST_IN, WAIST_IN, HIP_IN], [CHEST_CM, WAIST_CM, HIP_CM]),
+  columns: ['Chest', 'Waist', 'Sleeve'],
+  units: units(
+    [CHEST_IN, WAIST_IN, ['33.5 - 34.5', '34 - 35', '34.5 - 35.5', '35 - 36']],
+    [CHEST_CM, WAIST_CM, ['85 - 88', '86 - 89', '88 - 90', '89 - 91']]
+  ),
   howToMeasure: {
-    body: howToBody('chest, waist, and hips'),
+    body: howToBody('chest, waist, and sleeve'),
     fitModel: FIT_MODEL,
     image: filesImage('size-guide-quarter-zip.jpg', {
       v: 1796258828,
       width: 1325,
       height: 1656,
-      alt: 'The quarter-zip, front on, with the chest, waist and hip measuring points marked',
+      alt: 'The quarter-zip, front on, with the chest, waist and sleeve measuring points marked',
     }),
-    points: [POINT.chest, POINT.waist, POINT.hip],
+    points: [POINT.chest, POINT.waist, POINT.sleeve],
   },
 };
 
