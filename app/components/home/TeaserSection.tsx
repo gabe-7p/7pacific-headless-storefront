@@ -77,7 +77,7 @@ export const TeaserSection = ({
   cards,
 }: TeaserSectionProps) => (
   <Container className="py-9 md:py-12">
-    <SectionHeader heading={heading} subtitle={subtitle} scale="section" />
+    <SectionHeader heading={heading} subtitle={subtitle} scale="section" reveal />
     {countdown ? (
       <Countdown dropIso={countdown.dropIso} labels={countdown.labels} className="mt-3" />
     ) : tagline ? (

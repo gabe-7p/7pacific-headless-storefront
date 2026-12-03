@@ -16,6 +16,7 @@ export const FirstDrop = ({ products }: { products: ReadonlyArray<ProductCardDat
       subtitle={HOME_FIRST_DROP.subtitle}
       scale="section"
       className="mb-8"
+      reveal
     />
     {/* Three across down to live's Impulse breakpoint (769px) rather than
         Tailwind's lg — the cards hold their proportions well below 1024.

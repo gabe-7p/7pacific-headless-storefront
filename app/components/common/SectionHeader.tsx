@@ -1,4 +1,5 @@
 import { Heading } from '~/components/common/Heading';
+import { TitleWipe } from '~/components/common/TitleWipe';
 
 /** Live subtitle: 12px, 17.6px on desktop. */
 const SUBTITLE = 'mt-2 text-xs text-support xl:text-[1.1rem]';
@@ -27,18 +28,27 @@ type SectionHeaderProps = {
   subtitle?: string;
   scale: keyof typeof SCALES;
   className?: string;
+  /** Opt-in ember-wipe reveal (`TitleWipe`): a brand block sweeps over the
+      text width, then retreats to unveil it, once the title scrolls into view. */
+  reveal?: boolean;
 };
 
 /**
  * Section header: display-scale heading plus optional muted subtitle. It carries
  * no outer margin; the caller owns the spacing below it through `className`.
  */
-export const SectionHeader = ({ heading, subtitle, scale, className }: SectionHeaderProps) => {
+export const SectionHeader = ({
+  heading,
+  subtitle,
+  scale,
+  className,
+  reveal = false,
+}: SectionHeaderProps) => {
   const { variant, heading: headingClass, subtitle: subtitleClass } = SCALES[scale];
   return (
     <div className={className}>
       <Heading as="h2" size="none" variant={variant} className={headingClass}>
-        {heading}
+        {reveal ? <TitleWipe>{heading}</TitleWipe> : heading}
       </Heading>
       {subtitle ? <p className={subtitleClass}>{subtitle}</p> : null}
     </div>
