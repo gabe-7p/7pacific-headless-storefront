@@ -271,13 +271,14 @@
 
   /* Section-title reveal (the homepage section titles below the hero): an
      Ember block wipes in from the left to the text's width, then its left
-     edge retreats rightward to unveil the heading. The two animations share one timeline: the cover holds full
-     width 45–55% (the origin swap at 55% is invisible while scaleX is 1) and
+     edge retreats rightward to unveil the heading. The two animations
+     (`--animate-title-wipe-*`, in the `@theme inline` block below) share one
+     timeline: the cover holds full width 45–55% (the origin swap at 55% is invisible while scaleX is 1) and
      the text flips visible underneath at the 50% midpoint. `both` keeps the
      0% frame during the delay, and while `common/TitleWipe` holds both paused
-     until the title scrolls into view, so the text never flashes first. */
-  --animate-title-wipe-cover: title-wipe-cover 0.9s var(--ease-brand) 0.1s both;
-  --animate-title-wipe-text: title-wipe-text 0.9s linear 0.1s both;
+     until the title scrolls into view, so the text never flashes first. A
+     title that wraps wipes line by line: TitleWipe sets `--wipe-delay` per
+     line to stagger them. */
 
   /* Animates the `scale` property (not `transform`) because the cover's
      at-rest hidden state is Tailwind's scale-x-0, which compiles to `scale:`
@@ -311,6 +312,15 @@
       opacity: 1;
     }
   }
+}
+
+/* The title-wipe animations sit in `@theme inline` so the utility carries the
+   value itself: in plain `@theme` the var is resolved once at :root, where
+   TitleWipe's per-line `--wipe-delay` doesn't exist, and every line would
+   start together. */
+@theme inline {
+  --animate-title-wipe-cover: title-wipe-cover 0.9s var(--ease-brand) var(--wipe-delay, 0.1s) both;
+  --animate-title-wipe-text: title-wipe-text 0.9s linear var(--wipe-delay, 0.1s) both;
 }
 
 /**
