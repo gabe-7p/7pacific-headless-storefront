@@ -75,7 +75,7 @@ const POINT = {
   },
 } as const satisfies Record<string, MeasurePoint>;
 
-/** The tee's range, which the shorts and joggers share for waist and hip. */
+/** The tee's range, which the shorts share for waist and hip. */
 const CHEST_IN = ['34 - 36', '36.5 - 38.5', '39 - 41', '41.5 - 43.5'] as const;
 const CHEST_CM = ['86 - 91', '93 - 98', '99 - 104', '105 - 110'] as const;
 const WAIST_IN = ['29 - 31', '31.5 - 33.5', '34 - 36', '36.5 - 38.5'] as const;
@@ -141,15 +141,27 @@ const QUARTER_ZIP: SizeGuideData = {
   },
 };
 
-/** Inseam is the garment's and grows with size, read like jeans: an L is a 34 - 36 x 32. */
+/**
+ * The elastic waistband stretches across a 4" span per size, so the waist and
+ * hip ranges are wider than the tee's and overlap at 2.5" steps. Anchored on
+ * fit: a 33 x 32 jean wears the L. Inseam is the garment's and grows with size.
+ */
 const JOGGERS: SizeGuideData = {
   columns: ['Waist', 'Hip', 'Inseam'],
   units: units(
-    [WAIST_IN, HIP_IN, ['30', '31', '32', '33']],
-    [WAIST_CM, HIP_CM, ['76', '79', '81', '84']]
+    [
+      ['27 - 31', '29.5 - 33.5', '32 - 36', '34.5 - 38.5'],
+      ['33 - 37', '35.5 - 39.5', '38 - 42', '40.5 - 44.5'],
+      ['30', '31', '32', '33'],
+    ],
+    [
+      ['69 - 79', '75 - 85', '81 - 91', '88 - 98'],
+      ['84 - 94', '90 - 100', '97 - 107', '103 - 113'],
+      ['76', '79', '81', '84'],
+    ]
   ),
   howToMeasure: {
-    body: `To find your size, measure your waist and hips, then check the inseam: it is the second number on a pair of jeans, so a 35 x 32 wears an L. ${FIT_NOTE}`,
+    body: `To find your size, measure your waist and hips, then check the inseam: it is the second number on a pair of jeans, so a 33 x 32 wears an L. ${FIT_NOTE}`,
     image: filesImage('size-guide-joggers.jpg', {
       width: 1325,
       height: 1974,
