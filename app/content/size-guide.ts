@@ -88,9 +88,9 @@ const POINT = {
 
 /**
  * One body scale for the whole range, set on our fit model, who wears an L in
- * every piece: 42" chest, 34" waist (at the navel), 40" hip, 32" inseam, an
+ * every piece: 41" chest, 35" sleeve, 34" waist (at the navel), 40" hip, 32" inseam, an
  * athletic build. An athletic build runs broad through the chest and seat for
- * its waist, so he sits near the top of L's chest (40.5 - 42.5), mid-L in hip
+ * its waist, so he sits in the lower half of L's chest (40.5 - 42.5), mid-L in hip
  * (39 - 41) and in the lower half of its waist (33.5 - 35.5). Sizes step 2.5" a size, the
  * factories' grade (1.25" flat).
  */
@@ -103,7 +103,7 @@ const HIP_CM = ['86 - 91', '93 - 98', '99 - 104', '105 - 110'] as const;
 
 /** The fit-model line under each explainer. */
 const FIT_MODEL =
-  'Our fit model wears an L in every piece: 42" chest, 34" waist, 40" hip, 32" inseam.';
+  'Our fit model wears an L in every piece: 41" chest, 35" sleeve, 34" waist, 40" hip, 32" inseam.';
 
 const SIZES = ['S', 'M', 'L', 'XL'] as const;
 
@@ -138,8 +138,8 @@ const SHIRT: SizeGuideData = {
 /**
  * Same chest and waist scale as the tee; the quarter-zip's L (42" garment
  * chest, PO#00001) wears closer than the tee's (44.5"). Sleeve is centre back
- * to wrist: estimated from the tech pack (raglan seam-to-cuff plus half the
- * neck) until the fit model's own sleeve is measured.
+ * to wrist, set on the fit model's 35" (mid-L), stepping 0.5" a size like the
+ * tech pack's raglan sleeve.
  */
 const QUARTER_ZIP: SizeGuideData = {
   columns: ['Chest', 'Waist', 'Sleeve'],
