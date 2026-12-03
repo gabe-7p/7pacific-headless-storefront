@@ -62,6 +62,8 @@ export const PRODUCT_QUERY = gql(
         title
         vendor
         handle
+        # Picks the size guide (content/size-guide.ts).
+        productType
         descriptionHtml
         description
         encodedVariantExistence
