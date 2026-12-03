@@ -3,11 +3,11 @@
  * "how to measure" explainer (rendered by `components/product/SizeGuide`).
  *
  * The numbers are body, not garment, measurements: what to measure on yourself
- * to pick a size. They are derived from the factory tech packs (Designable for
- * the tee and shorts, Harry's 7P-3002 / 7P-8002 for the quarter-zip and joggers)
- * by doubling the flat widths and taking off the fit's ease. The two exceptions
- * are garment lengths, stated as the garment measures: the joggers' and the
- * shorts' inseams.
+ * to pick a size. The scale is set on our fit model (an L in every piece) and
+ * checked against the factory tech packs (Designable for the tee and shorts,
+ * Harry's 7P-3002 / 7P-8002 for the quarter-zip and joggers). The two
+ * exceptions are garment lengths, stated as the garment measures: the joggers'
+ * and the shorts' inseams.
  *
  * A product finds its guide through its Shopify product type
  * (`SIZE_GUIDE_BY_PRODUCT_TYPE`); a type with no entry shows no size guide.
@@ -34,6 +34,8 @@ export type SizeGuideData = {
   units: Record<'in' | 'cm', { label: string; rows: ReadonlyArray<SizeRow> }>;
   howToMeasure: {
     body: string;
+    /** Who the scale was set on, rendered under the explainer. */
+    fitModel: string;
     /**
      * The measuring diagram. The leader lines and their labels are baked into
      * the asset (Figma: Website → "Size Guide Photo — <product>"), so nothing
@@ -53,35 +55,57 @@ export const SIZE_GUIDE_COPY = {
   howToMeasureHeading: 'How to measure',
 } as const;
 
-const FIT_NOTE =
-  'Take note of the fit comments as well: an athletic fit sits closer than a relaxed fit.';
+/**
+ * Shared opening of every explainer: how to take the measurements at all.
+ * Body, not garment: a shopper's jeans label runs 1.5 - 2" under their real
+ * waist, so the copy steers them to a tape.
+ */
+const HOW_TO =
+  'Measure your body, not a garment you own. Use a soft tape measure over underwear or a thin layer, keep it level and snug without pulling tight, and breathe out normally.';
+
+const BETWEEN_SIZES = 'Between sizes? Size down for a closer, athletic fit or up for more room.';
 
 const POINT = {
   chest: {
     label: 'Chest',
-    body: 'Measure around the fullest part of your chest, making sure the tape measure is parallel to the ground.',
+    body: 'Arms relaxed at your sides, measure around the fullest part of your chest, just under your armpits and across your shoulder blades.',
   },
   waist: {
     label: 'Waist',
-    body: 'Measure around the narrowest part of your waist, above your hip bones.',
+    body: 'Measure around your natural waist, the narrowest part of your torso, usually just above your belly button.',
+  },
+  /** Bottoms sit lower than the natural waist, so they measure where the waistband sits. */
+  waistband: {
+    label: 'Waist',
+    body: 'Measure around your waist where the waistband sits, level with your belly button. Use this number, not your jeans size: a pair labelled 33 usually measures 34 - 35 around.',
   },
   hip: {
     label: 'Hip',
-    body: 'Measure around the fullest part of your hips. Make sure the tape measure is parallel to the ground and fits comfortably.',
+    body: 'Feet together, measure around the fullest part of your hips and seat, keeping the tape level all the way round.',
   },
   sleeve: {
     label: 'Sleeve',
-    body: 'With your arm relaxed at your side, measure from the center back of your neck, over the shoulder and down to your wrist bone.',
+    body: 'Ask someone to help. With your arm relaxed at your side, measure from the center back of your neck, over the top of your shoulder and down to your wrist bone.',
   },
 } as const satisfies Record<string, MeasurePoint>;
 
-/** The tee's range, which the shorts share for waist and hip. */
+/**
+ * One body scale for the whole range, set on our fit model, who wears an L in
+ * every piece: 34" waist (at the navel), 40" hip, 32" inseam, an athletic
+ * build. An athletic build runs broad through the chest and seat for its
+ * waist, so he sits in the lower half of L's waist (33.5 - 35.5) and the middle
+ * of its hip (39 - 41). Sizes step 2.5" a size, the factories' grade (1.25"
+ * flat). His chest wasn't measured: L chest stays 39 - 41, the tee's range.
+ */
 const CHEST_IN = ['34 - 36', '36.5 - 38.5', '39 - 41', '41.5 - 43.5'] as const;
 const CHEST_CM = ['86 - 91', '93 - 98', '99 - 104', '105 - 110'] as const;
-const WAIST_IN = ['29 - 31', '31.5 - 33.5', '34 - 36', '36.5 - 38.5'] as const;
-const WAIST_CM = ['74 - 79', '80 - 85', '86 - 91', '93 - 98'] as const;
-const HIP_IN = ['33.5 - 35.5', '36.5 - 38.5', '39.5 - 41.5', '42.5 - 44.5'] as const;
-const HIP_CM = ['85 - 90', '93 - 98', '100 - 105', '108 - 113'] as const;
+const WAIST_IN = ['28.5 - 30.5', '31 - 33', '33.5 - 35.5', '36 - 38'] as const;
+const WAIST_CM = ['72 - 77', '79 - 84', '85 - 90', '91 - 97'] as const;
+const HIP_IN = ['34 - 36', '36.5 - 38.5', '39 - 41', '41.5 - 43.5'] as const;
+const HIP_CM = ['86 - 91', '93 - 98', '99 - 104', '105 - 110'] as const;
+
+/** The fit-model line under each explainer. */
+const FIT_MODEL = 'Our fit model wears an L in every piece: 34" waist, 40" hip, 32" inseam.';
 
 const SIZES = ['S', 'M', 'L', 'XL'] as const;
 
@@ -101,8 +125,10 @@ const SHIRT: SizeGuideData = {
   columns: ['Chest', 'Waist', 'Hip'],
   units: units([CHEST_IN, WAIST_IN, HIP_IN], [CHEST_CM, WAIST_CM, HIP_CM]),
   howToMeasure: {
-    body: `To find your size, use a tape measure to measure your chest, waist and hips, then find them in the table. ${FIT_NOTE}`,
+    body: `${HOW_TO} Take your chest, waist and hip as below, then find the row they fall in. ${BETWEEN_SIZES}`,
+    fitModel: FIT_MODEL,
     image: filesImage('size-guide-shirt.jpg', {
+      v: 1796258828,
       width: 1325,
       height: 1656,
       alt: 'The tee, front on, with the chest, waist and hip measuring points marked',
@@ -112,27 +138,21 @@ const SHIRT: SizeGuideData = {
 };
 
 /**
- * The quarter-zip runs about an inch smaller through the chest than the tee:
- * PO#00001 shipped at the 12-May tech pack (L chest 21" flat). Sleeve is centre
- * back to wrist, with room for the thumbhole cuff.
+ * Same body scale as the tee; the quarter-zip's L (42" garment chest, PO#00001)
+ * wears closer than the tee's (44.5"). Sleeve is centre back to wrist, with
+ * room for the thumbhole cuff.
  */
 const QUARTER_ZIP: SizeGuideData = {
   columns: ['Chest', 'Waist', 'Sleeve'],
   units: units(
-    [
-      ['33 - 35', '35.5 - 37.5', '38 - 40', '40.5 - 42.5'],
-      WAIST_IN,
-      ['33.5 - 34.5', '34 - 35', '34.5 - 35.5', '35 - 36'],
-    ],
-    [
-      ['84 - 89', '90 - 95', '97 - 102', '103 - 108'],
-      WAIST_CM,
-      ['85 - 88', '86 - 89', '88 - 90', '89 - 91'],
-    ]
+    [CHEST_IN, WAIST_IN, ['33.5 - 34.5', '34 - 35', '34.5 - 35.5', '35 - 36']],
+    [CHEST_CM, WAIST_CM, ['85 - 88', '86 - 89', '88 - 90', '89 - 91']]
   ),
   howToMeasure: {
-    body: `To find your size, use a tape measure to measure your chest, waist and sleeve, then find them in the table. ${FIT_NOTE}`,
+    body: `${HOW_TO} Take your chest, waist and sleeve as below, then find the row they fall in. It cuts closer than the tee. ${BETWEEN_SIZES}`,
+    fitModel: FIT_MODEL,
     image: filesImage('size-guide-quarter-zip.jpg', {
+      v: 1796258828,
       width: 1325,
       height: 1656,
       alt: 'The quarter-zip, front on, with the chest, waist and sleeve measuring points marked',
@@ -141,38 +161,28 @@ const QUARTER_ZIP: SizeGuideData = {
   },
 };
 
-/**
- * The elastic waistband stretches across a 4" span per size, so the waist and
- * hip ranges are wider than the tee's and overlap at 2.5" steps. Anchored on
- * fit: a 33 x 32 jean wears the L. Inseam is the garment's and grows with size.
- */
+/** Inseam is the jogger's own length and grows with size: the L is 32". */
 const JOGGERS: SizeGuideData = {
   columns: ['Waist', 'Hip', 'Inseam'],
   units: units(
-    [
-      ['27 - 31', '29.5 - 33.5', '32 - 36', '34.5 - 38.5'],
-      ['33 - 37', '35.5 - 39.5', '38 - 42', '40.5 - 44.5'],
-      ['30', '31', '32', '33'],
-    ],
-    [
-      ['69 - 79', '75 - 85', '81 - 91', '88 - 98'],
-      ['84 - 94', '90 - 100', '97 - 107', '103 - 113'],
-      ['76', '79', '81', '84'],
-    ]
+    [WAIST_IN, HIP_IN, ['30', '31', '32', '33']],
+    [WAIST_CM, HIP_CM, ['76', '79', '81', '84']]
   ),
   howToMeasure: {
-    body: `To find your size, measure your waist and hips, then check the inseam: it is the second number on a pair of jeans, so a 33 x 32 wears an L. ${FIT_NOTE}`,
+    body: `${HOW_TO} Pick your size by waist and hip, then check the inseam: each size has its own length, so match it to yours. ${BETWEEN_SIZES}`,
+    fitModel: FIT_MODEL,
     image: filesImage('size-guide-joggers.jpg', {
+      v: 1796258828,
       width: 1325,
       height: 1974,
       alt: 'The joggers, front on, with the waist, hip and inseam measuring points marked',
     }),
     points: [
-      POINT.waist,
+      POINT.waistband,
       POINT.hip,
       {
         label: 'Inseam',
-        body: "Measure from the crotch down the inside of your leg to your ankle bone. The table gives each size's inseam.",
+        body: 'Stand straight, feet slightly apart, and measure from the crotch down the inside of your leg to your ankle bone. Easier: lay a pair of pants that fit flat and measure the inside seam.',
       },
     ],
   },
@@ -186,18 +196,20 @@ const SHORTS: SizeGuideData = {
     [WAIST_CM, HIP_CM, ['16.5', '16.5', '16.5', '16.5']]
   ),
   howToMeasure: {
-    body: `To find your size, use a tape measure to measure your waist and hips, then find them in the table. ${FIT_NOTE}`,
+    body: `${HOW_TO} Pick your size by waist and hip as below. ${BETWEEN_SIZES}`,
+    fitModel: FIT_MODEL,
     image: filesImage('size-guide-shorts.jpg', {
+      v: 1796258828,
       width: 1325,
       height: 1656,
       alt: 'The shorts, side on, with the waist, hip and inseam measuring points marked',
     }),
     points: [
-      POINT.waist,
+      POINT.waistband,
       POINT.hip,
       {
         label: 'Inseam',
-        body: 'Every size has a 6.5" inseam, crotch seam to hem, over a 5" liner.',
+        body: 'Nothing to measure: every size has a 6.5" inseam, crotch seam to hem, over a 5" liner.',
       },
     ],
   },

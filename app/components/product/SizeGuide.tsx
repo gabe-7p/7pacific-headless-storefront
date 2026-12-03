@@ -151,6 +151,7 @@ export const SizeGuide = ({ guide }: { guide: SizeGuideData }) => {
               {howToMeasureHeading}
             </Heading>
             <p className="mt-3 text-xs leading-relaxed text-support">{howToMeasure.body}</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink">{howToMeasure.fitModel}</p>
           </div>
           {/* Fixed mode at the panel width; `data.width` (the source) tops the
               ladder. The height keeps each photo's own ratio. */}

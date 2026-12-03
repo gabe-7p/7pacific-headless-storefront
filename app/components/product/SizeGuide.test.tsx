@@ -28,8 +28,8 @@ describe('SizeGuide', () => {
   it('opens on the imperial table', () => {
     openDrawer();
     expect(screen.getByRole('dialog')).toBeTruthy();
-    // S hip — picked because several cells repeat across rows (34 - 36 is both
-    // S chest and L waist), so a duplicated value proves nothing about units.
+    // L waist: picked because chest and hip share a scale, so their cells
+    // repeat and a duplicated value proves nothing about units.
     expect(screen.getByText('33.5 - 35.5')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'In' }).getAttribute('aria-pressed')).toBe('true');
   });
@@ -37,7 +37,7 @@ describe('SizeGuide', () => {
   it('swaps the rows when the unit toggle flips to metric', () => {
     openDrawer();
     fireEvent.click(screen.getByRole('button', { name: 'Cm' }));
-    expect(screen.getByText('108 - 113')).toBeTruthy();
+    expect(screen.getByText('85 - 90')).toBeTruthy();
     expect(screen.queryByText('33.5 - 35.5')).toBeNull();
   });
 
@@ -45,6 +45,7 @@ describe('SizeGuide', () => {
     openDrawer('Joggers');
     expect(screen.getByRole('columnheader', { name: 'Inseam' })).toBeTruthy();
     expect(screen.queryByRole('columnheader', { name: 'Chest' })).toBeNull();
+    expect(screen.getByText(/Our fit model wears an L/)).toBeTruthy();
     // L inseam.
     expect(screen.getByText('32')).toBeTruthy();
   });
