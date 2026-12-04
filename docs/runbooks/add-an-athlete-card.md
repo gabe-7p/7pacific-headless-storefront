@@ -6,6 +6,12 @@ lives on Shopify Files and is referenced through `lib/shopifyFiles.ts`, like
 every other image on the site. Moving the data to a Shopify metaobject later
 replaces `getAthleteCard`, not the rendering code.
 
+This page is the reference: files, sizes, config. The whole flow for a new
+athlete, from intake photos and consent through the Higgsfield art and the
+Figma section, is the `athlete-card` skill
+([.claude/skills/athlete-card/SKILL.md](../../.claude/skills/athlete-card/SKILL.md),
+`/athlete-card` in Claude Code).
+
 ## Steps
 
 1. Upload the art to Shopify Files (sizes below). Name every file
