@@ -177,17 +177,28 @@ A palette has six roles:
 
 Rules:
 
-- Never reuse a palette another card already has (check the `palette` of
-  every entry in `ATHLETE_CARDS`), including Dakotah's Neon Print.
-- Never near-copy one either: nudging hues doesn't make a new palette. At
-  least two of `base`, `accentA` and `highlight` must come from a
-  different color family than they do on every existing card (e.g. cyan →
-  lime, not cyan → teal).
-- The test: put the new card's name plate and accents next to every
-  existing card at thumbnail size. If two cards read as the same at a
-  glance, pick again.
-- `ink` on `highlight` and white on `base` must both reach WCAG AA (4.5:1).
-  Check them with a quick script and show the ratios.
+- **Palettes repeat. Neighbors don't.** With hundreds of athletes, cards
+  will share palettes, and that's fine: the athlete, the pose and the sport
+  environment in the art still make each card their own. Count how many
+  times each palette in [palettes.md](palettes.md) is used (the `palette`
+  of every entry in `ATHLETE_CARDS`) and prefer the least-used ones. A
+  palette must not repeat:
+  - among the last 8 cards signed
+  - inside the same announcement or drop
+  - on two athletes in the same sport, back to back
+- A repeat must change the sport environment in the art, so the two
+  backgrounds never look alike.
+- A new palette for the library must not be a near-copy of one already
+  there: nudging hues doesn't make a new palette. At least two of `base`,
+  `accentA` and `highlight` come from a different color family (e.g. cyan
+  → lime, not cyan → teal). Add it to the table in palettes.md.
+- The test: put the new card's name plate and accents next to the last 8
+  cards at thumbnail size. If two read as the same at a glance, pick
+  again. The name plate (`highlight`) is the biggest flat color on the
+  front, so it counts most.
+- All four contrast checks in palettes.md must reach WCAG AA (4.5:1):
+  `ink` on `highlight`, white on `base`, `accentA` on `base`, and
+  `accentA` on `ink`. Run the script and show the ratios.
 - At most 3 bright colors, one warm and one cool, so it doesn't go muddy.
 - If the athlete has team or school colors, or a color they're known for,
   offer one palette built from those.
@@ -196,8 +207,9 @@ Rules:
 
 Start from [palettes.md](palettes.md), or riff on it with something equally
 clean. Show 3 options as a small HTML preview with the name plate, a stat
-cell and the quote box in each, all on `base`. Add a row of the existing
-cards' fronts, so Gabe sees each option against what's already shipped.
+cell and the quote box in each, all on `base`. Add a row of the last 8
+cards' fronts, and say how many cards already use each option, so Gabe
+sees each one against what's already shipped.
 Recommend one and say why.
 **STOP** until Gabe picks.
 
@@ -233,8 +245,9 @@ stop and tell Gabe.
      `accentB` and `highlight`. A layer led by a color the palette doesn't
      have fails.
    - **It doesn't look like another card.** Put the front composite next to
-     every existing card's front. The athlete, the sport environment and
-     the colors should all read as new.
+     the last 8 cards' fronts and every card that shares its palette. The
+     athlete and the sport environment must read as new, even where the
+     colors match.
 
 Regenerate any image that fails, at most twice each, then tell Gabe. Show
 all five side by side. **STOP** for approval.
@@ -309,7 +322,17 @@ back's portrait frame as `portrait.png`, about 290 × 350.
      strength over `base`, and `panel` (#0b0912, the stat cells) is `base`
      darkened.
    - Have every `draw*` take the card's palette instead of `CARD_INKS`, and
-     delete `CARD_INKS`. White and the grey support text stay as they are.
+     delete `CARD_INKS`. White stays white.
+   - Some of Dakotah's colors are typed as literals rather than
+     `CARD_INKS`, so they'd stay Neon Print on every card. They have to
+     move to the palette too:
+     - the cyan halftone dots, `rgba(0,229,255,…)`: `accentA` at that
+       alpha
+     - the comic background's fade, `rgba(11,16,38,0)`: `base`
+     - the front tag's fill, `rgba(11,9,18,0.72)`: `panel`
+     - the back's footer line, `#8a7fa6`: `accentB` mixed toward grey
+     - the back's support greys `#c9cbd6` and `#e9eaf2`: they can stay
+       Grep `textures.ts` for `rgba(` and `'#` to catch any added since.
    - Dakotah's card must render identically before and after: screenshot
      `/dev/card/kody-riemer` front and back both times.
 2. **Convert the three layers and the portrait** from
