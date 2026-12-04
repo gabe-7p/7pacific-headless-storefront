@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
 
 import { CARD, CARD_CENTER_Y, SLAB } from './dimensions';
-import { createFrontMaterial } from './frontMaterial';
+import { CARD_ART_LIFT, createFrontMaterial } from './frontMaterial';
 import { bevelledBlock, roundedBlock, roundedFace, roundedFrame } from './geometry';
 import type { CardTextures } from './textures';
 
@@ -57,7 +57,13 @@ const createMaterials = (textures: CardTextures) => ({
   }),
   cardFront: createFrontMaterial(textures.front),
   // Card backs are satin: no clearcoat, a broad soft highlight.
-  cardBack: new MeshStandardMaterial({ map: textures.back, roughness: 0.62 }),
+  cardBack: new MeshStandardMaterial({
+    map: textures.back,
+    roughness: 0.62,
+    emissive: '#ffffff',
+    emissiveMap: textures.back,
+    emissiveIntensity: CARD_ART_LIFT,
+  }),
   cardStock: new MeshStandardMaterial({ color: CARDSTOCK, roughness: 0.9 }),
   labelFront: new MeshStandardMaterial({ map: textures.labelFront, roughness: 0.45 }),
   labelBack: new MeshStandardMaterial({ map: textures.labelBack, roughness: 0.45 }),
