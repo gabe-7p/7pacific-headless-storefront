@@ -109,9 +109,10 @@ export const AthleteCard = ({
       aria-label={CARD_COPY.stageLabel(card.displayName)}
       aria-describedby={descriptionId}
       className={cn(
-        // ~70% of the viewport, so a phone can still scroll the page past it
-        // by swiping outside the stage (one-off sizes for this stage).
-        'bg-field-night relative h-[70svh] max-h-[56rem] min-h-[28rem] w-full overflow-hidden',
+        // Phones: ~80% of the viewport, so the page still scrolls by swiping
+        // below the stage. md and up: the whole first screen under the chrome.
+        // (One-off sizes for this stage.)
+        'bg-field-night relative h-[80svh] max-h-[80rem] min-h-[32rem] w-full overflow-hidden md:h-[calc(100svh-var(--topbar-h))] md:min-h-[40rem]',
         'focus-visible:outline-ink-night outline-none focus-visible:outline-2 focus-visible:-outline-offset-4',
         className
       )}

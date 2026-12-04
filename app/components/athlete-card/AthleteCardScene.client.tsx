@@ -20,7 +20,7 @@ import { type CardTextures, createCardTextures, whenCardFontsReady } from './tex
  */
 
 /** Room around the slab: its turn, the floor shadow. */
-const FRAME_MARGIN = 1.28;
+const FRAME_MARGIN = 1.15;
 const FOV = 26;
 
 /** Pulls the camera back until the whole slab fits, whatever the stage's aspect. */
@@ -38,7 +38,7 @@ const FitCamera = () => {
     );
     // Slightly above centre, so the floor shadow reads as a floor.
     camera.position.set(0, distance * 0.06, distance);
-    camera.lookAt(0, -0.5, 0);
+    camera.lookAt(0, -0.3, 0);
     camera.updateProjectionMatrix();
   }, [camera, width, height]);
 
