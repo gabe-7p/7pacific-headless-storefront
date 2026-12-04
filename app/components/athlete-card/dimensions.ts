@@ -16,11 +16,20 @@ export const CARD = {
   radius: mm(3),
 };
 
+/**
+ * The Figma artboards the generated textures are drawn on, in px. The card
+ * artboard has the card's own ratio (63.5 : 88.9); the label's sets the
+ * label window's height.
+ */
+export const CARD_ARTBOARD = { width: 1500, height: 2100 };
+export const LABEL_ARTBOARD = { width: 1824, height: 560 };
+
 const SLAB_HEIGHT = mm(136);
-const SLAB_MARGIN = mm(5);
-const LABEL_HEIGHT = mm(25);
+const SLAB_MARGIN = mm(5.5);
+const LABEL_WIDTH = mm(72);
+const LABEL_HEIGHT = (LABEL_WIDTH * LABEL_ARTBOARD.height) / LABEL_ARTBOARD.width;
 /** Acrylic between the label window and the card well. */
-const DIVIDER = mm(4.5);
+const DIVIDER = mm(6);
 /** Clearance around the card inside its well. */
 const WELL_GAP = mm(1.25);
 
@@ -35,7 +44,7 @@ export const SLAB = {
   radius: mm(4),
   /** The chamfer that catches the light along every edge. */
   bevel: mm(0.9),
-  label: { width: mm(72), height: LABEL_HEIGHT, centerY: labelTop - LABEL_HEIGHT / 2 },
+  label: { width: LABEL_WIDTH, height: LABEL_HEIGHT, centerY: labelTop - LABEL_HEIGHT / 2 },
   well: {
     width: CARD.width + WELL_GAP * 2,
     height: wellHeight,
@@ -45,6 +54,3 @@ export const SLAB = {
 
 /** Where the card sits: centred in its well, at the slab's mid-plane. */
 export const CARD_CENTER_Y = SLAB.well.centerY;
-
-/** Pixels per millimetre for the generated textures (capped at 2048 px). */
-export const TEXTURE_PX_PER_MM = 20;

@@ -1,26 +1,45 @@
-import type { AthleteCardContent } from './types';
+import { athleteCardAssetUrl } from '~/lib/urls';
+
+import type { AthleteCardContent, CardAsset } from './types';
+
+const ASSETS = 'dakotah';
+/** The designer's layer size (1440 × 2016 source, served at 1200 × 1680). */
+const layer = (file: string): CardAsset => ({
+  src: athleteCardAssetUrl(ASSETS, file),
+  width: 1200,
+  height: 1680,
+});
 
 /**
- * Dakotah Riemer's card. PLACEHOLDER numbers: the highlight, the stats and
- * the card number are stand-ins until he confirms them. The credential,
- * quote and facts come from his signing page (`athlete-signing/kody-riemer.ts`).
+ * Dakotah Riemer's card, as laid out in the Figma card front, back and slab
+ * label (Dec 2026). PLACEHOLDER numbers: the highlight and the four stats
+ * stand in until he confirms them.
  */
 export const KODY_RIEMER_CARD = {
-  displayName: 'Dakotah Riemer',
+  displayName: 'Dakotah',
   handle: 'kodyriemer',
-  cardNumber: '007',
+  cardNumber: '001',
   role: 'Athlete Creator',
   specialty: 'Explosive Power · Plyometrics',
   credential: '2x All-Conference',
-  bio: 'Two-time All-Conference college football player out of Menasha, WI. Kept the standard when the season ended: sprints, leg days, and the mindset he puts in front of 14K people every day.',
+  bio: 'Two-time All-Conference collegiate athlete turned coach and creator. Dakotah builds explosive athletes with plyometric programming that 25K followers train with every week. No shortcuts. Just work.',
   quote: 'Dare to be great.',
   highlight: { label: 'Vert', value: '38"' },
   stats: [
     { label: 'Vertical', value: '38"' },
     { label: 'Broad Jump', value: '10\'6"' },
     { label: 'Box Jump', value: '54"' },
-    { label: '10-yd', value: '1.55s' },
+    { label: '10-yd Sprint', value: '1.55s' },
   ],
-  facts: ['Football x Strength', 'Menasha, WI', 'Fitness · Motivation · Mindset'],
-  art: { mode: 'placeholder' },
+  facts: ['Focus: Speed + Explosion', 'Signature: Knee-Drive Lunge Jump'],
+  art: {
+    mode: 'designed',
+    layers: { background: layer('bg.webp'), athlete: layer('athlete.webp'), fx: layer('fx.webp') },
+  },
+  portrait: { src: athleteCardAssetUrl(ASSETS, 'portrait.webp'), width: 287, height: 347 },
+  still: {
+    src: athleteCardAssetUrl(ASSETS, 'still.webp'),
+    width: 900,
+    height: 1260,
+  },
 } satisfies AthleteCardContent;
