@@ -10,9 +10,15 @@ const FLOOR_Y = -SLAB.height / 2 - 0.9;
  * key overhead, two tall strip lights for the edges, a low fill, a rim
  * ring behind and a dim front-left sheen panel. The environment renders once (`frames={1}`) and never moves;
  * the card turns through it, which is what slides the reflections across the
- * acrylic.
+ * acrylic. The low-quality path halves the contact shadow's resolution.
  */
-export const Studio = ({ floorGlow }: { floorGlow: Texture | null }) => (
+export const Studio = ({
+  floorGlow,
+  isLowQuality,
+}: {
+  floorGlow: Texture | null;
+  isLowQuality: boolean;
+}) => (
   <>
     <Environment resolution={256} frames={1}>
       <Lightformer form="rect" intensity={4} position={[0, 9, 7]} scale={[16, 5, 1]} />
@@ -32,7 +38,7 @@ export const Studio = ({ floorGlow }: { floorGlow: Texture | null }) => (
       far={7}
       blur={2.6}
       opacity={0.75}
-      resolution={512}
+      resolution={isLowQuality ? 256 : 512}
     />
   </>
 );

@@ -1,9 +1,11 @@
+import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Color, MathUtils, NeutralToneMapping, type PerspectiveCamera, type Texture } from 'three';
 
 import type { AthleteCardContent } from '~/content/athlete-cards';
 
+import { type CardControlsApi, CardRig } from './CardRig';
 import { CardSlab } from './CardSlab';
 import { SLAB } from './dimensions';
 import { Studio } from './Studio';
@@ -17,8 +19,6 @@ import { type CardTextures, createCardTextures, whenCardFontsReady } from './tex
  * The camera and the lights stay fixed; only the card group turns.
  */
 
-/** A pleasing three-quarter rest angle (x, y, z radians). */
-const REST_ROTATION: [number, number, number] = [0.08, -0.42, 0.015];
 /** Room around the slab: its turn, the floor shadow. */
 const FRAME_MARGIN = 1.28;
 const FOV = 26;
@@ -45,7 +45,7 @@ const FitCamera = () => {
   return null;
 };
 
-/** Draws the card's textures once its fonts load; disposes them on unmount. */
+/** Builds the card's textures once its fonts load; disposes them on unmount. */
 const useCardTextures = (card: AthleteCardContent) => {
   const gl = useThree((state) => state.gl);
   const [textures, setTextures] = useState<CardTextures | null>(null);
@@ -53,13 +53,20 @@ const useCardTextures = (card: AthleteCardContent) => {
   useEffect(() => {
     let isCancelled = false;
     let created: CardTextures | null = null;
-    void whenCardFontsReady().then(() => {
-      if (isCancelled) return;
-      created = createCardTextures(card, {
-        anisotropy: Math.min(8, gl.capabilities.getMaxAnisotropy()),
-      });
-      setTextures(created);
-    });
+    void whenCardFontsReady()
+      .then(() =>
+        createCardTextures(card, { anisotropy: Math.min(8, gl.capabilities.getMaxAnisotropy()) })
+      )
+      .then((result) => {
+        if (isCancelled) {
+          result.dispose();
+          return;
+        }
+        created = result;
+        setTextures(result);
+      })
+      // A missing art file leaves the still in place rather than an empty stage.
+      .catch((error: unknown) => console.error('Athlete card textures failed', error));
     return () => {
       isCancelled = true;
       created?.dispose();
@@ -69,16 +76,40 @@ const useCardTextures = (card: AthleteCardContent) => {
   return textures;
 };
 
+/**
+ * The low-quality path, taken once if the frame rate sags: render at 1x
+ * (which also halves the acrylic's transmission buffer on a 2x screen) and
+ * cheapen the contact shadow. `gl.transmissionResolutionScale` stays at 1:
+ * the card is only ever seen through that buffer, so shrinking it further
+ * blurs the art itself, not just the refraction.
+ */
+const useQualityFallback = (isLowQuality: boolean) => {
+  const setDpr = useThree((state) => state.setDpr);
+  useEffect(() => {
+    if (isLowQuality) setDpr(1);
+  }, [isLowQuality, setDpr]);
+};
+
+type ControlProps = {
+  apiRef: RefObject<CardControlsApi | null>;
+  isReducedMotion: boolean;
+  onCrossfade: (swap: () => void) => void;
+};
+
 const SceneContents = ({
   card,
   backdrop,
   onReady,
+  controls,
 }: {
   card: AthleteCardContent;
   backdrop: string;
   onReady: () => void;
+  controls: ControlProps;
 }) => {
   const textures = useCardTextures(card);
+  const [isLowQuality, setIsLowQuality] = useState(false);
+  useQualityFallback(isLowQuality);
 
   useEffect(() => {
     if (!textures) return;
@@ -89,13 +120,17 @@ const SceneContents = ({
 
   return (
     <>
+      <PerformanceMonitor
+        onDecline={() => setIsLowQuality(true)}
+        onFallback={() => setIsLowQuality(true)}
+      />
       <Backdrop color={backdrop} glow={textures?.backdropGlow ?? null} />
-      <Studio floorGlow={textures?.floorGlow ?? null} />
+      <Studio floorGlow={textures?.floorGlow ?? null} isLowQuality={isLowQuality} />
       <FitCamera />
       {textures && (
-        <group rotation={REST_ROTATION}>
+        <CardRig {...controls}>
           <CardSlab textures={textures} />
-        </group>
+        </CardRig>
       )}
     </>
   );
@@ -140,14 +175,19 @@ const Backdrop = ({ color, glow }: { color: string; glow: Texture | null }) => (
   </>
 );
 
-export type AthleteCardSceneProps = {
+export type AthleteCardSceneProps = ControlProps & {
   card: AthleteCardContent;
   /** False while the stage is offscreen or the tab hidden: rendering pauses. */
   isActive: boolean;
   onReady: () => void;
 };
 
-export const AthleteCardScene = ({ card, isActive, onReady }: AthleteCardSceneProps) => {
+export const AthleteCardScene = ({
+  card,
+  isActive,
+  onReady,
+  ...controls
+}: AthleteCardSceneProps) => {
   // The stage ground: the night field token, so the canvas meets the page seamlessly.
   const backdrop = useMemo(
     () =>
@@ -170,7 +210,7 @@ export const AthleteCardScene = ({ card, isActive, onReady }: AthleteCardScenePr
       }}
     >
       <color attach="background" args={[backdrop]} />
-      <SceneContents card={card} backdrop={backdrop} onReady={onReady} />
+      <SceneContents card={card} backdrop={backdrop} onReady={onReady} controls={controls} />
     </Canvas>
   );
 };

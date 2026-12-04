@@ -1,9 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 import { Image } from '~/components/common/Image';
+import { SpecLine } from '~/components/common/SpecLine';
 import { type AthleteCardContent, CARD_COPY } from '~/content/athlete-cards';
 import { cn } from '~/lib/cn';
 
+import type { CardControlsApi } from './CardRig';
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { useStageActivity } from './useStageActivity';
 
 /**
@@ -28,6 +40,17 @@ const hasWebGL = () => {
   }
 };
 
+/** One arrow press turns the card as a drag of this many pixels would (~0.2 rad). */
+const KEY_TURN_PX = 26;
+const KEY_TURNS: Record<string, [number, number]> = {
+  ArrowLeft: [-KEY_TURN_PX, 0],
+  ArrowRight: [KEY_TURN_PX, 0],
+  ArrowUp: [0, -KEY_TURN_PX],
+  ArrowDown: [0, KEY_TURN_PX],
+};
+/** Each half of the reduced-motion crossfade flip; matches `duration-200` below. */
+const CROSSFADE_MS = 200;
+
 export const AthleteCard = ({
   card,
   className,
@@ -42,12 +65,46 @@ export const AthleteCard = ({
   const [isSceneReady, setIsSceneReady] = useState(false);
   const handleReady = useCallback(() => setIsSceneReady(true), []);
 
+  const isReducedMotion = usePrefersReducedMotion();
+  const controlsRef = useRef<CardControlsApi | null>(null);
+  const [isCrossfading, setIsCrossfading] = useState(false);
+  const crossfadeTimer = useRef<number | undefined>(undefined);
+
   useEffect(() => setCanRender3d(hasWebGL()), []);
+  useEffect(() => () => window.clearTimeout(crossfadeTimer.current), []);
+
+  /** The reduced-motion flip: fade the stage out, swap sides, fade back in. */
+  const handleCrossfade = useCallback((swap: () => void) => {
+    setIsCrossfading(true);
+    window.clearTimeout(crossfadeTimer.current);
+    crossfadeTimer.current = window.setTimeout(() => {
+      swap();
+      setIsCrossfading(false);
+    }, CROSSFADE_MS);
+  }, []);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const controls = controlsRef.current;
+    if (!controls || event.target !== event.currentTarget) return;
+    const turn = KEY_TURNS[event.key];
+    if (turn) {
+      event.preventDefault();
+      controls.nudge(...turn);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      controls.flip();
+    }
+  };
 
   return (
+    // The stage is one focusable widget: arrows turn the card, Enter/Space flip it.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a 3D widget driven by the keyboard; its keys are described in aria-describedby
     <div
       ref={stageRef}
       role="group"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the stage must take focus for the arrow keys and Enter to reach the card
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
       aria-roledescription={CARD_COPY.stageRole}
       aria-label={CARD_COPY.stageLabel(card.displayName)}
       aria-describedby={descriptionId}
@@ -55,6 +112,7 @@ export const AthleteCard = ({
         // ~70% of the viewport, so a phone can still scroll the page past it
         // by swiping outside the stage (one-off sizes for this stage).
         'bg-field-night relative h-[70svh] max-h-[56rem] min-h-[28rem] w-full overflow-hidden',
+        'focus-visible:outline-ink-night outline-none focus-visible:outline-2 focus-visible:-outline-offset-4',
         className
       )}
     >
@@ -87,9 +145,31 @@ export const AthleteCard = ({
             isSceneReady && 'opacity-100'
           )}
         >
-          <Suspense fallback={null}>
-            <AthleteCardScene card={card} isActive={isActive} onReady={handleReady} />
-          </Suspense>
+          {/* Only the canvas claims touches (touch-none) and blocks the iOS
+              long-press callout; the page scrolls from anywhere else. */}
+          <div
+            className={cn(
+              'absolute inset-0 cursor-grab touch-none transition-opacity duration-200 select-none [-webkit-touch-callout:none] active:cursor-grabbing',
+              isCrossfading && 'opacity-0'
+            )}
+          >
+            <Suspense fallback={null}>
+              <AthleteCardScene
+                card={card}
+                isActive={isActive}
+                onReady={handleReady}
+                apiRef={controlsRef}
+                isReducedMotion={isReducedMotion}
+                onCrossfade={handleCrossfade}
+              />
+            </Suspense>
+          </div>
+          <SpecLine
+            size="strip"
+            className="text-support-night pointer-events-none absolute inset-x-0 bottom-4 text-center"
+          >
+            <span aria-hidden>{CARD_COPY.hint}</span>
+          </SpecLine>
         </div>
       )}
     </div>
