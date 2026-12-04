@@ -7,7 +7,10 @@ Replace every `{…}`:
 - `{signature pose}`: from Step 1c.
 - `{sport environment}` and `{sport props}`: the athlete's world, e.g. a
   weight room and plates, a football field and pads, a HYROX sled lane.
-- `{base}`, `{accentA}`, `{accentB}`, `{highlight}`: the chosen palette.
+- `{base}`, `{accentA}`, `{accentB}`, `{highlight}`: the chosen palette,
+  each written as a color name plus its hex, e.g. "deep plum (#1E0B2E)",
+  "blaze orange (#FF6B1A)". Image models follow names better than bare hex
+  codes. Give every prompt the same names, so the four layers match.
 
 Save each result in `.athlete-intake/<slug>/art/` under the file name
 given. Only `layer-bg`, `layer-athlete` and `layer-fx` ship (as WebP on

@@ -154,9 +154,17 @@ approves or corrects them.
 
 ## Step 2: Pick a palette (STOP for approval)
 
-Each athlete gets their own palette: part of the same series as Dakotah's
-clean, high-energy comic print, but clearly their own. A palette has six
-roles:
+Each athlete gets their own palette, so no two cards look the same. Every
+palette still has to be **colorful, fun, clean and badass**:
+
+- saturated accents on a deep ground
+- crisp edges, with no muddy, pastel or washed-out mixes
+- the energy of a premium trading card, not a corporate chart
+
+The cards are one series because they share the same comic print, layout
+and slab. The color is what makes each card belong to its athlete.
+
+A palette has six roles:
 
 | Role        | Use                                                                       |
 | ----------- | ------------------------------------------------------------------------- |
@@ -171,6 +179,13 @@ Rules:
 
 - Never reuse a palette another card already has (check the `palette` of
   every entry in `ATHLETE_CARDS`), including Dakotah's Neon Print.
+- Never near-copy one either: nudging hues doesn't make a new palette. At
+  least two of `base`, `accentA` and `highlight` must come from a
+  different color family than they do on every existing card (e.g. cyan →
+  lime, not cyan → teal).
+- The test: put the new card's name plate and accents next to every
+  existing card at thumbnail size. If two cards read as the same at a
+  glance, pick again.
 - `ink` on `highlight` and white on `base` must both reach WCAG AA (4.5:1).
   Check them with a quick script and show the ratios.
 - At most 3 bright colors, one warm and one cool, so it doesn't go muddy.
@@ -181,7 +196,9 @@ Rules:
 
 Start from [palettes.md](palettes.md), or riff on it with something equally
 clean. Show 3 options as a small HTML preview with the name plate, a stat
-cell and the quote box in each, all on `base`. Recommend one and say why.
+cell and the quote box in each, all on `base`. Add a row of the existing
+cards' fronts, so Gabe sees each option against what's already shipped.
+Recommend one and say why.
 **STOP** until Gabe picks.
 
 ## Step 3: Generate the art in Higgsfield (STOP for approval)
@@ -209,6 +226,15 @@ stop and tell Gabe.
    - No text, logos or brand marks, including on clothing.
    - No extra limbs or warped hands.
    - No Marvel, Sony or Spider-Man imagery: the comic _techniques_ only.
+   - **The art uses the chosen palette.** Image models drift back to their
+     favorite colors, often Dakotah's cyan and magenta. Pull the 6 most
+     common colors from `layer-bg` and `front-composite` with a script (a
+     Pillow `quantize`), and confirm they're close to `base`, `accentA`,
+     `accentB` and `highlight`. A layer led by a color the palette doesn't
+     have fails.
+   - **It doesn't look like another card.** Put the front composite next to
+     every existing card's front. The athlete, the sport environment and
+     the colors should all read as new.
 
 Regenerate any image that fails, at most twice each, then tell Gabe. Show
 all five side by side. **STOP** for approval.
