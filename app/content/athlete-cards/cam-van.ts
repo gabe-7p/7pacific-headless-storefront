@@ -31,7 +31,7 @@ export const CAM_VAN_CARD = {
   // TODO confirm: the knee-surgery line, and naming Couro.
   bio: 'NCAA All-American at Claremont McKenna who went to law school, then came back to jump as a pro: 7.68m in 2025. Cam founded Couro to study how athletes move, and has broken down 114 jumps for other athletes. Training back from knee surgery in 2026.',
   // Gabe's pick (Dec 2026).
-  quote: 'Make sure you warm up.',
+  quote: 'Make sure you always warm up!',
   // TODO confirm: 7.68m (World Athletics, Apr 2025) is still his PB.
   highlight: { label: 'Long Jump', value: '7.68m' },
   statsTitle: 'Personal Bests',
