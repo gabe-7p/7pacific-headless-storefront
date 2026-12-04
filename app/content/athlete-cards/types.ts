@@ -35,6 +35,26 @@ type AthleteCardArt =
       foilMask?: CardAsset;
     } & AthleteShift);
 
+/**
+ * The card's print colors, one of the named palettes in `palettes.ts` (the
+ * library and the rules for picking one: .claude/skills/athlete-card/palettes.md).
+ * The textures derive the rest from these six; white stays white on every card.
+ */
+export type CardPalette = {
+  /** The dark ground: the card back, the generated art's night. */
+  base: string;
+  /** Outlines, and text on `highlight` and `paper`. */
+  ink: string;
+  /** The main pop: the front's number tag, stat borders and labels, halftone dots. */
+  accentA: string;
+  /** The second pop: the quote's offset shadow, the portrait's ground, the back's rays. */
+  accentB: string;
+  /** The name plate and quote box, light enough for `ink` text. */
+  highlight: string;
+  /** The slab label's ground. */
+  paper: string;
+};
+
 export type AthleteCardContent = {
   /** The name printed on the card and label, e.g. "Dakotah". */
   displayName: string;
@@ -53,6 +73,8 @@ export type AthleteCardContent = {
   quote: string;
   /** The one number in the slab label's grade slot: VERT 38", BENCH 315, a HYROX time. */
   highlight: CardStat;
+  /** The card back's title over `stats`; "Combine Numbers" when omitted. */
+  statsTitle?: string;
   /** Combine-style numbers on the card back — two to four of them. */
   stats:
     | [CardStat, CardStat]
@@ -62,6 +84,7 @@ export type AthleteCardContent = {
   facts: Array<string>;
   /** HYROX-sponsored athletes only; rendered only when present. */
   race?: { division: string; event: string; finishTime?: string; targetTime?: string };
+  palette: CardPalette;
   art: AthleteCardArt;
   /** The head-and-shoulders photo on the card back. */
   portrait?: CardAsset;

@@ -1,14 +1,18 @@
+import { filesImage } from '~/lib/shopifyFiles';
+
 import type { AthleteSigningOverrides } from './types';
 
 /**
- * Cam Van — horizontal jumper (long and triple jump; credited as an
- * All-American on @harperestewart's biomechanics reel), lawyer, and founder
+ * Cameron "Cam" Van — horizontal jumper from Atherton (Sacred Heart Prep
+ * '13), NCAA All-American at Claremont McKenna ('17, CMS Athletics
+ * spotlight Feb 2026), long jump PB 7.68m (World Athletics, Apr 2025),
+ * lawyer, and founder
  * of Couro (@couroforathletes). Known for his numbered Jump Breakdown series
  * (Pt. 114 as of Dec 2026) and self-analysis reels; trains at Kezar.
  * @camthemanvan, ~3.3K followers.
  */
 export const CAM_VAN = {
-  transmissionLine: 'Kezar → San Francisco · 12.04.2026',
+  transmissionLine: 'Atherton → San Francisco · 12.04.2026',
   eyebrowLine: 'Official // Athlete Signing · 12.04.2026',
   headline: { name: 'Cam Van.' },
   body: 'It’s official. We created this page to welcome you to the 7Pacific Athlete Creator team. All-American in the \
@@ -18,9 +22,13 @@ export const CAM_VAN = {
   on the team.',
   hero: {
     locationLine: 'San Francisco · 37.77N',
-    // No photo on Shopify Files yet; the hero skips the panel while src is ''.
-    // Swap for filesImage('<file>', { width, height, alt }) once it's uploaded.
-    image: { src: '', width: 1, height: 1, alt: 'Cam Van mid-jump' },
+    // The comic art from his athlete card (Higgsfield, Dec 2026) until a photo shoot.
+    image: filesImage('cam-van-athlete.webp', {
+      v: 1796421128,
+      width: 1440,
+      height: 2016,
+      alt: 'Cam Van mid-jump over the sand pit, comic-book style',
+    }),
   },
   founderVideo: {
     // Not recorded yet; FounderVideo renders its placeholder while src is ''.
@@ -29,8 +37,8 @@ export const CAM_VAN = {
     duration: '00:00',
   },
   readout: {
-    // Counted off his own numbered series on Instagram, not a measured mark.
-    stat: { label: 'Jump Breakdowns', value: '114', verified: false },
+    // His World Athletics personal best (04.2025).
+    stat: { label: 'Long Jump PB', value: '7.68m', verified: true },
     scale: { markerPercent: 90, markerLabel: 'All-American' },
     fields: [
       { label: 'Discipline', value: 'Long x Triple Jump' },

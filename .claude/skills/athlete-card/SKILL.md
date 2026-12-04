@@ -180,8 +180,9 @@ Rules:
 - **Palettes repeat. Neighbors don't.** With hundreds of athletes, cards
   will share palettes, and that's fine: the athlete, the pose and the sport
   environment in the art still make each card their own. Count how many
-  times each palette in [palettes.md](palettes.md) is used (the `palette`
-  of every entry in `ATHLETE_CARDS`) and prefer the least-used ones. A
+  times each palette in [palettes.md](palettes.md) is used (every entry in
+  `ATHLETE_CARDS` sets `palette: CARD_PALETTES.<name>`, so grep the card
+  files for `CARD_PALETTES.`) and prefer the least-used ones. A
   palette must not repeat:
   - among the last 8 cards signed
   - inside the same announcement or drop
@@ -272,8 +273,9 @@ Their text is exposed as component properties: Name, Number, Specialty,
 Handle, plus Label/Value on Stat cell and Highlight label/value on Slab
 Label.
 
-**One-time setup**, only if the "Athlete Palette" collection doesn't exist
-yet:
+**One-time setup** (done Dec 2026; the collection is
+`VariableCollectionId:983:447`), only if the "Athlete Palette" collection
+doesn't exist yet:
 
 1. Create a variable collection **"Athlete Palette"** with color variables
    `base`, `ink`, `accentA`, `accentB`, `highlight` and `paper`, scoped to
@@ -298,7 +300,27 @@ yet:
    unless the athlete has one.
 6. Update the title, subtitle and spec notes for this athlete.
 7. Check that nothing overflows. The card back is the tight one: the footer
-   must sit inside the 1050px card. Screenshot, fix, and show Gabe.
+   must sit inside the 1050px card. A quote longer than about 25 characters
+   won't fit on one line at 48px: set it to about 34px with
+   `textAutoResize = 'HEIGHT'` and a 560px width, so it wraps onto two lines
+   the way the code draws it. Screenshot, fix, and show Gabe.
+
+Sharp edges in this file:
+
+- `setBoundVariableForPaint` resets the paint's opacity to 1. Re-apply the
+  opacity after binding (the number pills are 0.85, the stat cell 0.9, the
+  spec-notes stroke 0.6).
+- The quote's offset shadow is a drop-shadow _effect_, not a fill: bind its
+  color with `setBoundVariableForEffect` or it stays Neon Print magenta.
+- A temporary instance made for an export renders in the collection's
+  default mode (Neon Print), not the section's. Set the athlete's mode on
+  it with `setExplicitVariableModeForCollection` before exporting.
+- `get_screenshot` caches renders and caps output at 1x. Use
+  `node.exportAsync` for a 2x export, and don't trust a screenshot taken
+  right after an edit to show it.
+- The slab-mockup instances report an opacity of 1 on the number pills
+  even after `resetOverrides`, while their mains read 0.85. It shows only
+  in that reference frame, so leave it.
 
 **Export the design references** to `.athlete-intake/<slug>/design-reference/`,
 never into the repo. Temporarily make 2x instances of the two fronts, the
@@ -309,32 +331,16 @@ back's portrait frame as `portrait.png`, about 290 × 350.
 
 ## Step 5: Ship the assets and wire the config
 
-1. **Palette support (one-time, if not done yet).** Today the card's inks are
-   one global `CARD_INKS` in `app/content/athlete-cards/index.ts`, read
-   about 50 times in `components/athlete-card/textures.ts`. Before the
-   second card can look different:
-   - Add a required `palette` to `AthleteCardContent` with the six roles.
-   - Give Dakotah's card its Neon Print values. `CARD_INKS` maps to the
-     roles as night→base, ink→ink, cyan→accentA, magenta→accentB,
-     yellow→highlight, paper→paper.
-   - Derive the two extras from the palette, not as new roles:
-     `stripe` (#2f1440, the back's diagonal stripes) is `accentB` at low
-     strength over `base`, and `panel` (#0b0912, the stat cells) is `base`
-     darkened.
-   - Have every `draw*` take the card's palette instead of `CARD_INKS`, and
-     delete `CARD_INKS`. White stays white.
-   - Some of Dakotah's colors are typed as literals rather than
-     `CARD_INKS`, so they'd stay Neon Print on every card. They have to
-     move to the palette too:
-     - the cyan halftone dots, `rgba(0,229,255,…)`: `accentA` at that
-       alpha
-     - the comic background's fade, `rgba(11,16,38,0)`: `base`
-     - the front tag's fill, `rgba(11,9,18,0.72)`: `panel`
-     - the back's footer line, `#8a7fa6`: `accentB` mixed toward grey
-     - the back's support greys `#c9cbd6` and `#e9eaf2`: they can stay
-       Grep `textures.ts` for `rgba(` and `'#` to catch any added since.
-   - Dakotah's card must render identically before and after: screenshot
-     `/dev/card/kody-riemer` front and back both times.
+1. **The palette in code.** Every card sets a `palette` (the six roles),
+   and `components/athlete-card/textures.ts` draws every generated surface
+   from it. `components/athlete-card/inks.ts` derives the three extra tones
+   (the back's rays, the stat cells, the footer line). If this is the
+   palette's first card, copy its row from [palettes.md](palettes.md) into
+   `CARD_PALETTES` in `app/content/athlete-cards/palettes.ts`. A color added
+   to `textures.ts` must come from the card's inks, never a literal, or it
+   prints the same on every card: grep it for `rgba(` and `'#` (white, the
+   foil greys and the back's support greys `#c9cbd6` / `#e9eaf2` are the
+   only literals).
 2. **Convert the three layers and the portrait** from
    `.athlete-intake/<slug>/` to WebP. Layers go to 1200 × 1680, the
    portrait stays at its size, quality ≈ 85, with exact RGBA kept in
@@ -357,7 +363,9 @@ back's portrait frame as `portrait.png`, about 290 × 350.
 4. **Config:** create `app/content/athlete-cards/<url-handle>.ts`, modelled
    on `kody-riemer.ts`, with:
    - every field from Step 1c, each `// TODO confirm` mark kept
-   - the `palette`
+   - `palette: CARD_PALETTES.<name>`
+   - `statsTitle` if "Combine Numbers" doesn't fit the stats (Cam's are
+     "Personal Bests")
    - `art: { mode: 'designed', layers: … }` built with
      `shopifyImage(filename, { v })`
    - `portrait`
@@ -370,7 +378,11 @@ back's portrait frame as `portrait.png`, about 290 × 350.
      with `?art=procedural` and `?art=placeholder`.
    - Open the real page, `/athletes/<url-handle>`.
    - Flip the card, and compare front, back and label against
-     `design-reference/`.
+     `design-reference/`. The canvas is easier to compare than the 3D
+     stage: on the dev route, `import()` `textures.ts` and
+     `content/athlete-cards/index.ts`, call `createCardTextures(card, {
+anisotropy: 1 })`, and draw `back.image`, `labelFront.image` and the
+     front's four layers onto canvases over the page.
    - Run `pnpm type-check`, `pnpm test` and `pnpm build`.
 
 ## Step 6: Report back

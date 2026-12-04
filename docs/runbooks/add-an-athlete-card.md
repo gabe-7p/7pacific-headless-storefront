@@ -20,8 +20,10 @@ Figma section, is the `athlete-card` skill
    `-portrait`). Note the `v=` Files appends to the URLs.
 2. `app/content/athlete-cards/<url-handle>.ts`: an `AthleteCardContent`
    object (schema and field notes: `app/content/athlete-cards/types.ts`),
-   with each asset as `shopifyImage(filename, { v })` and its pixel size.
-   `kody-riemer.ts` is the worked example.
+   with each asset as `shopifyImage(filename, { v })` and its pixel size,
+   and `palette: CARD_PALETTES.<name>` (`palettes.ts`; how to pick one:
+   the skill's `palettes.md`). `kody-riemer.ts` (Neon Print) and
+   `cam-van.ts` (Stag Gold) are the worked examples.
 3. One line in `ATHLETE_CARDS` (`app/content/athlete-cards/index.ts`), keyed
    by the signing page's URL handle.
 
@@ -55,8 +57,11 @@ misregistration) are generated.
 
 The type layer, the card back and both faces of the slab label are drawn
 from config on the Figma layouts (`app/components/athlete-card/textures.ts`),
-so name, stats, bio and the label's grade-slot highlight are config edits,
-not new files. There is no flat still: the section is 3D only, and it is
+so name, stats, bio, the palette and the label's grade-slot highlight are
+config edits, not new files. Those surfaces print in the card's palette;
+`components/athlete-card/inks.ts` derives the stat-cell, ray and footer
+tones from it. A quote that would print under 72px on one line wraps onto
+two. There is no flat still: the section is 3D only, and it is
 left out on a browser without WebGL.
 
 The card loads its art cross-origin from the CDN (Files serves

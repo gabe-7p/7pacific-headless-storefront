@@ -24,6 +24,14 @@ import type { FrontLayers } from './textures';
  * diagonal sweep. All in view space, so it moves only when the card turns.
  */
 
+/**
+ * How much of the printed art the card faces add as their own light, on top
+ * of the studio's. The softboxes leave most of the face in shade, so the
+ * print read dark; this lifts it evenly without touching the stage or the
+ * case. The card back (`CardSlab`) takes the same lift.
+ */
+export const CARD_ART_LIFT = 0.22;
+
 /** How far below the face each layer sits, in scene units (cm). */
 const LAYER_DEPTH = { background: 0.22, athlete: 0.09, fx: 0.035 };
 /** How much larger than the face each layer is drawn, so its edge stays hidden. */
@@ -38,7 +46,9 @@ uniform float uFoilStrength;
 uniform float uComic;
 uniform float uAthleteShift;
 uniform vec2 uCardSize;
+uniform float uArtLift;
 varying vec3 vParallaxView;
+vec3 cardArt;
 
 vec2 layerUv(vec2 uv, vec2 shift, float depth, float overscale) {
   return (uv - 0.5) / overscale + 0.5 + shift * depth / overscale;
@@ -107,6 +117,7 @@ const COMPOSITE = /* glsl */ `
   art = mix(art, fx.rgb, fx.a);
   vec4 type = texture2D(uType, vMapUv);
   art = mix(art, type.rgb, type.a);
+  cardArt = art;
   diffuseColor.rgb *= art;
 }
 `;
@@ -123,6 +134,7 @@ const SHEEN = /* glsl */ `
   vec3 rainbow = 0.5 + 0.5 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)));
   float sheen = 0.1 + pow(1.0 - facing, 1.4) * 0.55 + pow(glint, 28.0) * 0.9;
   outgoingLight += rainbow * foil * sheen * uFoilStrength;
+  outgoingLight += cardArt * uArtLift;
 }
 #include <opaque_fragment>
 `;
@@ -143,6 +155,7 @@ export const createFrontMaterial = (layers: FrontLayers) => {
       uType: { value: layers.type },
       uFoilMask: { value: layers.foilMask },
       uFoilStrength: { value: 0.85 },
+      uArtLift: { value: CARD_ART_LIFT },
       uComic: { value: layers.isComic ? 1 : 0 },
       uAthleteShift: { value: layers.athleteShift },
       uCardSize: { value: [CARD.width, CARD.height] },
