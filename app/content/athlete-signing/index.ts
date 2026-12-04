@@ -12,6 +12,7 @@ import { athleteUrl } from '~/lib/urls';
 
 import { AARON_LEE } from './aaron-lee';
 import { AMIR_SMITH } from './amir-smith';
+import { CAM_VAN } from './cam-van';
 import { JOSH_WYCHE } from './josh-wyche';
 import { KENNETH_PIERCE } from './kenneth-pierce';
 import { DAKOTAH_RIEMER } from './kody-riemer';
@@ -82,6 +83,7 @@ export const ATHLETE_SIGNINGS: Record<string, AthleteSigningContent> = {
   'aaron-lee': defineSigning('aaron-lee', AARON_LEE),
   'nick-gonzalez': defineSigning('nick-gonzalez', NICK_GONZALEZ),
   'kody-riemer': defineSigning('kody-riemer', DAKOTAH_RIEMER),
+  'cam-van': defineSigning('cam-van', CAM_VAN),
 };
 
 /** Returns null for unknown handles — the route turns that into a 404. */

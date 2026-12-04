@@ -605,6 +605,13 @@ export default [
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    // React Three Fiber JSX: lowercase elements are three.js objects
+    // (<mesh geometry material position-z>), not DOM tags, so the DOM
+    // property list doesn't apply. Scoped to the 3D card only.
+    files: ['app/components/athlete-card/**/*.tsx'],
+    rules: { 'react/no-unknown-property': 'off' },
+  },
   // Single-source enforcement: per-file selector and element rules (see buildEnforcement).
   {
     files: ['**/*.{ts,tsx}'],
