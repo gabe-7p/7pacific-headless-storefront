@@ -1,3 +1,4 @@
+import { ArrowDown } from 'lucide-react';
 import {
   type KeyboardEvent,
   lazy,
@@ -9,7 +10,6 @@ import {
   useState,
 } from 'react';
 
-import { Image } from '~/components/common/Image';
 import { SpecLine } from '~/components/common/SpecLine';
 import { type AthleteCardContent, CARD_COPY } from '~/content/athlete-cards';
 import { cn } from '~/lib/cn';
@@ -19,11 +19,12 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { useStageActivity } from './useStageActivity';
 
 /**
- * The 3D graded athlete card. Server-rendered as a sized stage holding the
- * card's still (`card.still`); in the browser, once WebGL is confirmed, the
- * three.js scene loads as its own chunk and fades in over the still. The
- * import sits behind `import.meta.env.SSR`, so the server build never sees
- * three, and pages without a card never download it.
+ * The 3D graded athlete card. Server-rendered as an empty, sized stage; in
+ * the browser, once WebGL is confirmed, the three.js scene loads as its own
+ * chunk and fades in. There is no flat fallback: without WebGL the section
+ * is left out and the page opens on the signing hero. The import sits behind
+ * `import.meta.env.SSR`, so the server build never sees three, and pages
+ * without a card never download it.
  */
 const AthleteCardScene = import.meta.env.SSR
   ? null
@@ -61,7 +62,8 @@ export const AthleteCard = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const descriptionId = useId();
   const isActive = useStageActivity(stageRef);
-  const [canRender3d, setCanRender3d] = useState(false);
+  /** Null until checked in the browser; false drops the section. */
+  const [canRender3d, setCanRender3d] = useState<boolean | null>(null);
   const [isSceneReady, setIsSceneReady] = useState(false);
   const handleReady = useCallback(() => setIsSceneReady(true), []);
 
@@ -82,6 +84,8 @@ export const AthleteCard = ({
       setIsCrossfading(false);
     }, CROSSFADE_MS);
   }, []);
+
+  if (canRender3d === false) return null;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const controls = controlsRef.current;
@@ -109,11 +113,11 @@ export const AthleteCard = ({
       aria-label={CARD_COPY.stageLabel(card.displayName)}
       aria-describedby={descriptionId}
       className={cn(
-        // Phones: ~80% of the viewport, so the page still scrolls by swiping
-        // below the stage. md and up: the whole first screen under the
-        // signing page's top bar (header height; no announcement there).
-        // (One-off sizes for this stage.)
-        'bg-field-night relative h-[80svh] max-h-[80rem] min-h-[32rem] w-full overflow-hidden md:h-[calc(100svh-var(--header-h))] md:min-h-[40rem]',
+        // Phones: ~72% of the viewport; md and up: most of the first screen
+        // under the signing page's top bar. Either way the next section's
+        // edge shows below, and the page still scrolls by swiping past the
+        // stage. (One-off sizes for this stage.)
+        'bg-field-night relative h-[72svh] max-h-[64rem] min-h-[30rem] w-full overflow-hidden md:h-[calc(86svh-var(--header-h))] md:min-h-[36rem]',
         'focus-visible:outline-ink-night outline-none focus-visible:outline-2 focus-visible:-outline-offset-4',
         className
       )}
@@ -121,24 +125,6 @@ export const AthleteCard = ({
       <p id={descriptionId} className="sr-only">
         {CARD_COPY.stageDescription(card)}
       </p>
-
-      {card.still && (
-        <div
-          className={cn(
-            'absolute inset-0 flex items-center justify-center p-6 transition-opacity duration-500 ease-(--ease-brand)',
-            isSceneReady && 'opacity-0'
-          )}
-        >
-          <Image
-            src={card.still.src}
-            width={card.still.width}
-            height={card.still.height}
-            alt=""
-            loading="eager"
-            className="h-full w-auto max-w-full object-contain"
-          />
-        </div>
-      )}
 
       {AthleteCardScene && canRender3d && (
         <div
@@ -166,14 +152,30 @@ export const AthleteCard = ({
               />
             </Suspense>
           </div>
-          <SpecLine
-            size="strip"
-            className="text-support-night pointer-events-none absolute inset-x-0 bottom-4 text-center"
-          >
-            <span aria-hidden>{CARD_COPY.hint}</span>
-          </SpecLine>
         </div>
       )}
+
+      {/* How to use the card, and a cue that the page goes on below it.
+          Decorative: the stage's description says the same to a screen
+          reader, and the touches fall through to the canvas. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2"
+      >
+        <SpecLine
+          size="strip"
+          className={cn(
+            'text-support-night opacity-0 transition-opacity duration-500',
+            isSceneReady && 'opacity-100'
+          )}
+        >
+          {CARD_COPY.hint}
+        </SpecLine>
+        <SpecLine className="text-ink-night flex items-center gap-1.5">
+          {CARD_COPY.scrollCue}
+          <ArrowDown className="size-3.5 motion-safe:animate-bounce" />
+        </SpecLine>
+      </div>
     </div>
   );
 };

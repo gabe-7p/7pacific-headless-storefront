@@ -65,10 +65,4 @@ export type AthleteCardContent = {
   art: AthleteCardArt;
   /** The head-and-shoulders photo on the card back. */
   portrait?: CardAsset;
-  /**
-   * A still of the card front, shown while the 3D scene loads and wherever
-   * WebGL is unavailable. Decorative: the stage's label and description name
-   * the card. Optional so a new card works before it's exported.
-   */
-  still?: CardAsset;
 };

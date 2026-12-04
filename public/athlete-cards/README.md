@@ -28,7 +28,6 @@ PNG sources out of `public/`.
 
 | File            | Needed for               | Size (px)   | Notes                                                                  |
 | --------------- | ------------------------ | ----------- | ---------------------------------------------------------------------- |
-| `still.webp`    | every card (recommended) | 900 × 1260  | The flat card front: SSR, loading and no-WebGL fallback                |
 | `portrait.webp` | every card (optional)    | ~290 × 350  | Head and shoulders for the card back; cropped to cover                 |
 | `bg.webp`       | `designed`               | 1200 × 1680 | Opaque, the deepest parallax layer; keep the edges busy (it overscans) |
 | `athlete.webp`  | `designed`, `procedural` | 1200 × 1680 | RGBA, the athlete alone on transparency                                |

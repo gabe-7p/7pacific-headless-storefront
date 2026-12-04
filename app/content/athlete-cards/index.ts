@@ -65,6 +65,8 @@ export const CARD_COPY = {
   stageDescription: (card: AthleteCardContent) =>
     `Card No. ${card.cardNumber}: ${card.displayName}, ${card.role}. ${card.specialty}. ${card.highlight.label} ${card.highlight.value}. Drag to turn the card, double-tap to flip it; with the keyboard, arrow keys turn it and Enter flips it.`,
   hint: 'Drag to turn · Double-tap to flip',
+  /** Under the card: the welcome and the rest of the page are below it. */
+  scrollCue: 'Scroll to read more',
 };
 
 /** URL handle → card. */

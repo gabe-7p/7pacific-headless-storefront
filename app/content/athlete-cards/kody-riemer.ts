@@ -39,9 +39,4 @@ export const KODY_RIEMER_CARD = {
     athleteShift: 0.07,
   },
   portrait: { src: athleteCardAssetUrl(ASSETS, 'portrait.webp'), width: 287, height: 347 },
-  still: {
-    src: athleteCardAssetUrl(ASSETS, 'still.webp'),
-    width: 900,
-    height: 1260,
-  },
 } satisfies AthleteCardContent;
