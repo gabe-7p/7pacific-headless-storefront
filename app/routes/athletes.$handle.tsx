@@ -1,6 +1,7 @@
 import { useLoaderData } from 'react-router';
 
 import { AthleteSigning } from '~/components/content/athlete-signing/AthleteSigning';
+import { getAthleteCard } from '~/content/athlete-cards';
 import { getAthleteSigning } from '~/content/athlete-signing';
 import { notFound } from '~/lib/http';
 import { buildMeta } from '~/lib/seo';
@@ -14,7 +15,7 @@ export const handle: RouteHandle = { chrome: false };
 export async function loader({ params }: Route.LoaderArgs) {
   const athlete = getAthleteSigning(params.handle);
   if (!athlete) throw notFound('Athlete not found');
-  return { athlete };
+  return { athlete, card: getAthleteCard(params.handle) };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
@@ -24,8 +25,8 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
 };
 
 const AthletePage = () => {
-  const { athlete } = useLoaderData<typeof loader>();
-  return <AthleteSigning content={athlete} />;
+  const { athlete, card } = useLoaderData<typeof loader>();
+  return <AthleteSigning content={athlete} card={card} />;
 };
 
 export default AthletePage;

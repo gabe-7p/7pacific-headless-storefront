@@ -35,3 +35,6 @@ yarn-error.log*
 
 # Superpowers plan workspaces (local scratch: ledgers, briefs, review packages)
 .superpowers/
+
+# Athlete card intake: reference photos, Higgsfield originals and Figma exports (the athlete-card skill); never commit
+.athlete-intake/

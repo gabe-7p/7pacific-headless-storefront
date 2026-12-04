@@ -132,6 +132,17 @@ Between two `leading-*` the later one wins, and `asChild` makes that easy to mis
 
 **`aspect-*` plus `min-h-*` on an auto-width box widens the box, not just its height.** CSS transfers a min/max constraint through `aspect-ratio` into the other axis whenever that axis is `auto`, so `min-h-[50rem] aspect-[2400/1543]` on a full-bleed section becomes a 1244px _min-width_ and the page scrolls sideways on every narrower viewport. Give the box an explicit width (`w-full`) so there is nothing to transfer; `min-w-0` does not help. Measure `document.documentElement.scrollWidth` against `clientWidth` after any aspect-ratio change.
 
+## The 3D athlete card (three.js / React Three Fiber)
+
+`components/athlete-card/` is the one WebGL surface. Six things bite there:
+
+- **three never reaches the server or other pages.** `AthleteCard` lazy-imports `AthleteCardScene.client` behind `import.meta.env.SSR`, so the server bundle has no three and the scene is its own chunk, loaded only on a page with a card. Import three or R3F only from modules under that lazy chunk; after a change, `grep -l WebGLRenderer dist/server/*.js` must find nothing.
+- **Transmission refracts meshes, never the clear colour.** Without an opaque wall behind it, the acrylic refracts black. Anything inside the case must be opaque too: transparent meshes are drawn after the transmission pass and vanish behind the acrylic.
+- **Tone-map everything the acrylic shows.** Every tone curve (ACES, AgX, the PBR Neutral we use) has a toe that darkens deep values, so light through the case lands darker than an untone-mapped backdrop and the case reads as solid black. The backdrop is tone-mapped and fed `untoneNeutral(ground)`, so it still lands on the night-field token at the stage edge.
+- **The card is only ever seen through the transmission buffer.** So the acrylic's `roughness` and the buffer's resolution blur the card art itself, not just the refraction: keep roughness ≤ 0.08 and leave `gl.transmissionResolutionScale` at 1 (the low-quality path drops to dpr 1 instead).
+- **Input stays on the canvas.** `CardRig` listens on the canvas element only; the canvas wrapper alone is `touch-none`, and the wheel zooms only on a ctrl-wheel (trackpad pinch) or after the visitor has grabbed the card, so scrolling past the stage still scrolls the page. Don't move listeners to `window` or widen `touch-none` to the stage.
+- **R3F props aren't DOM props.** `react/no-unknown-property` is off for `components/athlete-card/**` only (eslint.config.js). The card prints in its own comic inks (`CARD_INKS` in `content/athlete-cards`), not site tokens; the stage around it (ground, glows) reads the night-surface tokens at draw time.
+
 ## Server packages must have a workerd build
 
 Oxygen and MiniOxygen run on workerd, not Node. A package whose default entry imports Node built-ins (`path`, `fs`, `process.cwd()`) fails at load with an opaque `MiniOxygen couldn't load your app's entry point` error. `posthog-node` is the known case, so import it from **`posthog-node/edge`**. The edge build has no AsyncLocalStorage — why and how the visitor is attached: [lib/analytics/posthog.server.ts](../../app/lib/analytics/posthog.server.ts).

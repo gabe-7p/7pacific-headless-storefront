@@ -64,8 +64,9 @@ app/
     collection/  ProductCard, LoadMore
     home/        homepage sections
     content/     static-page compositions (OurStory, FirstLightTeaser, BaselineDrop, DropMasthead, DropSections — the receipts/standard/pieces/closer both drop pages share, ContactForm, NotFound, ErrorShell, athlete-signing/ — the signing page as a root + one file per section)
+    athlete-card/ the 3D graded trading card on signing pages: AthleteCard (SSR stage + lazy WebGL; no flat fallback, the section drops without WebGL), AthleteCardScene.client (the R3F canvas, its own chunk), CardRig (drag/flip/zoom/keyboard controls), trackball (the pure rotation math), CardSlab, Studio, frontMaterial (parallax layers + comic treatment + foil), textures (every config-driven surface drawn on canvas), dimensions (1 unit = 1 cm)
     common/      shared primitives (Container, Heading, Cta, Prose, ContentMedia, FieldError, Scrim, GradedMedia, HeroShell, JoinForm + JoinDialog/useJoinDialog, …)
-  content/       typed marketing copy + brand content: links.ts (HANDLES — the one place a Shopify handle lives — and STORE_LINKS), brand.ts (name, siteUrl, provenance, shipping, seo, announcement, footer labels, social, fallback nav), media.ts (external media ids), cart.ts (CART_COPY); athlete-signing/ = types + one file per athlete (only what differs) + `SIGNING_DEFAULTS`/`defineSigning` and the handle registry
+  content/       typed marketing copy + brand content: links.ts (HANDLES — the one place a Shopify handle lives — and STORE_LINKS), brand.ts (name, siteUrl, provenance, shipping, seo, announcement, footer labels, social, fallback nav), media.ts (external media ids), cart.ts (CART_COPY); athlete-signing/ = types + one file per athlete (only what differs) + `SIGNING_DEFAULTS`/`defineSigning` and the handle registry; athlete-cards/ = the card schema, one file per athlete and `getAthleteCard` (the seam a metaobject loader replaces)
   lib/           (+ colocated *.test.ts)
     shopifyMiddleware.ts  the root middleware (Hydrogen's request lifecycle)
     storefront.ts   the request-scoped Storefront client, router context key, route templates · `queryStorefront` / `queryStorefrontOrThrow` (every read goes through them)
@@ -84,7 +85,7 @@ app/
   styles/        tailwind.css — the single stylesheet (no separate globals)
 ```
 
-Site chrome (announcement/header/footer) is applied globally: `root.tsx`'s `App` wraps every route's `<Outlet/>` in `PageLayout`. A route can opt out with `export const handle: RouteHandle = { chrome: false }` (type exported from `app/root.tsx`) — it then renders bare and owns its full page, including the `main` landmark (it should still render `layout/Announcement`, which runs on every page). Used by one-off chrome-less pages like the athlete signing pages (`routes/athletes.$handle.tsx`).
+Site chrome (announcement/header/footer) is applied globally: `root.tsx`'s `App` wraps every route's `<Outlet/>` in `PageLayout`. A route can opt out with `export const handle: RouteHandle = { chrome: false }` (type exported from `app/root.tsx`) — it then renders bare and owns its full page, including the `main` landmark (the signing pages deliberately leave out `layout/Announcement`; a new store-facing page that opts out should still render it). Used by one-off chrome-less pages like the athlete signing pages (`routes/athletes.$handle.tsx`) and the dev-only card preview (`routes/dev.card.$handle.tsx`, a 404 outside `vite dev`).
 
 ### The module pattern (how features grow)
 
