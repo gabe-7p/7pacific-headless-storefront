@@ -13,7 +13,6 @@ import {
 import {
   type AthleteCardContent,
   CARD_COPY,
-  CARD_INKS,
   CARD_SERIES,
   type CardAsset,
   cardSerial,
@@ -21,6 +20,7 @@ import {
 import { BRAND } from '~/content/brand';
 
 import { CARD_ARTBOARD, LABEL_ARTBOARD } from './dimensions';
+import { type CardInks, cardInks, withAlpha } from './inks';
 
 /**
  * Every card surface the scene draws itself, on a canvas, at runtime: the
@@ -29,8 +29,9 @@ import { CARD_ARTBOARD, LABEL_ARTBOARD } from './dimensions';
  * layers for `procedural` and `placeholder` art, the acrylic's micro-scratch
  * map and the two stage glows. Each layout is one `draw*` function.
  *
- * The card prints in its own comic inks (`CARD_INKS`); the stage glows read
- * the night-surface token, so the scene still meets the page around it.
+ * The card prints in its own palette (`card.palette`, resolved to `CardInks`
+ * once per card); the stage glows read the night-surface token, so the scene
+ * still meets the page around it.
  */
 
 // --------------------------------------------------------------------------
@@ -215,7 +216,13 @@ const halftoneField = (
  * grey wash: the foil mask, so the foil sits exactly on the printed chrome
  * and only a hint of refractor shows across the art.
  */
-const drawFrontType = (ctx: Ctx, { w, h }: Size, card: AthleteCardContent, asFoil = false) => {
+const drawFrontType = (
+  ctx: Ctx,
+  { w, h }: Size,
+  card: AthleteCardContent,
+  inks: CardInks,
+  asFoil = false
+) => {
   const ink = (color: string) => (asFoil ? '#ffffff' : color);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -230,31 +237,31 @@ const drawFrontType = (ctx: Ctx, { w, h }: Size, card: AthleteCardContent, asFoi
   roundRect(ctx, 46, 46, w - 92, h - 92, 40);
   ctx.stroke();
 
-  // Series tag: "No. 001" in cyan, the series in white, in a cyan-ruled box.
+  // Series tag: "No. 001" in accentA, the series in white, in an accentA-ruled box.
   mono(ctx, 44);
   const number = `No. ${card.cardNumber}`;
   const series = ` ${CARD_SERIES.name} ${CARD_SERIES.year}`.toUpperCase();
   const tagW = ctx.measureText(number + series).width + 70;
   if (!asFoil) {
-    ctx.fillStyle = 'rgba(11,9,18,0.72)';
+    ctx.fillStyle = withAlpha(inks.panel, 0.72);
     roundRect(ctx, 98, 98, tagW, 100, 14);
     ctx.fill();
   }
-  ctx.strokeStyle = ink(CARD_INKS.cyan);
+  ctx.strokeStyle = ink(inks.accentA);
   ctx.lineWidth = asFoil ? 10 : 4;
   roundRect(ctx, 98, 98, tagW, 100, 14);
   ctx.stroke();
   if (!asFoil) {
-    ctx.fillStyle = CARD_INKS.cyan;
+    ctx.fillStyle = inks.accentA;
     ctx.fillText(number, 133, 165);
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     ctx.fillText(series, 133 + ctx.measureText(number).width, 165);
   }
 
   // The mark, top right.
-  drawMark(ctx, w - 95 - markWidth(145), 88, 145, ink(CARD_INKS.white));
+  drawMark(ctx, w - 95 - markWidth(145), 88, 145, ink(inks.white));
 
-  // Name plate: yellow, tilted -3°, with the specialty bar under the name.
+  // Name plate: highlight, tilted -3°, with the specialty bar under the name.
   const name = card.displayName.toUpperCase();
   const nameSize = fitSize(ctx, name, 300, 1050, (size) => display(ctx, size));
   const nameW = ctx.measureText(name).width;
@@ -266,20 +273,20 @@ const drawFrontType = (ctx: Ctx, { w, h }: Size, card: AthleteCardContent, asFoi
   ctx.save();
   ctx.translate(92, h - 230 - plateH);
   ctx.rotate((-3 * Math.PI) / 180);
-  ctx.fillStyle = ink(CARD_INKS.yellow);
+  ctx.fillStyle = ink(inks.highlight);
   if (asFoil) ctx.globalAlpha = 0.45;
   ctx.fillRect(0, 0, plateW, plateH);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = ink(CARD_INKS.ink);
+  ctx.strokeStyle = ink(inks.ink);
   ctx.lineWidth = asFoil ? 14 : 8;
   ctx.strokeRect(0, 0, plateW, plateH);
   if (!asFoil) {
-    ctx.fillStyle = CARD_INKS.ink;
+    ctx.fillStyle = inks.ink;
     display(ctx, nameSize);
     ctx.fillText(name, 72, 70 + nameSize * 0.76);
     const barY = 70 + nameSize * 0.82 + 28;
     ctx.fillRect(72, barY, specialtyW + 60, 92);
-    ctx.fillStyle = CARD_INKS.cyan;
+    ctx.fillStyle = inks.accentA;
     mono(ctx, specialtySize);
     ctx.fillText(specialty, 102, barY + 64);
   }
@@ -289,7 +296,7 @@ const drawFrontType = (ctx: Ctx, { w, h }: Size, card: AthleteCardContent, asFoi
   if (!asFoil) {
     mono(ctx, 46, 0.06);
     ctx.textAlign = 'right';
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     ctx.fillText(`@${card.handle}`.toUpperCase(), w - 100, h - 90);
     ctx.textAlign = 'left';
   }
@@ -300,15 +307,15 @@ const drawFrontType = (ctx: Ctx, { w, h }: Size, card: AthleteCardContent, asFoi
 // --------------------------------------------------------------------------
 
 /**
- * The procedural comic background: a night field, radial speed rays in the
- * three inks, halftone fields, spray splatter and paper grain. The shader
+ * The procedural comic background: a base field, radial speed rays in the
+ * two accents and the highlight, halftone fields, spray splatter and paper grain. The shader
  * adds the colour misregistration on top.
  */
-const drawComicBackground = (ctx: Ctx, size: Size, seed: string) => {
+const drawComicBackground = (ctx: Ctx, size: Size, seed: string, inks: CardInks) => {
   const { w, h } = size;
   const random = seededRandom(hashString(seed));
-  const inks = [CARD_INKS.magenta, CARD_INKS.cyan, CARD_INKS.yellow];
-  ctx.fillStyle = CARD_INKS.night;
+  const rayInks = [inks.accentB, inks.accentA, inks.highlight];
+  ctx.fillStyle = inks.base;
   ctx.fillRect(0, 0, w, h);
 
   const focus = { x: w * 0.5, y: h * 0.4 };
@@ -317,7 +324,7 @@ const drawComicBackground = (ctx: Ctx, size: Size, seed: string) => {
     const angle = (ray / 46) * Math.PI * 2 + random() * 0.05;
     const spread = 0.02 + random() * 0.05;
     ctx.globalAlpha = 0.35 + random() * 0.5;
-    ctx.fillStyle = inks[ray % 3] ?? CARD_INKS.cyan;
+    ctx.fillStyle = rayInks[ray % 3] ?? inks.accentA;
     ctx.beginPath();
     ctx.moveTo(focus.x + Math.cos(angle) * w * 0.32, focus.y + Math.sin(angle) * w * 0.32);
     ctx.lineTo(
@@ -332,19 +339,19 @@ const drawComicBackground = (ctx: Ctx, size: Size, seed: string) => {
   }
   ctx.globalAlpha = 1;
 
-  // Clear the middle back to night so the athlete reads against it.
+  // Clear the middle back to base so the athlete reads against it.
   const hole = ctx.createRadialGradient(focus.x, focus.y, w * 0.15, focus.x, focus.y, w * 0.62);
-  hole.addColorStop(0, CARD_INKS.night);
-  hole.addColorStop(1, 'rgba(11,16,38,0)');
+  hole.addColorStop(0, inks.base);
+  hole.addColorStop(1, withAlpha(inks.base, 0));
   ctx.fillStyle = hole;
   ctx.fillRect(0, 0, w, h);
 
-  halftoneField(ctx, size, CARD_INKS.magenta, 0, h, w * 0.75);
-  halftoneField(ctx, size, CARD_INKS.yellow, w, 0, w * 0.6, 22);
-  halftoneField(ctx, size, 'rgba(0,229,255,0.5)', w, h * 0.75, w * 0.5, 18);
+  halftoneField(ctx, size, inks.accentB, 0, h, w * 0.75);
+  halftoneField(ctx, size, inks.highlight, w, 0, w * 0.6, 22);
+  halftoneField(ctx, size, withAlpha(inks.accentA, 0.5), w, h * 0.75, w * 0.5, 18);
 
   for (let index = 0; index < 900; index += 1) {
-    ctx.fillStyle = inks[index % 3] ?? CARD_INKS.cyan;
+    ctx.fillStyle = rayInks[index % 3] ?? inks.accentA;
     ctx.globalAlpha = 0.5 + random() * 0.5;
     ctx.beginPath();
     ctx.arc(random() * w, random() * h, random() ** 3 * 9 + 1, 0, Math.PI * 2);
@@ -364,7 +371,7 @@ const drawComicBackground = (ctx: Ctx, size: Size, seed: string) => {
 };
 
 /** Foreground FX for procedural art: energy dots, glitch slices, edge speed lines. */
-const drawComicFx = (ctx: Ctx, { w, h }: Size, seed: string) => {
+const drawComicFx = (ctx: Ctx, { w, h }: Size, seed: string, inks: CardInks) => {
   const random = seededRandom(hashString(`${seed}-fx`));
 
   // Energy dots: black cores with white rims, along the side edges.
@@ -372,22 +379,22 @@ const drawComicFx = (ctx: Ctx, { w, h }: Size, seed: string) => {
     const x = index % 2 ? random() * w * 0.16 : w - random() * w * 0.16;
     const y = random() * h;
     const radius = 6 + random() * 22;
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     ctx.beginPath();
     ctx.arc(x, y, radius * 1.35, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = CARD_INKS.ink;
+    ctx.fillStyle = inks.ink;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Glitch slices: offset bars in cyan and magenta.
+  // Glitch slices: offset bars in the two accents.
   ctx.globalAlpha = 0.85;
   for (let index = 0; index < 14; index += 1) {
     const y = random() * h;
     const x = random() < 0.5 ? 0 : w * (0.6 + random() * 0.3);
-    ctx.fillStyle = index % 2 ? CARD_INKS.cyan : CARD_INKS.magenta;
+    ctx.fillStyle = index % 2 ? inks.accentA : inks.accentB;
     ctx.fillRect(x, y, w * (0.12 + random() * 0.28), 6 + random() * 14);
     ctx.fillRect(x + 30 + random() * 40, y + 18, w * (0.05 + random() * 0.15), 4);
   }
@@ -463,11 +470,11 @@ const drawStandInFigure = (ctx: Ctx, { w, h }: Size) => {
   ctx.fill();
 };
 
-const drawPlaceholderBackground = (ctx: Ctx, size: Size) => {
+const drawPlaceholderBackground = (ctx: Ctx, size: Size, inks: CardInks) => {
   const { w, h } = size;
-  ctx.fillStyle = CARD_INKS.night;
+  ctx.fillStyle = inks.base;
   ctx.fillRect(0, 0, w, h);
-  halftoneField(ctx, size, 'rgba(0,229,255,0.35)', w, 0, w * 0.8);
+  halftoneField(ctx, size, withAlpha(inks.accentA, 0.35), w, 0, w * 0.8);
   ctx.strokeStyle = 'rgba(255,255,255,0.4)';
   ctx.fillStyle = 'rgba(255,255,255,0.4)';
   drawStandInFigure(ctx, size);
@@ -476,7 +483,7 @@ const drawPlaceholderBackground = (ctx: Ctx, size: Size) => {
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(CARD_COPY.artPending.toUpperCase(), 100, 290);
   // Keep the stand-in clear of the name plate.
-  ctx.fillStyle = CARD_INKS.night;
+  ctx.fillStyle = inks.base;
   ctx.globalAlpha = 0.6;
   ctx.fillRect(0, h * 0.7, w, h * 0.3);
   ctx.globalAlpha = 1;
@@ -486,10 +493,41 @@ const drawPlaceholderBackground = (ctx: Ctx, size: Size) => {
 // Card back (Figma "card back")
 // --------------------------------------------------------------------------
 
+/** Line pitch of a two-line quote, as a share of its size. */
+const QUOTE_LEADING = 1;
+
+/**
+ * The quote's size and lines: one line up to 108px, fitted to 860px wide and
+ * to `room` (the plate's height budget). Below 72px on one line it tries two
+ * lines and keeps them only if they print larger. Leaves the font applied.
+ */
+const fitQuote = (ctx: Ctx, quote: string, room: number) => {
+  const font = (size: number) => display(ctx, size, 800, 'semi-condensed');
+  const oneLine = Math.min(fitSize(ctx, quote, 108, 860, font), Math.max((room - 90) / 0.9, 40));
+  if (oneLine >= 72) {
+    font(oneLine);
+    return { size: oneLine, lines: [quote] };
+  }
+  let size = 108;
+  font(size);
+  while (wrapLines(ctx, quote, 860).length > 2 && size > 40) {
+    size -= 2;
+    font(size);
+  }
+  const twoLines = Math.min(size, Math.max((room - 90) / (0.9 + QUOTE_LEADING), 40));
+  if (twoLines <= oneLine) {
+    font(oneLine);
+    return { size: oneLine, lines: [quote] };
+  }
+  font(twoLines);
+  return { size: twoLines, lines: wrapLines(ctx, quote, 860) };
+};
+
 const drawBack = (
   ctx: Ctx,
   size: Size,
   card: AthleteCardContent,
+  inks: CardInks,
   portrait: HTMLImageElement | null
 ) => {
   const { w, h } = size;
@@ -498,10 +536,10 @@ const drawBack = (
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 
-  // Ground: night, purple rays from bottom left, a cyan dot field top right.
-  ctx.fillStyle = CARD_INKS.night;
+  // Ground: base, stripe rays from bottom left, an accentA dot field top right.
+  ctx.fillStyle = inks.base;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = CARD_INKS.stripe;
+  ctx.fillStyle = inks.stripe;
   const origin = { x: -600, y: h + 500 };
   for (let ray = 0; ray < 40; ray += 2) {
     const from = -Math.PI / 2 + (ray / 40) * (Math.PI / 2);
@@ -512,18 +550,18 @@ const drawBack = (
     ctx.lineTo(origin.x + Math.cos(to) * 5000, origin.y + Math.sin(to) * 5000);
     ctx.fill();
   }
-  halftoneField(ctx, size, 'rgba(0,229,255,0.42)', w * 0.95, 80, w * 0.95, 52);
+  halftoneField(ctx, size, withAlpha(inks.accentA, 0.42), w * 0.95, 80, w * 0.95, 52);
   ctx.strokeStyle = 'rgba(255,255,255,0.5)';
   ctx.lineWidth = 3;
   roundRect(ctx, 46, 46, w - 92, h - 92, 40);
   ctx.stroke();
 
   // Header: series line, name, handle · role, and the portrait.
-  ctx.fillStyle = CARD_INKS.cyan;
+  ctx.fillStyle = inks.accentA;
   mono(ctx, 40);
   ctx.fillText(CARD_COPY.seriesLine(card).toUpperCase(), left, 218);
   const name = card.displayName.toUpperCase();
-  ctx.fillStyle = CARD_INKS.white;
+  ctx.fillStyle = inks.white;
   fitSize(ctx, name, 200, 900, (size) => display(ctx, size));
   ctx.fillText(name, left - 6, 405);
   ctx.fillStyle = '#c9cbd6';
@@ -534,23 +572,23 @@ const drawBack = (
   ctx.save();
   roundRect(ctx, photo.x, photo.y, photo.w, photo.h, 26);
   ctx.clip();
-  ctx.fillStyle = CARD_INKS.magenta;
+  ctx.fillStyle = inks.accentB;
   ctx.fillRect(photo.x, photo.y, photo.w, photo.h);
   if (portrait) drawCover(ctx, portrait, photo.x, photo.y, photo.w, photo.h);
   ctx.restore();
-  ctx.strokeStyle = CARD_INKS.yellow;
+  ctx.strokeStyle = inks.highlight;
   ctx.lineWidth = 8;
   roundRect(ctx, photo.x, photo.y, photo.w, photo.h, 26);
   ctx.stroke();
 
-  ctx.fillStyle = CARD_INKS.yellow;
+  ctx.fillStyle = inks.highlight;
   ctx.fillRect(left, 516, right - left, 12);
 
   // Combine numbers: two columns; an odd last stat spans both.
   let y = 600;
-  ctx.fillStyle = CARD_INKS.yellow;
+  ctx.fillStyle = inks.highlight;
   mono(ctx, 40);
-  ctx.fillText(CARD_COPY.statsTitle.toUpperCase(), left, y);
+  ctx.fillText((card.statsTitle ?? CARD_COPY.statsTitle).toUpperCase(), left, y);
   y += 47;
   const gap = 30;
   const cellW = (right - left - gap) / 2;
@@ -560,16 +598,16 @@ const drawBack = (
     const x = left + (index % 2) * (cellW + gap);
     const top = y + Math.floor(index / 2) * (cellH + gap);
     const width = isLastOdd ? right - left : cellW;
-    ctx.fillStyle = CARD_INKS.panel;
+    ctx.fillStyle = inks.panel;
     roundRect(ctx, x, top, width, cellH, 22);
     ctx.fill();
-    ctx.strokeStyle = CARD_INKS.cyan;
+    ctx.strokeStyle = inks.accentA;
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.fillStyle = CARD_INKS.cyan;
+    ctx.fillStyle = inks.accentA;
     mono(ctx, 38);
     ctx.fillText(stat.label.toUpperCase(), x + 45, top + 64);
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     fitSize(ctx, stat.value, 115, width - 90, (size) => display(ctx, size, 800, 'condensed'));
     ctx.fillText(stat.value, x + 42, top + 152);
   });
@@ -582,17 +620,17 @@ const drawBack = (
       card.race.targetTime && `Target ${card.race.targetTime}`,
     ].filter(Boolean);
     const line = [card.race.event, card.race.division, ...times].join(' · ').toUpperCase();
-    ctx.fillStyle = CARD_INKS.yellow;
+    ctx.fillStyle = inks.highlight;
     mono(ctx, 40);
     ctx.fillText(CARD_COPY.raceTitle.toUpperCase(), left, y);
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     fitSize(ctx, line, 38, right - left, (size) => mono(ctx, size));
     ctx.fillText(line, left, y + 62);
     y += 130;
   }
 
   // Scouting report.
-  ctx.fillStyle = CARD_INKS.yellow;
+  ctx.fillStyle = inks.highlight;
   mono(ctx, 40);
   ctx.fillText(CARD_COPY.bioTitle.toUpperCase(), left, y);
   y += 82;
@@ -618,66 +656,66 @@ const drawBack = (
     }
     roundRect(ctx, chipX, y, chipW, 68, 34);
     ctx.stroke();
-    ctx.fillStyle = CARD_INKS.white;
+    ctx.fillStyle = inks.white;
     ctx.fillText(label, chipX + 28, y + 45);
     chipX += chipW + 20;
   });
   y += 68;
 
-  // The quote, on a tilted yellow plate with a magenta offset shadow, in
-  // whatever room is left above the footer (a long bio shrinks it).
+  // The quote, on a tilted highlight plate with an accentB offset shadow, in
+  // whatever room is left above the footer (a long bio shrinks it). A quote
+  // that would print under 72px on one line wraps onto two instead.
   const footerTop = h - 250;
   const quote = `“${card.quote}”`.toUpperCase();
   const room = footerTop - (y + 50) - 18;
-  const quoteSize = Math.min(
-    fitSize(ctx, quote, 108, 860, (size) => display(ctx, size, 800, 'semi-condensed')),
-    Math.max((room - 90) / 0.9, 40)
-  );
-  display(ctx, quoteSize, 800, 'semi-condensed');
-  const plateW = ctx.measureText(quote).width + 110;
-  const plateH = quoteSize * 0.9 + 90;
+  const { size: quoteSize, lines: quoteLines } = fitQuote(ctx, quote, room);
+  const leading = quoteSize * QUOTE_LEADING;
+  const plateW = Math.max(...quoteLines.map((line) => ctx.measureText(line).width)) + 110;
+  const plateH = quoteSize * 0.9 + (quoteLines.length - 1) * leading + 90;
   ctx.save();
   ctx.translate(110, Math.max(y + 50, footerTop - plateH - 18 - 30));
   ctx.rotate((-1.6 * Math.PI) / 180);
-  ctx.fillStyle = CARD_INKS.magenta;
+  ctx.fillStyle = inks.accentB;
   ctx.fillRect(18, 18, plateW, plateH);
-  ctx.fillStyle = CARD_INKS.yellow;
+  ctx.fillStyle = inks.highlight;
   ctx.fillRect(0, 0, plateW, plateH);
-  ctx.strokeStyle = CARD_INKS.ink;
+  ctx.strokeStyle = inks.ink;
   ctx.lineWidth = 8;
   ctx.strokeRect(0, 0, plateW, plateH);
-  ctx.fillStyle = CARD_INKS.ink;
-  ctx.fillText(quote, 55, 45 + quoteSize * 0.8);
+  ctx.fillStyle = inks.ink;
+  quoteLines.forEach((line, index) => {
+    ctx.fillText(line, 55, 45 + quoteSize * 0.8 + index * leading);
+  });
   ctx.restore();
 
   // Footer.
-  ctx.fillStyle = '#8a7fa6';
+  ctx.fillStyle = inks.footer;
   mono(ctx, 38);
   ctx.fillText(CARD_COPY.footerLine(card).toUpperCase(), left, h - 175);
-  drawMark(ctx, right - markWidth(72), h - 235, 72, CARD_INKS.white);
+  drawMark(ctx, right - markWidth(72), h - 235, 72, inks.white);
 };
 
 // --------------------------------------------------------------------------
 // Slab label (Figma "slab label"), front and back
 // --------------------------------------------------------------------------
 
-const labelGround = (ctx: Ctx, { w, h }: Size) => {
-  ctx.fillStyle = CARD_INKS.paper;
+const labelGround = (ctx: Ctx, { w, h }: Size, inks: CardInks) => {
+  ctx.fillStyle = inks.paper;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = CARD_INKS.ink;
+  ctx.strokeStyle = inks.ink;
   ctx.lineWidth = 6;
   roundRect(ctx, 3, 3, w - 6, h - 6, 22);
   ctx.stroke();
-  ctx.fillStyle = CARD_INKS.ink;
+  ctx.fillStyle = inks.ink;
   ctx.textBaseline = 'alphabetic';
 };
 
-const drawLabelFront = (ctx: Ctx, size: Size, card: AthleteCardContent) => {
+const drawLabelFront = (ctx: Ctx, size: Size, card: AthleteCardContent, inks: CardInks) => {
   const { w, h } = size;
-  labelGround(ctx, size);
+  labelGround(ctx, size, inks);
 
   // Brand column.
-  drawMark(ctx, 172 - markWidth(140) / 2, 117, 140, CARD_INKS.ink);
+  drawMark(ctx, 172 - markWidth(140) / 2, 117, 140, inks.ink);
   ctx.textAlign = 'center';
   display(ctx, 62, 700, 'semi-condensed');
   ctx.fillText(BRAND.name.toUpperCase(), 172, 330);
@@ -705,19 +743,19 @@ const drawLabelFront = (ctx: Ctx, size: Size, card: AthleteCardContent) => {
   roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 18);
   ctx.fill();
   ctx.textAlign = 'center';
-  ctx.fillStyle = CARD_INKS.yellow;
+  ctx.fillStyle = inks.highlight;
   mono(ctx, 44);
   ctx.fillText(card.highlight.label.toUpperCase(), slot.x + slot.w / 2, slot.y + 73);
-  ctx.fillStyle = CARD_INKS.white;
+  ctx.fillStyle = inks.white;
   fitSize(ctx, card.highlight.value, 200, slot.w - 50, (s) => display(ctx, s, 800, 'condensed'));
   ctx.fillText(card.highlight.value, slot.x + slot.w / 2, slot.y + 273);
   ctx.textAlign = 'left';
 };
 
-const drawLabelBack = (ctx: Ctx, size: Size, card: AthleteCardContent) => {
+const drawLabelBack = (ctx: Ctx, size: Size, card: AthleteCardContent, inks: CardInks) => {
   const { w } = size;
-  labelGround(ctx, size);
-  drawMark(ctx, 110, 117, 140, CARD_INKS.ink);
+  labelGround(ctx, size, inks);
+  drawMark(ctx, 110, 117, 140, inks.ink);
   ctx.textAlign = 'left';
   display(ctx, 62, 700, 'semi-condensed');
   ctx.fillText(BRAND.name.toUpperCase(), 290, 190);
@@ -870,11 +908,12 @@ export const createCardTextures = async (
 
   const cardSize = { w: CARD_ARTBOARD.width, h: CARD_ARTBOARD.height };
   const labelSize = { w: LABEL_ARTBOARD.width, h: LABEL_ARTBOARD.height };
+  const inks = cardInks(card.palette);
   const empty = () => paint({ w: 4, h: 4 }, () => undefined, true);
-  const type = () => paint(cardSize, (ctx, size) => drawFrontType(ctx, size, card), true);
+  const type = () => paint(cardSize, (ctx, size) => drawFrontType(ctx, size, card, inks), true);
   // The mask is soft-edged light, not type: half resolution reads the same.
   const foil = () =>
-    paint(cardSize, (ctx, size) => drawFrontType(ctx, size, card, true), false, 0.5);
+    paint(cardSize, (ctx, size) => drawFrontType(ctx, size, card, inks, true), false, 0.5);
 
   const frontFor = async (): Promise<FrontLayers> => {
     const { art } = card;
@@ -900,11 +939,11 @@ export const createCardTextures = async (
       return {
         background: paint(
           cardSize,
-          (ctx, size) => drawComicBackground(ctx, size, card.handle),
+          (ctx, size) => drawComicBackground(ctx, size, card.handle, inks),
           true
         ),
         athlete: await load(art.cutout, true),
-        fx: paint(cardSize, (ctx, size) => drawComicFx(ctx, size, card.handle), true),
+        fx: paint(cardSize, (ctx, size) => drawComicFx(ctx, size, card.handle, inks), true),
         type: type(),
         foilMask: foil(),
         isComic: true,
@@ -912,7 +951,7 @@ export const createCardTextures = async (
       };
     }
     return {
-      background: paint(cardSize, drawPlaceholderBackground, true),
+      background: paint(cardSize, (ctx, size) => drawPlaceholderBackground(ctx, size, inks), true),
       athlete: empty(),
       fx: empty(),
       type: type(),
@@ -933,9 +972,9 @@ export const createCardTextures = async (
     scratches.wrapT = RepeatWrapping;
     return {
       front,
-      back: paint(cardSize, (ctx, size) => drawBack(ctx, size, card, portrait), true),
-      labelFront: paint(labelSize, (ctx, size) => drawLabelFront(ctx, size, card), true),
-      labelBack: paint(labelSize, (ctx, size) => drawLabelBack(ctx, size, card), true),
+      back: paint(cardSize, (ctx, size) => drawBack(ctx, size, card, inks, portrait), true),
+      labelFront: paint(labelSize, (ctx, size) => drawLabelFront(ctx, size, card, inks), true),
+      labelBack: paint(labelSize, (ctx, size) => drawLabelBack(ctx, size, card, inks), true),
       scratches,
       floorGlow: paint({ w: 256, h: 256 }, (ctx, size) => drawGlow(ctx, size, glow, 1), true),
       backdropGlow: paint({ w: 512, h: 512 }, (ctx, size) => drawGlow(ctx, size, glow, 0.85), true),

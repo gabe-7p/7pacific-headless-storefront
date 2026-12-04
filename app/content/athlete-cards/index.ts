@@ -12,10 +12,11 @@
 
 import { BRAND } from '~/content/brand';
 
+import { CAM_VAN_CARD } from './cam-van';
 import { KODY_RIEMER_CARD } from './kody-riemer';
 import type { AthleteCardContent } from './types';
 
-export type { AthleteCardContent, CardAsset } from './types';
+export type { AthleteCardContent, CardAsset, CardPalette } from './types';
 
 /** The series every current card belongs to (the Figma "Athlete Series 2026"). */
 export const CARD_SERIES = { name: 'Athlete Series', year: 2026, printRun: 100 };
@@ -23,23 +24,6 @@ export const CARD_SERIES = { name: 'Athlete Series', year: 2026, printRun: 100 }
 /** The label serial: 7P-26-0001 for card 001 of the 2026 series. */
 export const cardSerial = (cardNumber: string) =>
   `7P-${String(CARD_SERIES.year).slice(-2)}-${cardNumber.padStart(4, '0')}`;
-
-/**
- * The card's print inks, sampled from the Figma card front, back and label.
- * These are the collectible's own comic palette (the series art direction),
- * not site UI colours, which stay in tailwind.css.
- */
-export const CARD_INKS = {
-  night: '#0b1026',
-  stripe: '#2f1440',
-  panel: '#0b0912',
-  cyan: '#00e5ff',
-  yellow: '#f5ff3b',
-  magenta: '#ff2bd6',
-  ink: '#07080d',
-  paper: '#f4f1ea',
-  white: '#ffffff',
-};
 
 /** The words every card shares, printed onto its generated textures. */
 export const CARD_COPY = {
@@ -52,6 +36,7 @@ export const CARD_COPY = {
   /** Card back footer: "7Pacific Athlete Series · 2026 · 001 / 100" */
   footerLine: (card: AthleteCardContent) =>
     `${BRAND.name} ${CARD_SERIES.name} · ${CARD_SERIES.year} · ${card.cardNumber} / ${String(CARD_SERIES.printRun).padStart(3, '0')}`,
+  /** The card back's stats title, unless the card sets its own `statsTitle`. */
   statsTitle: 'Combine Numbers',
   bioTitle: 'Scouting Report',
   raceTitle: 'Race File',
@@ -72,6 +57,7 @@ export const CARD_COPY = {
 /** URL handle → card. */
 export const ATHLETE_CARDS: Record<string, AthleteCardContent> = {
   'kody-riemer': KODY_RIEMER_CARD,
+  'cam-van': CAM_VAN_CARD,
 };
 
 /** Returns null for a handle without a card. */

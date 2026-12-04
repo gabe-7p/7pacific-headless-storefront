@@ -1,5 +1,6 @@
 import { shopifyImage } from '~/lib/shopifyFiles';
 
+import { CARD_PALETTES } from './palettes';
 import type { AthleteCardContent, CardAsset } from './types';
 
 /** The `v=` Files gave the card's uploads (Dec 2026). */
@@ -33,6 +34,7 @@ export const KODY_RIEMER_CARD = {
     { label: '10-yd Sprint', value: '1.55s' },
   ],
   facts: ['Focus: Speed + Explosion', 'Signature: Knee-Drive Lunge Jump'],
+  palette: CARD_PALETTES.neonPrint,
   art: {
     mode: 'designed',
     layers: {

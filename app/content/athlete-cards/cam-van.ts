@@ -1,0 +1,59 @@
+import { shopifyImage } from '~/lib/shopifyFiles';
+
+import { CARD_PALETTES } from './palettes';
+import type { AthleteCardContent, CardAsset } from './types';
+
+/** The `v=` Files gave the card's uploads (Dec 2026). */
+const FILES_V = 1796418065;
+/** One of the card's art layers on Shopify Files (1440 × 2016 source, uploaded at 1200 × 1680). */
+const layer = (filename: string): CardAsset => ({
+  src: shopifyImage(filename, { v: FILES_V }),
+  width: 1200,
+  height: 1680,
+});
+
+/**
+ * Cam Van's card, as laid out in the Figma section "Athlete Card — Cam
+ * (@camthemanvan)" (Dec 2026), in Stag Gold. The numbers are his World
+ * Athletics personal bests and the breakdown count from his Instagram; the
+ * TODO marks are what he hasn't confirmed yet.
+ */
+export const CAM_VAN_CARD = {
+  displayName: 'Cam',
+  handle: 'camthemanvan',
+  cardNumber: '002',
+  role: 'Athlete Creator',
+  // TODO confirm: naming the movement-analysis side (Couro) on the card.
+  specialty: 'Long Jump · Movement Analysis',
+  credential: 'NCAA All-American',
+  // TODO confirm: the knee-surgery line, and naming Couro.
+  bio: 'NCAA All-American at Claremont McKenna who went to law school, then came back to jump as a pro: 7.68m in 2025. Cam founded Couro to study how athletes move, and has broken down 114 jumps for other athletes. Training back from knee surgery in 2026.',
+  // TODO confirm: the quote is ours, not his yet.
+  quote: 'There’s always another centimeter you can grab.',
+  // TODO confirm: 7.68m (World Athletics, Apr 2025) is still his PB.
+  highlight: { label: 'Long Jump', value: '7.68m' },
+  statsTitle: 'Personal Bests',
+  // TODO confirm: the triple and high jump bests (World Athletics, 2017 and 2016) still stand.
+  stats: [
+    { label: 'Long Jump', value: '7.68m' },
+    { label: 'Triple Jump', value: '15.02m' },
+    { label: 'High Jump', value: '2.03m' },
+    { label: 'Jump Breakdowns', value: '114' },
+  ],
+  facts: ['Focus: Penultimate Step', 'Off the Runway: Lawyer + Founder'],
+  palette: CARD_PALETTES.stagGold,
+  art: {
+    mode: 'designed',
+    // TODO confirm: the pose (hang, arms up in a V) matches how he jumps.
+    layers: {
+      background: layer('athlete-card-cam-bg.webp'),
+      athlete: layer('athlete-card-cam-athlete.webp'),
+      fx: layer('athlete-card-cam-fx.webp'),
+    },
+  },
+  portrait: {
+    src: shopifyImage('athlete-card-cam-portrait.webp', { v: FILES_V }),
+    width: 290,
+    height: 344,
+  },
+} satisfies AthleteCardContent;

@@ -22,8 +22,12 @@ don't let them all drift to yellow.
 | `highlight` | `#F5FF3B` | the name plate, the quote box, the portrait frame's outline, the back's rule and section titles, the label's grade-slot title                                 |
 | `ink`       | `#07080D` | outlines and text on the plate, quote box and label                                                                                                           |
 | `paper`     | `#F4F1EA` | the slab label's ground                                                                                                                                       |
-| (derived)   | `#2F1440` | the back's diagonal rays: `accentB` at low strength over `base`                                                                                               |
-| (derived)   | `#0B0912` | the stat cells: `base`, darker                                                                                                                                |
+| (derived)   | `#2F1440` | the back's diagonal rays: `base` mixed 14.8% toward `accentB`                                                                                                 |
+| (derived)   | `#080A12` | the stat cells and the front's number tag: `base` mixed 80% toward `ink`                                                                                      |
+| (derived)   | `#908099` | the back's footer line: `base` lifted halfway to white, then mixed 9% toward `accentB`                                                                        |
+
+The code derives these three in `app/components/athlete-card/inks.ts`; a
+palette only states its six roles.
 
 ## Contrast (all four must reach 4.5:1)
 
@@ -79,6 +83,7 @@ Every row passes all four checks.
 | Mint Riot         | #0B1220 | #5CFFC8 | #FF6A3D | #FFE0EC   | Mint and blaze orange                 |
 | Electric Indigo   | #07051F | #6E9BFF | #FF4FD8 | #C8FF3D   | Indigo night, lime plate              |
 | Arcade            | #0A0A0A | #00FF85 | #FFE600 | #FF6FAE   | Arcade green and yellow, pink plate   |
+| Stag Gold         | #1C0812 | #FFB81C | #2EC4FF | #FFB8C6   | Maroon and gold, rose plate (Cam)     |
 
 To make a new palette from team or school colors: push the team's main
 color until it's saturated enough to pass `accentA` on `base`. Make `base`
