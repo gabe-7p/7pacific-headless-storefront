@@ -5,8 +5,9 @@ import type { AthleteCardContent, CardAsset } from './types';
 
 /** The `v=` Files gave the card's uploads (Dec 2026). */
 const FILES_V = 1796418065;
-/** The athlete layer was replaced in place, which gave it a new `v=`. */
+/** The athlete layer and the portrait were replaced in place, which gave each a new `v=`. */
 const ATHLETE_V = 1796420221;
+const PORTRAIT_V = 1796421128;
 /** One of the card's art layers on Shopify Files (1440 × 2016 source, uploaded at 1200 × 1680). */
 const layer = (filename: string, v = FILES_V): CardAsset => ({
   src: shopifyImage(filename, { v }),
@@ -54,9 +55,10 @@ export const CAM_VAN_CARD = {
       fx: layer('athlete-card-cam-fx.webp'),
     },
   },
+  // A comic headshot from his own headshot, in the card's style.
   portrait: {
-    src: shopifyImage('athlete-card-cam-portrait.webp', { v: FILES_V }),
+    src: shopifyImage('athlete-card-cam-portrait.webp', { v: PORTRAIT_V }),
     width: 290,
-    height: 344,
+    height: 347,
   },
 } satisfies AthleteCardContent;

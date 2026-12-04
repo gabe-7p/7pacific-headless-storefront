@@ -1,3 +1,5 @@
+import { filesImage } from '~/lib/shopifyFiles';
+
 import type { AthleteSigningOverrides } from './types';
 
 /**
@@ -20,9 +22,13 @@ export const CAM_VAN = {
   on the team.',
   hero: {
     locationLine: 'San Francisco · 37.77N',
-    // No photo on Shopify Files yet; the hero skips the panel while src is ''.
-    // Swap for filesImage('<file>', { width, height, alt }) once it's uploaded.
-    image: { src: '', width: 1, height: 1, alt: 'Cam Van mid-jump' },
+    // The comic art from his athlete card (Higgsfield, Dec 2026) until a photo shoot.
+    image: filesImage('cam-van-athlete.webp', {
+      v: 1796421128,
+      width: 1440,
+      height: 2016,
+      alt: 'Cam Van mid-jump over the sand pit, comic-book style',
+    }),
   },
   founderVideo: {
     // Not recorded yet; FounderVideo renders its placeholder while src is ''.
