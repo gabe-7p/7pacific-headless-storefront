@@ -11,6 +11,7 @@ import {
   SEGMENT_SELECTED,
 } from '~/components/product/SegmentedCell';
 import { SizeGuide } from '~/components/product/SizeGuide';
+import { SizeMeasurements } from '~/components/product/SizeMeasurements';
 import type { SizeGuideData } from '~/content/size-guide';
 import { cn } from '~/lib/cn';
 import { isPlainActivation } from '~/lib/events';
@@ -60,6 +61,7 @@ const SizeOptions = ({ sizeGuide }: { sizeGuide: SizeGuideData | null }) => {
     <div className="flex flex-col gap-6">
       {sizeOptions.map((option, index) => {
         const isSingle = option.values.length === 1;
+        const selectedValue = option.values.find((value) => value.selected);
         return (
           <div key={option.name}>
             {/* The size guide rides the first option's label row — the live
@@ -138,6 +140,10 @@ const SizeOptions = ({ sizeGuide }: { sizeGuide: SizeGuideData | null }) => {
                 );
               })}
             </div>
+            {/* The selected size's measurements, from the same guide. */}
+            {index === 0 && sizeGuide && selectedValue ? (
+              <SizeMeasurements guide={sizeGuide} size={shortSizeLabel(selectedValue.name)} />
+            ) : null}
           </div>
         );
       })}

@@ -225,3 +225,18 @@ const SIZE_GUIDE_BY_PRODUCT_TYPE: Readonly<Record<string, SizeGuideData>> = {
 /** The guide for a product type, or `null` when it has none (the hat). */
 export const getSizeGuide = (productType: string | null | undefined): SizeGuideData | null =>
   (productType && SIZE_GUIDE_BY_PRODUCT_TYPE[productType]) || null;
+
+/**
+ * The selected size's body measurements, one per guide column, in inches
+ * (the US market's unit), for the readout under the PDP size bar. `size` is
+ * the selector's short label (S/M/L/XL); a size the guide doesn't list gets
+ * none.
+ */
+export const getSizeMeasurements = (
+  guide: SizeGuideData,
+  size: string
+): Array<{ label: string; value: string }> => {
+  const row = guide.units.in.rows.find((candidate) => candidate.size === size);
+  if (!row) return [];
+  return guide.columns.map((label, index) => ({ label, value: `${row.values[index] ?? ''}"` }));
+};

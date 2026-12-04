@@ -1,15 +1,47 @@
-import type { AnimationEvent } from 'react';
+import type { AnimationEvent, ReactNode, RefObject } from 'react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { cn } from '~/lib/cn';
 
-/** Each wrapped line starts 0.18s after the one above it (base delay 0.1s). */
-const LINE_DELAYS = ['', '[--wipe-delay:0.28s]', '[--wipe-delay:0.46s]', '[--wipe-delay:0.64s]'];
+/**
+ * Each wrapped line starts 0.18s after the one above it (base delay 0.1s).
+ * Also the stagger for a stack of `WipeLine`s: index it by the line's position.
+ */
+export const LINE_DELAYS = [
+  '',
+  '[--wipe-delay:0.28s]',
+  '[--wipe-delay:0.46s]',
+  '[--wipe-delay:0.64s]',
+];
 
 const COVER =
   'relative inline-block after:absolute after:inset-0 after:origin-left after:scale-x-0 after:animate-title-wipe-cover after:bg-brand after:[animation-play-state:paused] group-data-in-view/wipe:after:[animation-play-state:running] motion-reduce:after:animate-none';
 const TEXT =
   'animate-title-wipe-text [animation-play-state:paused] group-data-in-view/wipe:[animation-play-state:running] motion-reduce:animate-none';
+
+/** True once the element is mostly (60%) in view; it stays true after. */
+const useInViewOnce = (ref: RefObject<HTMLElement | null>) => {
+  const [isInView, setIsInView] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.6 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref]);
+  return isInView;
+};
 
 /** Groups the word spans by the line the browser wrapped them onto. */
 const measureLines = (root: HTMLElement): Array<string> => {
@@ -46,7 +78,7 @@ const measureLines = (root: HTMLElement): Array<string> => {
 export const TitleWipe = ({ children }: { children: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const endedLines = useRef(0);
-  const [isInView, setIsInView] = useState(false);
+  const isInView = useInViewOnce(ref);
   const [lines, setLines] = useState<Array<string> | null>(null);
   const [isDone, setIsDone] = useState(false);
 
@@ -68,25 +100,6 @@ export const TitleWipe = ({ children }: { children: string }) => {
     observer.observe(node);
     return () => observer.disconnect();
   }, [isInView]);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setIsInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.6 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const handleAnimationEnd = (event: AnimationEvent) => {
     if (event.animationName !== 'title-wipe-text') return;
@@ -129,6 +142,28 @@ export const TitleWipe = ({ children }: { children: string }) => {
           </Fragment>
         ))
       )}
+    </span>
+  );
+};
+
+/**
+ * The same wipe over one line of mixed content (a label and its value), for
+ * text that isn't a plain string title. It doesn't measure or wrap: keep the
+ * content to one line. Stagger a stack of them by setting `--wipe-delay` on
+ * each (`[--wipe-delay:0.28s]`); remount one (a new `key`) to replay it.
+ */
+export const WipeLine = ({ children, className }: { children: ReactNode; className?: string }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInViewOnce(ref);
+  return (
+    <span
+      ref={ref}
+      data-in-view={isInView || undefined}
+      className={cn('group/wipe block', className)}
+    >
+      <span className={COVER}>
+        <span className={TEXT}>{children}</span>
+      </span>
     </span>
   );
 };

@@ -278,7 +278,9 @@
      0% frame during the delay, and while `common/TitleWipe` holds both paused
      until the title scrolls into view, so the text never flashes first. A
      title that wraps wipes line by line: TitleWipe sets `--wipe-delay` per
-     line to stagger them. */
+     line to stagger them. `WipeLine` (same file) runs the same wipe over one
+     line of mixed content: the PDP's size readout (`product/SizeMeasurements`)
+     stacks three, staggered the same way, and replays them on each size pick. */
 
   /* Animates the `scale` property (not `transform`) because the cover's
      at-rest hidden state is Tailwind's scale-x-0, which compiles to `scale:`
