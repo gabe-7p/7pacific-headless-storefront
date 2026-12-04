@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
 
 import { CARD, CARD_CENTER_Y, SLAB } from './dimensions';
-import { createFoilMaterial } from './foilMaterial';
+import { createFrontMaterial } from './frontMaterial';
 import { bevelledBlock, roundedBlock, roundedFace, roundedFrame } from './geometry';
 import type { CardTextures } from './textures';
 
@@ -43,8 +43,10 @@ const createMaterials = (textures: CardTextures) => ({
     transmission: 1,
     ior: 1.49,
     thickness: SLAB.depth,
-    // The scratch map scales this: ~0.03 on clean acrylic, up to 0.12 on a scratch.
-    roughness: 0.12,
+    // The scratch map scales this: ~0.02 on clean acrylic, up to 0.08 on a
+    // scratch. The card is seen through the transmission pass, which blurs
+    // with roughness, so higher reads as a fogged case.
+    roughness: 0.08,
     roughnessMap: textures.scratches,
     metalness: 0,
     clearcoat: 1,
@@ -53,7 +55,7 @@ const createMaterials = (textures: CardTextures) => ({
     attenuationDistance: 40,
     specularIntensity: 1,
   }),
-  cardFront: createFoilMaterial({ map: textures.front, foilMask: textures.foilMask }),
+  cardFront: createFrontMaterial(textures.front),
   // Card backs are satin: no clearcoat, a broad soft highlight.
   cardBack: new MeshStandardMaterial({ map: textures.back, roughness: 0.62 }),
   cardStock: new MeshStandardMaterial({ color: CARDSTOCK, roughness: 0.9 }),
