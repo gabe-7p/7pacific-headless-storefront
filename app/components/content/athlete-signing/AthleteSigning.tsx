@@ -1,5 +1,7 @@
+import { AthleteCard } from '~/components/athlete-card/AthleteCard';
 import { Container } from '~/components/common/Container';
 import { Announcement } from '~/components/layout/Announcement';
+import type { AthleteCardContent } from '~/content/athlete-cards';
 import type { AthleteSigningContent } from '~/content/athlete-signing';
 
 import { CreatorPanel } from './CreatorPanel';
@@ -16,12 +18,20 @@ import { SigningTopBar } from './SigningTopBar';
  * The route opts out of PageLayout (`handle: { chrome: false }`), so this
  * renders its own top/bottom bars and `main` landmark. The site-wide
  * announcement still sits above the top bar, as it does on every page.
+ * A signing with a trading card (`content/athlete-cards`) opens on it.
  */
-export const AthleteSigning = ({ content }: { content: AthleteSigningContent }) => (
+export const AthleteSigning = ({
+  content,
+  card,
+}: {
+  content: AthleteSigningContent;
+  card: AthleteCardContent | null;
+}) => (
   <div className="bg-field-night text-ink-night flex min-h-svh flex-col bg-[image:var(--file-grid)]">
     <Announcement />
     <SigningTopBar chrome={content.chrome} />
     <main className="flex-1">
+      {card && <AthleteCard card={card} />}
       <SigningHero content={content} />
       <Container>
         <div className="border-t border-border-subtle-night" />
