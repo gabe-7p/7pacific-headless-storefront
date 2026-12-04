@@ -1,6 +1,5 @@
 import { AthleteCard } from '~/components/athlete-card/AthleteCard';
 import { Container } from '~/components/common/Container';
-import { Announcement } from '~/components/layout/Announcement';
 import type { AthleteCardContent } from '~/content/athlete-cards';
 import type { AthleteSigningContent } from '~/content/athlete-signing';
 
@@ -16,8 +15,9 @@ import { SigningTopBar } from './SigningTopBar';
  * Purely presentational — all copy/assets come from an `AthleteSigningContent`
  * object, so a second signing is a new content object, not new components.
  * The route opts out of PageLayout (`handle: { chrome: false }`), so this
- * renders its own top/bottom bars and `main` landmark. The site-wide
- * announcement still sits above the top bar, as it does on every page.
+ * renders its own top/bottom bars and `main` landmark. It leaves out the
+ * site-wide announcement on purpose: the shipping/returns promo has no place
+ * on a private welcome page.
  * A signing with a trading card (`content/athlete-cards`) opens on it.
  */
 export const AthleteSigning = ({
@@ -28,7 +28,6 @@ export const AthleteSigning = ({
   card: AthleteCardContent | null;
 }) => (
   <div className="bg-field-night text-ink-night flex min-h-svh flex-col bg-[image:var(--file-grid)]">
-    <Announcement />
     <SigningTopBar chrome={content.chrome} />
     <main className="flex-1">
       {card && <AthleteCard card={card} />}

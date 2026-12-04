@@ -85,7 +85,7 @@ app/
   styles/        tailwind.css — the single stylesheet (no separate globals)
 ```
 
-Site chrome (announcement/header/footer) is applied globally: `root.tsx`'s `App` wraps every route's `<Outlet/>` in `PageLayout`. A route can opt out with `export const handle: RouteHandle = { chrome: false }` (type exported from `app/root.tsx`) — it then renders bare and owns its full page, including the `main` landmark (it should still render `layout/Announcement`, which runs on every page). Used by one-off chrome-less pages like the athlete signing pages (`routes/athletes.$handle.tsx`) and the dev-only card preview (`routes/dev.card.$handle.tsx`, a 404 outside `vite dev`).
+Site chrome (announcement/header/footer) is applied globally: `root.tsx`'s `App` wraps every route's `<Outlet/>` in `PageLayout`. A route can opt out with `export const handle: RouteHandle = { chrome: false }` (type exported from `app/root.tsx`) — it then renders bare and owns its full page, including the `main` landmark (the signing pages deliberately leave out `layout/Announcement`; a new store-facing page that opts out should still render it). Used by one-off chrome-less pages like the athlete signing pages (`routes/athletes.$handle.tsx`) and the dev-only card preview (`routes/dev.card.$handle.tsx`, a 404 outside `vite dev`).
 
 ### The module pattern (how features grow)
 

@@ -110,9 +110,10 @@ export const AthleteCard = ({
       aria-describedby={descriptionId}
       className={cn(
         // Phones: ~80% of the viewport, so the page still scrolls by swiping
-        // below the stage. md and up: the whole first screen under the chrome.
+        // below the stage. md and up: the whole first screen under the
+        // signing page's top bar (header height; no announcement there).
         // (One-off sizes for this stage.)
-        'bg-field-night relative h-[80svh] max-h-[80rem] min-h-[32rem] w-full overflow-hidden md:h-[calc(100svh-var(--topbar-h))] md:min-h-[40rem]',
+        'bg-field-night relative h-[80svh] max-h-[80rem] min-h-[32rem] w-full overflow-hidden md:h-[calc(100svh-var(--header-h))] md:min-h-[40rem]',
         'focus-visible:outline-ink-night outline-none focus-visible:outline-2 focus-visible:-outline-offset-4',
         className
       )}
