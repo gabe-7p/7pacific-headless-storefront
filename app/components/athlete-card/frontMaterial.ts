@@ -36,6 +36,7 @@ uniform sampler2D uType;
 uniform sampler2D uFoilMask;
 uniform float uFoilStrength;
 uniform float uComic;
+uniform float uAthleteShift;
 uniform vec2 uCardSize;
 varying vec3 vParallaxView;
 
@@ -67,7 +68,9 @@ const COMPOSITE = /* glsl */ `
   vec2 shift = -view.xy / max(view.z, 0.6) / uCardSize;
 
   vec2 uvBg = layerUv(vMapUv, shift, ${LAYER_DEPTH.background}, ${LAYER_OVERSCALE.background});
-  vec2 uvAthlete = layerUv(vMapUv, shift, ${LAYER_DEPTH.athlete}, ${LAYER_OVERSCALE.athlete});
+  // Sampling higher up the image draws the athlete lower on the card.
+  vec2 uvAthlete = layerUv(vMapUv, shift, ${LAYER_DEPTH.athlete}, ${LAYER_OVERSCALE.athlete})
+    + vec2(0.0, uAthleteShift);
   vec2 uvFx = layerUv(vMapUv, shift, ${LAYER_DEPTH.fx}, ${LAYER_OVERSCALE.fx});
 
   vec3 art;
@@ -141,6 +144,7 @@ export const createFrontMaterial = (layers: FrontLayers) => {
       uFoilMask: { value: layers.foilMask },
       uFoilStrength: { value: 0.85 },
       uComic: { value: layers.isComic ? 1 : 0 },
+      uAthleteShift: { value: layers.athleteShift },
       uCardSize: { value: [CARD.width, CARD.height] },
     });
     shader.vertexShader = shader.vertexShader

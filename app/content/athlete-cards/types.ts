@@ -11,6 +11,12 @@ type CardStat = { label: string; value: string };
 export type CardAsset = { src: string; width: number; height: number };
 
 /**
+ * Moves the athlete layer down the card by this share of its height (0.07 =
+ * 7%), e.g. to clear the face from the series tag. Optional; 0 by default.
+ */
+type AthleteShift = { athleteShift?: number };
+
+/**
  * How the card front is drawn. Either way the front is a stack of layers at
  * slightly different depths (background, athlete, FX, type), so the art has
  * parallax as the card turns. The type layer and the foil mask are generated
@@ -22,12 +28,12 @@ export type CardAsset = { src: string; width: number; height: number };
  */
 type AthleteCardArt =
   | { mode: 'placeholder' }
-  | { mode: 'procedural'; cutout: CardAsset }
-  | {
+  | ({ mode: 'procedural'; cutout: CardAsset } & AthleteShift)
+  | ({
       mode: 'designed';
       layers: { background: CardAsset; athlete: CardAsset; fx?: CardAsset; type?: CardAsset };
       foilMask?: CardAsset;
-    };
+    } & AthleteShift);
 
 export type AthleteCardContent = {
   /** The name printed on the card and label, e.g. "Dakotah". */

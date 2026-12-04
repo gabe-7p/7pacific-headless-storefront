@@ -35,6 +35,8 @@ export const KODY_RIEMER_CARD = {
   art: {
     mode: 'designed',
     layers: { background: layer('bg.webp'), athlete: layer('athlete.webp'), fx: layer('fx.webp') },
+    // Clears his face from the "No. 001" tag in the top-left corner.
+    athleteShift: 0.07,
   },
   portrait: { src: athleteCardAssetUrl(ASSETS, 'portrait.webp'), width: 287, height: 347 },
   still: {

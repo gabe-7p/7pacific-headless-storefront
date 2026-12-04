@@ -22,7 +22,8 @@ export const handle: RouteHandle = { chrome: false };
 const withArtMode = (card: AthleteCardContent, mode: string | null): AthleteCardContent => {
   if (mode === 'placeholder') return { ...card, art: { mode: 'placeholder' } };
   if (mode === 'procedural' && card.art.mode === 'designed') {
-    return { ...card, art: { mode: 'procedural', cutout: card.art.layers.athlete } };
+    const { athleteShift } = card.art;
+    return { ...card, art: { mode: 'procedural', cutout: card.art.layers.athlete, athleteShift } };
   }
   return card;
 };

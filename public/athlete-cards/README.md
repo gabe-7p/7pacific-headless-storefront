@@ -36,6 +36,10 @@ PNG sources out of `public/`.
 | `type.webp`     | `designed`, optional     | 1200 × 1680 | RGBA, name plate / number / mark; generated from config when absent    |
 | `foil.webp`     | `designed`, optional     | 1200 × 1680 | Greyscale: white = holo foil, black = none; generated when absent      |
 
+If the corner tag covers the athlete's face, set `art.athleteShift` (a
+share of the card height, e.g. `0.07`) to move the athlete layer down; the
+other layers stay put.
+
 In `procedural` mode only `athlete.webp` (the cutout) is needed: the
 background, FX and comic treatment (posterize, halftone, ink contours, plate
 misregistration) are generated.

@@ -794,7 +794,10 @@ const configure = <T extends Texture>(
   return texture;
 };
 
-/** The front's four layers plus its foil mask; `isComic` turns on the shader treatment. */
+/**
+ * The front's four layers plus its foil mask; `isComic` turns on the shader
+ * treatment and `athleteShift` moves the athlete layer down (share of height).
+ */
 export type FrontLayers = {
   background: Texture;
   athlete: Texture;
@@ -802,6 +805,7 @@ export type FrontLayers = {
   type: Texture;
   foilMask: Texture;
   isComic: boolean;
+  athleteShift: number;
 };
 
 export type CardTextures = {
@@ -879,7 +883,15 @@ export const createCardTextures = async (
         art.layers.type ? load(art.layers.type, true) : type(),
         art.foilMask ? load(art.foilMask, false) : foil(),
       ]);
-      return { background, athlete, fx, type: typeLayer, foilMask, isComic: false };
+      return {
+        background,
+        athlete,
+        fx,
+        type: typeLayer,
+        foilMask,
+        isComic: false,
+        athleteShift: art.athleteShift ?? 0,
+      };
     }
     if (art.mode === 'procedural') {
       return {
@@ -893,6 +905,7 @@ export const createCardTextures = async (
         type: type(),
         foilMask: foil(),
         isComic: true,
+        athleteShift: art.athleteShift ?? 0,
       };
     }
     return {
@@ -902,6 +915,7 @@ export const createCardTextures = async (
       type: type(),
       foilMask: foil(),
       isComic: false,
+      athleteShift: 0,
     };
   };
 
