@@ -1,11 +1,12 @@
-import { athleteCardAssetUrl } from '~/lib/urls';
+import { shopifyImage } from '~/lib/shopifyFiles';
 
 import type { AthleteCardContent, CardAsset } from './types';
 
-const ASSETS = 'dakotah';
-/** The designer's layer size (1440 × 2016 source, served at 1200 × 1680). */
-const layer = (file: string): CardAsset => ({
-  src: athleteCardAssetUrl(ASSETS, file),
+/** The `v=` Files gave the card's uploads (Dec 2026). */
+const FILES_V = 1796409779;
+/** One of the designer's layers on Shopify Files (1440 × 2016 source, uploaded at 1200 × 1680). */
+const layer = (filename: string): CardAsset => ({
+  src: shopifyImage(filename, { v: FILES_V }),
   width: 1200,
   height: 1680,
 });
@@ -34,9 +35,17 @@ export const KODY_RIEMER_CARD = {
   facts: ['Focus: Speed + Explosion', 'Signature: Knee-Drive Lunge Jump'],
   art: {
     mode: 'designed',
-    layers: { background: layer('bg.webp'), athlete: layer('athlete.webp'), fx: layer('fx.webp') },
+    layers: {
+      background: layer('athlete-card-dakotah-bg.webp'),
+      athlete: layer('athlete-card-dakotah-athlete.webp'),
+      fx: layer('athlete-card-dakotah-fx.webp'),
+    },
     // Clears his face from the "No. 001" tag in the top-left corner.
     athleteShift: 0.07,
   },
-  portrait: { src: athleteCardAssetUrl(ASSETS, 'portrait.webp'), width: 287, height: 347 },
+  portrait: {
+    src: shopifyImage('athlete-card-dakotah-portrait.webp', { v: FILES_V }),
+    width: 287,
+    height: 347,
+  },
 } satisfies AthleteCardContent;

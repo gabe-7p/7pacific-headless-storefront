@@ -57,14 +57,6 @@ export const discountUrl = (code: string): string => `/discount/${encodeURICompo
 export const athleteUrl = (handle: string): string => `/athletes/${handle}`;
 
 /**
- * `/athlete-cards/<folder>/<file>` — a 3D trading-card asset, served from
- * `public/athlete-cards/` while the card is an MVP. Moving the assets to
- * Shopify Files is a change to this one function (public/athlete-cards/README.md).
- */
-export const athleteCardAssetUrl = (folder: string, file: string): string =>
-  `/athlete-cards/${folder}/${file}`;
-
-/**
  * Shopify's hosted account portal. It lives on the myshopify domain (which
  * survives the custom-domain cutover), not ours: guest checkout means there
  * is no local /account route.

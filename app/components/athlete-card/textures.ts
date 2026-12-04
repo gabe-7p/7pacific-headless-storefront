@@ -150,6 +150,9 @@ const imageElement = (src: string) =>
   new Promise<HTMLImageElement | null>((resolve) => {
     const image = new Image();
     image.decoding = 'async';
+    // Files images are cross-origin: without CORS the canvas is tainted and
+    // WebGL refuses it as a texture.
+    image.crossOrigin = 'anonymous';
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
     image.src = src;

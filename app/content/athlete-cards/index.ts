@@ -3,7 +3,7 @@
  * signing page (`components/athlete-card/AthleteCard`). Keyed by the same URL
  * handle as `ATHLETE_SIGNINGS`; a signing without an entry here simply has no
  * card. Adding one is a new `AthleteCardContent` file plus one line below and
- * its asset folder (public/athlete-cards/README.md).
+ * its art on Shopify Files (docs/runbooks/add-an-athlete-card.md).
  *
  * `getAthleteCard` is the one data seam: moving cards to a Shopify metaobject
  * replaces it with a loader query that returns the same type, and nothing
