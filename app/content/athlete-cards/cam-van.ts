@@ -5,9 +5,11 @@ import type { AthleteCardContent, CardAsset } from './types';
 
 /** The `v=` Files gave the card's uploads (Dec 2026). */
 const FILES_V = 1796418065;
+/** The athlete layer was replaced in place, which gave it a new `v=`. */
+const ATHLETE_V = 1796420221;
 /** One of the card's art layers on Shopify Files (1440 × 2016 source, uploaded at 1200 × 1680). */
-const layer = (filename: string): CardAsset => ({
-  src: shopifyImage(filename, { v: FILES_V }),
+const layer = (filename: string, v = FILES_V): CardAsset => ({
+  src: shopifyImage(filename, { v }),
   width: 1200,
   height: 1680,
 });
@@ -47,7 +49,8 @@ export const CAM_VAN_CARD = {
     // TODO confirm: the pose (hang, arms up in a V) matches how he jumps.
     layers: {
       background: layer('athlete-card-cam-bg.webp'),
-      athlete: layer('athlete-card-cam-athlete.webp'),
+      // Cut from the Figma flat composite, so the 3D front shows that figure.
+      athlete: layer('athlete-card-cam-athlete.webp', ATHLETE_V),
       fx: layer('athlete-card-cam-fx.webp'),
     },
   },
