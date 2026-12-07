@@ -46,7 +46,7 @@ public/          static files served at the web root as-is (favicon.ico, og-home
 *-graphql-env.d.ts Storefront API schema environments written by the Hydrogen ts-plugin (gitignored, never edit)
 .claude/skills/  hydrogen-* + migrate-to-hydrogen-2026-10 are synced from the package (`hydrogen skills sync`) — never hand-edit; `logs-*` and `replay-vision-*` are PostHog wizard output; `share-preview` is ours (the three places the link-preview image and video live), and so is `athlete-card` (a new athlete's 3D card end to end: intake, art, Figma, Files, config; intake files go in the gitignored `.athlete-intake/`); `.agents/skills/` is a tracked twin written by the same sync
 .codex/ .cursor/ .husky/ .vscode/  per-tool config (Codex/Cursor read CLAUDE.md; husky runs lint-staged on commit)
-docs/            architecture.md, decisions/ (ADRs), runbooks/ (add-a-product, add-an-athlete-card, creator-links), META_PIXEL_TESTING.md (the pixel checklist), tech-debt-plan.md (the cleanup backlog), migration-playbook.md (historical), doc index + lookup table
+docs/            architecture.md, decisions/ (ADRs), runbooks/ (add-a-product, add-an-athlete-card, creator-links, order-webhook), META_PIXEL_TESTING.md (the pixel checklist), tech-debt-plan.md (the cleanup backlog), migration-playbook.md (historical), doc index + lookup table
 e2e/             the Playwright Meta Pixel funnel test (`pnpm test:pixel`; playwright.config.ts at the root)
 .claude/         settings.json (hooks), commands/ (/check, /review_pr), rules/
 ```

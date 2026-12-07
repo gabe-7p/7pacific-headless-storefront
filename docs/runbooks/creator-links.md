@@ -50,4 +50,6 @@ Slack) follow the redirect and show the landing page's share image and video.
   (the newest creator link wins). A funnel of `creator_link_opened` →
   `product_added_to_cart` → `checkout_started`, broken down by `creator_code`, shows how
   far each creator's audience gets.
-- PostHog doesn't see orders (checkout runs on Shopify), so take sales figures from Shopify.
+- `order_completed` (from Shopify's `orders/paid` webhook, [order-webhook.md](order-webhook.md))
+  closes that funnel and lists the order's `discount_codes`. Shopify stays the record for
+  money (refunds, taxes), so take final sales figures from Shopify.

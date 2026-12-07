@@ -168,6 +168,25 @@ describe('connectPostHogToShopify', () => {
     });
   });
 
+  it('drops a cart_updated that changed neither lines nor cost (the visitor attribute write)', () => {
+    connect();
+    runSetup();
+    const cart = (updatedAt: string) => ({
+      id: 'gid://shopify/Cart/1',
+      updatedAt,
+      cost: { totalAmount: { amount: '74.0', currencyCode: 'USD' } },
+      lines: { nodes: [{ id: 'l1', quantity: 1, merchandise: { id: 'v1' } }] },
+    });
+    callbacks.cart_updated?.({ cart: cart('T2'), prevCart: cart('T1') });
+    expect(sdk.capture).not.toHaveBeenCalled();
+    callbacks.cart_updated?.({ cart: cart('T1'), prevCart: null });
+    expect(sdk.capture).toHaveBeenCalledWith('cart_updated', {
+      cart_id: 'gid://shopify/Cart/1',
+      line_count: 1,
+      total_quantity: 1,
+    });
+  });
+
   describe('on a page loaded hidden (an in-app browser preload)', () => {
     const setVisibility = (state: DocumentVisibilityState) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });

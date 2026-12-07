@@ -26,6 +26,8 @@ declare global {
     PRIVATE_SHOPIFY_ADMIN_CLIENT_ID?: string;
     /** [secret] Dev Dashboard app client secret, paired with the client id above. */
     PRIVATE_SHOPIFY_ADMIN_CLIENT_SECRET?: string;
+    /** [secret] Signing key of the `orders/paid` webhook — unset = every webhook is rejected. See lib/shopifyWebhooks.server.ts. */
+    PRIVATE_SHOPIFY_WEBHOOK_SECRET?: string;
     PUBLIC_CHECKOUT_DOMAIN?: string;
     /** [public] PostHog project API key (`phc_…`) — unset = PostHog off. See lib/analytics/posthog.ts. */
     PUBLIC_POSTHOG_KEY?: string;

@@ -1,14 +1,19 @@
 import type { ProductPayload } from '@shopify/hydrogen';
 import { useCartAnalytics } from '@shopify/hydrogen/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
 
 import { connectMetaPixelToShopify } from '~/lib/analytics/meta-pixel.client';
-import { connectPostHogToShopify } from '~/lib/analytics/posthog.client';
+import {
+  connectPostHogToShopify,
+  isPostHogCapturing,
+  subscribeToPostHogConsent,
+  withVisitorAttribute,
+} from '~/lib/analytics/posthog.client';
 import { AnalyticsEvent, publishCartViewed } from '~/lib/analytics/shopify';
 import { useCart } from '~/lib/cart';
 import { useNonce } from '~/lib/nonce';
-import { getAnalyticsBus } from '~/lib/shopifyRuntime';
+import { getAnalyticsBus, getUpdateCartAction } from '~/lib/shopifyRuntime';
 
 /**
  * The Shopify analytics bus's React surface, in two halves. Publishers: route
@@ -28,6 +33,35 @@ export const PageViewedTracker = () => {
 
 export const CartAnalyticsTracker = () => {
   useCartAnalytics();
+  return null;
+};
+
+/**
+ * Puts the visitor's PostHog distinct id on the cart, so the order Shopify
+ * makes from it at checkout names the visitor and the `orders/paid` webhook
+ * (routes/api.webhooks.orders-paid) attributes `order_completed` to them.
+ * Only while PostHog is opted in (consent), and one write per cart per page
+ * load, so a rejected write is not retried in a loop.
+ */
+export const CartVisitorTracker = () => {
+  const isCapturing = useSyncExternalStore(
+    subscribeToPostHogConsent,
+    isPostHogCapturing,
+    () => false
+  );
+  const cartId = useCart((state) => state.data.id);
+  const attributes = useCart((state) => state.data.attributes);
+  const isPending = useCart((state) => state.pending.attributes);
+  const writtenFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isCapturing || !cartId || isPending || writtenFor.current === cartId) return;
+    const next = withVisitorAttribute(attributes);
+    const updateCart = getUpdateCartAction();
+    if (!next || !updateCart) return;
+    writtenFor.current = cartId;
+    updateCart({ attributes: next }).catch(() => {});
+  }, [isCapturing, cartId, attributes, isPending]);
   return null;
 };
 
