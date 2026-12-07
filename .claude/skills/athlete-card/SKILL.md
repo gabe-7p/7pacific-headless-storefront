@@ -373,7 +373,31 @@ back's portrait frame as `portrait.png`, about 290 × 350.
    Then add one line to `ATHLETE_CARDS` in `index.ts`. If the corner tag
    covers the athlete's face, set `art.athleteShift`.
 
-5. **Check it:**
+5. **The share image.** When someone sends the signing link (iMessage,
+   Instagram DMs, WhatsApp, Slack, X), the preview shows the signing's
+   `hero.image` from `app/content/athlete-signing/<url-handle>.ts`: the
+   route passes it through `shareCardImage` (`lib/shopifyFiles.ts`), which
+   fits it whole into a 1200 × 630 black card on the CDN. It must be the
+   athlete's AI-generated art, never a real photo or a placeholder.
+   - If the hero is already AI art (every signing so far), leave it.
+   - If it isn't, use the card's front composite: convert it to WebP at
+     its size, upload it like the layers as `<url-handle>-athlete.webp`,
+     and set `hero.image` to a `filesImage` of it (1440 × 2016, with its
+     `v` and an `alt`), with a comment that it's the card art until a
+     photo shoot. `cam-van.ts` is the worked example.
+   - Check what a crawler reads on the dev server:
+
+     ```bash
+     curl -s -A 'facebookexternalhit/1.1' localhost:3000/athletes/<url-handle> \
+       | grep -oE '<meta (property|name)="(og|twitter):[^>]+>'
+     ```
+
+     Expect one `og:image` on `cdn.shopify.com` ending in
+     `width=1200&height=630&pad_color=000000`, the two size tags, an
+     `og:image:alt` and `twitter:card`. Open that URL: the whole athlete
+     shows, nothing cut off.
+
+6. **Check it:**
    - Open `/dev/card/<url-handle>` (dev server only) as designed art, then
      with `?art=procedural` and `?art=placeholder`.
    - Open the real page, `/athletes/<url-handle>`.
@@ -392,12 +416,15 @@ Give Gabe:
 - links to the Figma section and the dev route
 - what it cost in Higgsfield credits
 - every field still marked `// TODO confirm`
+- the share image URL from Step 5.5, and a reminder that a link already
+  sent keeps its old preview (iMessage never refreshes; Facebook and
+  Instagram refresh through the Sharing Debugger's **Scrape Again**)
 - the DM-ready questions again, updated if anything changed
 - anything you regenerated or worked around
 
-Commit the config, plus the palette work if it was needed, in one commit
-named "Add athlete card: {Name}". Never commit `.athlete-intake/`. Push and
-open a PR only when Gabe asks.
+Commit the config, plus the palette work and the signing's hero change if
+they were needed, in one commit named "Add athlete card: {Name}". Never
+commit `.athlete-intake/`. Push and open a PR only when Gabe asks.
 
 ## When Gabe comes back with the athlete's answers
 

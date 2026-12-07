@@ -51,6 +51,19 @@ describe('buildMeta', () => {
     });
   });
 
+  it('emits the image size, alt text and the X large card when given a sized image', () => {
+    const meta = buildMeta({
+      title: 'X',
+      image: { url: 'https://cdn/x.jpg', width: 1200, height: 630, alt: 'Cam mid-jump' },
+    });
+    expect(meta).toContainEqual({ property: 'og:image', content: 'https://cdn/x.jpg' });
+    expect(meta).toContainEqual({ property: 'og:image:secure_url', content: 'https://cdn/x.jpg' });
+    expect(meta).toContainEqual({ property: 'og:image:width', content: '1200' });
+    expect(meta).toContainEqual({ property: 'og:image:height', content: '630' });
+    expect(meta).toContainEqual({ property: 'og:image:alt', content: 'Cam mid-jump' });
+    expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
+  });
+
   it('emits og:video tags only when a video is given', () => {
     expect(
       buildMeta({ title: 'X' }).some((tag) => 'property' in tag && tag.property === 'og:video')

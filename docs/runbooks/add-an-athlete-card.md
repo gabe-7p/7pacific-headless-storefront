@@ -26,6 +26,12 @@ Figma section, is the `athlete-card` skill
    `cam-van.ts` (Stag Gold) are the worked examples.
 3. One line in `ATHLETE_CARDS` (`app/content/athlete-cards/index.ts`), keyed
    by the signing page's URL handle.
+4. The share image: a shared signing link previews the signing's
+   `hero.image` (`app/content/athlete-signing/<url-handle>.ts`), fitted whole
+   into a 1200×630 black card by `shareCardImage` (`lib/shopifyFiles.ts`). It
+   must be the athlete's AI-generated art. If the hero isn't, upload the
+   card's front composite and point `hero.image` at it, as `cam-van.ts` does
+   (the skill's Step 5.5 has the check).
 
 A card with `art: { mode: 'placeholder' }` needs no files at all: every
 surface is generated from config. Check the other modes on the dev route,
@@ -77,4 +83,5 @@ host that drops that header breaks the card, not just the image.
   generated geometry.
 - Gyroscope tilt on phones (needs the iOS motion-permission prompt).
 - Analytics events (card viewed, flipped, spun).
-- A shareable OG image of each card.
+- A share image of the rendered 3D card itself (shares show the signing's
+  hero art today, step 4).

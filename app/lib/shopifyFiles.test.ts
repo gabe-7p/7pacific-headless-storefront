@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { isShopifyCdnUrl, shopifyImage, shopifyImageCard } from '~/lib/shopifyFiles';
+import {
+  filesImage,
+  isShopifyCdnUrl,
+  shareCardImage,
+  shopifyImage,
+  shopifyImageCard,
+} from '~/lib/shopifyFiles';
 
 describe('isShopifyCdnUrl', () => {
   it('accepts the CDN host, its subdomains and the URLs the Files helpers build', () => {
@@ -38,5 +44,23 @@ describe('shopifyImageCard', () => {
       width: '1200',
       height: '630',
     });
+  });
+});
+
+describe('shareCardImage', () => {
+  it('fits the whole image into the 1200×630 card, padded, keeping the cache-buster', () => {
+    const share = shareCardImage(
+      filesImage('cam.webp', { v: 9, width: 1440, height: 2016, alt: 'Cam mid-jump' })
+    );
+    expect(share).toMatchObject({ width: 1200, height: 630, alt: 'Cam mid-jump' });
+    const url = new URL(share.url);
+    expect(url.pathname.endsWith('/files/cam.webp')).toBe(true);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      v: '9',
+      width: '1200',
+      height: '630',
+      pad_color: '000000',
+    });
+    expect(url.searchParams.has('crop')).toBe(false);
   });
 });
