@@ -6,6 +6,7 @@ import {
   cartLineChangeProperties,
   cartUpdatedProperties,
   cartViewedProperties,
+  changesCartContents,
   checkoutStartedProperties,
   collectionViewedProperties,
   creatorLinkProperties,
@@ -126,6 +127,40 @@ describe('cartViewedProperties / cartUpdatedProperties', () => {
       line_count: 0,
       total_quantity: 0,
     });
+  });
+});
+
+describe('changesCartContents', () => {
+  const priced = (lines: Array<AnalyticsCartLine>, total = '74.0', updatedAt = 'T1') => ({
+    ...cart(lines),
+    updatedAt,
+    cost: { totalAmount: { amount: total, currencyCode: 'USD' } },
+  });
+
+  it('is true for a new cart and for a different cart', () => {
+    expect(changesCartContents({ shop, cart: priced([line()]), prevCart: null })).toBe(true);
+    const other = { ...priced([line()]), id: 'gid://shopify/Cart/other' };
+    expect(changesCartContents({ shop, cart: other, prevCart: priced([line()]) })).toBe(true);
+  });
+
+  it('is true when a line, a quantity, a variant or the cost changes', () => {
+    const before = priced([line()]);
+    const changed = [
+      priced([line(), line({ id: 'gid://shopify/CartLine/2' })]),
+      priced([line({ quantity: 3 })]),
+      priced([
+        line({ merchandise: { ...line().merchandise, id: 'gid://shopify/ProductVariant/12' } }),
+      ]),
+      priced([line()], '66.6'), // a discount code
+    ];
+    for (const after of changed)
+      expect(changesCartContents({ shop, cart: after, prevCart: before })).toBe(true);
+  });
+
+  it('is false for a write that changed only the update time (the visitor attribute)', () => {
+    const before = priced([line()], '74.0', 'T1');
+    const after = priced([line()], '74.0', 'T2');
+    expect(changesCartContents({ shop, cart: after, prevCart: before })).toBe(false);
   });
 });
 

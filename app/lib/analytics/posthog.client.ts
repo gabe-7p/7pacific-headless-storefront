@@ -7,6 +7,7 @@ import {
   cartLineChangeProperties,
   cartUpdatedProperties,
   cartViewedProperties,
+  changesCartContents,
   collectionViewedProperties,
   CREATOR_CODE_PROPERTY,
   creatorLinkProperties,
@@ -188,8 +189,10 @@ export const connectPostHogToShopify = (): (() => void) => {
         posthog.capture(ANALYTICS_EVENT.productAddedToCart, cartLineChangeProperties(payload)),
       [AnalyticsEvent.PRODUCT_REMOVED_FROM_CART]: (payload) =>
         posthog.capture(ANALYTICS_EVENT.productRemovedFromCart, cartLineChangeProperties(payload)),
-      [AnalyticsEvent.CART_UPDATED]: (payload) =>
-        posthog.capture(ANALYTICS_EVENT.cartUpdated, cartUpdatedProperties(payload)),
+      [AnalyticsEvent.CART_UPDATED]: (payload) => {
+        if (!changesCartContents(payload)) return;
+        posthog.capture(ANALYTICS_EVENT.cartUpdated, cartUpdatedProperties(payload));
+      },
     },
     { ready: () => followConsent().then(() => recordCreatorLanding(landing)) }
   );

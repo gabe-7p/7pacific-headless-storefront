@@ -1,4 +1,4 @@
-import type { AnalyticsEventMap } from '@shopify/hydrogen';
+import type { AnalyticsCart, AnalyticsEventMap } from '@shopify/hydrogen';
 
 import type { CartData } from '~/lib/cart';
 import { CREATOR_CODE_PARAM } from '~/lib/discountLinks';
@@ -82,6 +82,22 @@ export const cartViewedProperties = (payload: AnalyticsEventMap['cart_viewed']) 
 
 export const cartUpdatedProperties = (payload: AnalyticsEventMap['cart_updated']) =>
   cartProperties(payload.cart);
+
+/** What a `cart_updated` reports on: each line's variant and quantity, and the cost. */
+const cartContents = (cart: AnalyticsCart) =>
+  JSON.stringify({
+    lines: (cart.lines.nodes ?? []).map((line) => [line.id, line.merchandise.id, line.quantity]),
+    cost: cart.cost,
+  });
+
+/**
+ * Whether a `cart_updated` changed what the cart holds or costs. The bus
+ * publishes one on every cart write, so without this the attribute-only
+ * write of `CartVisitorTracker` (the visitor id) would count as a second
+ * update of the same cart.
+ */
+export const changesCartContents = ({ cart, prevCart }: AnalyticsEventMap['cart_updated']) =>
+  !cart || !prevCart || cart.id !== prevCart.id || cartContents(cart) !== cartContents(prevCart);
 
 /** `product_added_to_cart` / `product_removed_from_cart`: the line that changed. */
 export const cartLineChangeProperties = (payload: AnalyticsEventMap['product_added_to_cart']) => {
