@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
+  CartVisitorTracker as CartVisitorTrackerComponent,
   MetaPixelBridge as MetaPixelBridgeComponent,
   useCartViewed as UseCartViewed,
 } from '~/components/analytics/Trackers';
@@ -17,6 +18,14 @@ let state: CartState<CartData>;
 vi.mock('~/lib/cart', async () =>
   (await import('~/lib/cart.fixtures')).createCartStoreMock(() => state)
 );
+
+const sdk = vi.hoisted(() => ({
+  __loaded: true,
+  has_opted_out_capturing: vi.fn(() => false),
+  get_distinct_id: vi.fn(() => 'visitor-1'),
+}));
+
+vi.mock('posthog-js', () => ({ posthog: sdk }));
 
 describe('MetaPixelBridge', () => {
   let addDestination: ReturnType<typeof vi.fn>;
@@ -110,5 +119,62 @@ describe('useCartViewed', () => {
     rerender({ active: true });
     expect(publish).toHaveBeenCalledTimes(2);
     expect(publish.mock.calls[1]?.[1]).toMatchObject({ cart: { id: 'gid://shopify/Cart/second' } });
+  });
+});
+
+describe('CartVisitorTracker', () => {
+  let updateCart: ReturnType<typeof vi.fn>;
+  let CartVisitorTracker: typeof CartVisitorTrackerComponent;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    sdk.has_opted_out_capturing.mockReturnValue(false);
+    updateCart = vi.fn(() => Promise.resolve({}));
+    Object.assign(updateCart, { isDefault: () => false });
+    window.Shopify = { actions: { updateCart } } as never;
+    ({ CartVisitorTracker } = await import('~/components/analytics/Trackers'));
+  });
+
+  afterEach(() => {
+    delete (window as { Shopify?: unknown }).Shopify;
+  });
+
+  it('writes the distinct id onto the cart and keeps the other attributes', () => {
+    state = buildCartState({ attributes: [{ key: 'gift', value: null }] });
+    render(<CartVisitorTracker />);
+    expect(updateCart).toHaveBeenCalledTimes(1);
+    expect(updateCart).toHaveBeenCalledWith({
+      attributes: [
+        { key: 'gift', value: '' },
+        { key: '_posthog_distinct_id', value: 'visitor-1' },
+      ],
+    });
+  });
+
+  it('writes nothing when the cart already carries the id', () => {
+    state = buildCartState({ attributes: [{ key: '_posthog_distinct_id', value: 'visitor-1' }] });
+    render(<CartVisitorTracker />);
+    expect(updateCart).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing while PostHog is opted out (no consent)', () => {
+    sdk.has_opted_out_capturing.mockReturnValue(true);
+    state = buildCartState();
+    render(<CartVisitorTracker />);
+    expect(updateCart).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing before a cart exists', () => {
+    state = buildCartState({ id: '' });
+    render(<CartVisitorTracker />);
+    expect(updateCart).not.toHaveBeenCalled();
+  });
+
+  it('writes once per cart, even when the write is rejected', () => {
+    state = buildCartState();
+    const { rerender } = render(<CartVisitorTracker />);
+    state = buildCartState({ attributes: [] });
+    rerender(<CartVisitorTracker />);
+    expect(updateCart).toHaveBeenCalledTimes(1);
   });
 });

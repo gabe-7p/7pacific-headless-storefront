@@ -20,6 +20,7 @@ import {
 import favicon from '~/assets/favicon.svg';
 import {
   CartAnalyticsTracker,
+  CartVisitorTracker,
   MetaPixelBridge,
   PageViewedTracker,
   PostHogBridge,
@@ -193,6 +194,7 @@ const App = () => {
     <CartProvider initialData={data.cartData}>
       <PageViewedTracker />
       <CartAnalyticsTracker />
+      <CartVisitorTracker />
       <PostHogBridge />
       <MetaPixelBridge pixelId={data.metaPixelId} />
       {isBareChrome ? (

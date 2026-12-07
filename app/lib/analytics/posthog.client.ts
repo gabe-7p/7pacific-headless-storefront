@@ -11,6 +11,7 @@ import {
   CREATOR_CODE_PROPERTY,
   creatorLinkProperties,
   productViewedProperties,
+  VISITOR_CART_ATTRIBUTE,
 } from '~/lib/analytics/posthog.events';
 import { AnalyticsEvent, connectDestination } from '~/lib/analytics/shopify';
 import { getCustomerPrivacy, whenShopifyReady } from '~/lib/shopifyRuntime';
@@ -47,6 +48,19 @@ export const initPostHog = ({ key, host }: PostHogConfig) => {
   });
 };
 
+const consentListeners = new Set<() => void>();
+
+/** Calls `listener` after each consent decision PostHog applies; returns the unsubscribe. */
+export const subscribeToPostHogConsent = (listener: () => void) => {
+  consentListeners.add(listener);
+  return () => {
+    consentListeners.delete(listener);
+  };
+};
+
+/** Whether PostHog is on and opted in for this visitor. */
+export const isPostHogCapturing = () => posthog.__loaded && !posthog.has_opted_out_capturing();
+
 /** Mirrors Shopify's consent decision onto the PostHog SDK. */
 const applyConsent = (customerPrivacy: ShopifyGlobal['customerPrivacy']) => {
   if (customerPrivacy.analyticsProcessingAllowed()) {
@@ -55,6 +69,28 @@ const applyConsent = (customerPrivacy: ShopifyGlobal['customerPrivacy']) => {
   } else if (!posthog.has_opted_out_capturing()) {
     posthog.opt_out_capturing();
   }
+  consentListeners.forEach((listener) => listener());
+};
+
+/**
+ * The cart's next attribute list with this visitor's distinct id under
+ * VISITOR_CART_ATTRIBUTE, or null when the cart already carries it. An
+ * attribute update replaces the whole list, so the other attributes stay.
+ */
+export const withVisitorAttribute = (
+  attributes: Array<{ key: string; value?: string | null }>
+): Array<{ key: string; value: string }> | null => {
+  const distinctId = posthog.get_distinct_id();
+  const isCurrent = attributes.some(
+    ({ key, value }) => key === VISITOR_CART_ATTRIBUTE && value === distinctId
+  );
+  if (isCurrent) return null;
+  return [
+    ...attributes
+      .filter(({ key }) => key !== VISITOR_CART_ATTRIBUTE)
+      .map(({ key, value }) => ({ key, value: value ?? '' })),
+    { key: VISITOR_CART_ATTRIBUTE, value: distinctId },
+  ];
 };
 
 /**

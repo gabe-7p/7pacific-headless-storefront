@@ -52,6 +52,7 @@ describe('ANALYTICS_EVENT', () => {
       newsletterSubscribed: 'newsletter_subscribed',
       waitlistJoined: 'waitlist_joined',
       creatorLinkOpened: 'creator_link_opened',
+      orderCompleted: 'order_completed',
     });
   });
 });
