@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -6,9 +6,12 @@ import {
   dragRotation,
   dragVelocity,
   flipRotation,
+  IDLE_SPIN,
   integrateSpin,
   isFrontFacing,
   restOrientation,
+  turnAboutVertical,
+  uprightOrientation,
 } from './trackball';
 
 const FRONT = new Vector3(0, 0, 1);
@@ -82,5 +85,35 @@ describe('restOrientation', () => {
   it('shows the front for the front rest and the back for the back rest', () => {
     expect(isFrontFacing(restOrientation(true))).toBe(true);
     expect(isFrontFacing(restOrientation(false))).toBe(false);
+  });
+});
+
+describe('idle turntable', () => {
+  const UP = new Vector3(0, 1, 0);
+  const upOf = (q: Quaternion) => UP.clone().applyQuaternion(q);
+
+  it('stands a tumbled card upright, keeping the way it faces', () => {
+    const tumbled = new Quaternion().setFromEuler(new Euler(1.1, 0.6, -2.4));
+    const upright = uprightOrientation(tumbled);
+    expect(upOf(upright).y).toBeGreaterThan(0.99);
+    const heading = (q: Quaternion) => Math.atan2(facing(q).x, facing(q).z);
+    expect(heading(upright)).toBeCloseTo(heading(tumbled));
+  });
+
+  it('leaves the rest angle where it is', () => {
+    const rest = restOrientation(true);
+    expect(uprightOrientation(rest).angleTo(rest)).toBeLessThan(1e-6);
+  });
+
+  it('turns about the vertical without tipping the card', () => {
+    const q = restOrientation(true);
+    const before = upOf(q).y;
+    for (let frame = 0; frame < 120; frame += 1) turnAboutVertical(q, IDLE_SPIN / 60);
+    expect(upOf(q).y).toBeCloseTo(before);
+    expect(q.angleTo(restOrientation(true))).toBeCloseTo(IDLE_SPIN * 2);
+  });
+
+  it('takes more than ten seconds a turn', () => {
+    expect((2 * Math.PI) / IDLE_SPIN).toBeGreaterThan(10);
   });
 });
