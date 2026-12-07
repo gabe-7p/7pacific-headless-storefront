@@ -22,7 +22,6 @@ const contextWith = (env: Partial<Env>) => {
 const context = contextWith({ PRIVATE_SHOPIFY_WEBHOOK_SECRET: SECRET });
 
 const buildOrder = (overrides: Partial<ShopifyOrder> = {}): ShopifyOrder => ({
-  id: 1001,
   admin_graphql_api_id: 'gid://shopify/Order/1001',
   name: '#1001',
   total_price: '158.00',
@@ -144,12 +143,5 @@ describe('POST /api/webhooks/orders-paid', () => {
     const response = await call(post(JSON.stringify(buildOrder({ test: true }))));
     expect(response.status).toBe(200);
     expect(capture).not.toHaveBeenCalled();
-  });
-
-  it('refuses anything but POST', async () => {
-    const response = await call(
-      new Request('http://localhost/api/webhooks/orders-paid', { method: 'PUT' })
-    );
-    expect(response.status).toBe(405);
   });
 });

@@ -122,7 +122,6 @@ export const VISITOR_CART_ATTRIBUTE = '_posthog_distinct_id';
 
 /** The fields of Shopify's order webhook payload that `order_completed` reads. */
 export type ShopifyOrder = {
-  id: number;
   admin_graphql_api_id: string;
   name: string;
   total_price: string;

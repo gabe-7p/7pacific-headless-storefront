@@ -20,12 +20,10 @@ const ORDERS_PAID_TOPIC = 'orders/paid';
  * analytics consent, another sales channel) is captured without a person, so
  * revenue totals stay complete. Test orders are skipped.
  *
- * Response: 401 for an unsigned or mis-signed request, 405 for a non-POST,
- * else 200 (Shopify retries anything else).
+ * Response: 401 for an unsigned or mis-signed request, else 200 (Shopify
+ * retries anything else).
  */
 export const action = async ({ request, context }: Route.ActionArgs) => {
-  if (request.method !== 'POST') return new Response(null, { status: 405 });
-
   const body = await request.arrayBuffer();
   const signature = request.headers.get('X-Shopify-Hmac-Sha256');
   if (!(await verifyShopifyWebhook(context.get(oxygenContext).env, body, signature))) {
