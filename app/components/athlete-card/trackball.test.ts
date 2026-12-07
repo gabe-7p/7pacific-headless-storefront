@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -6,9 +6,12 @@ import {
   dragRotation,
   dragVelocity,
   flipRotation,
+  IDLE_SPIN,
   integrateSpin,
   isFrontFacing,
   restOrientation,
+  turnAboutSpinAxis,
+  uprightOrientation,
 } from './trackball';
 
 const FRONT = new Vector3(0, 0, 1);
@@ -82,5 +85,41 @@ describe('restOrientation', () => {
   it('shows the front for the front rest and the back for the back rest', () => {
     expect(isFrontFacing(restOrientation(true))).toBe(true);
     expect(isFrontFacing(restOrientation(false))).toBe(false);
+  });
+});
+
+describe('idle turntable', () => {
+  const UP = new Vector3(0, 1, 0);
+  const upOf = (q: Quaternion) => UP.clone().applyQuaternion(q);
+
+  it('stands a tumbled card upright, on the same side', () => {
+    const tumbled = new Quaternion().setFromEuler(new Euler(1.1, 0.6, -2.4));
+    const upright = uprightOrientation(tumbled);
+    expect(upOf(upright).y).toBeGreaterThan(0.99);
+    expect(isFrontFacing(upright)).toBe(isFrontFacing(tumbled));
+  });
+
+  it('leaves the rest angle where it is', () => {
+    const rest = restOrientation(true);
+    expect(uprightOrientation(rest).angleTo(rest)).toBeLessThan(1e-6);
+  });
+
+  it('angles whichever side shows up, never down', () => {
+    expect(facing(restOrientation(true)).y).toBeGreaterThan(0);
+    const back = FRONT.clone().negate().applyQuaternion(restOrientation(false));
+    expect(back.y).toBeGreaterThan(0);
+  });
+
+  it('turns the front to the left without tipping the card', () => {
+    const q = restOrientation(true);
+    const before = { up: upOf(q).y, x: facing(q).x };
+    for (let frame = 0; frame < 120; frame += 1) turnAboutSpinAxis(q, IDLE_SPIN / 60);
+    expect(upOf(q).y).toBeCloseTo(before.up);
+    expect(facing(q).x).toBeLessThan(before.x);
+    expect(q.angleTo(restOrientation(true))).toBeCloseTo(Math.abs(IDLE_SPIN) * 2);
+  });
+
+  it('takes more than ten seconds a turn', () => {
+    expect((2 * Math.PI) / Math.abs(IDLE_SPIN)).toBeGreaterThan(10);
   });
 });

@@ -9,10 +9,12 @@ import {
   easeInOut,
   flipRotation,
   hoverTilt,
+  IDLE_SPIN,
   integrateSpin,
-  isFrontFacing,
   MAX_SPIN,
   restOrientation,
+  turnAboutSpinAxis,
+  uprightOrientation,
 } from './trackball';
 
 /** What the stage's keyboard handler can do to the card. */
@@ -22,10 +24,8 @@ export type CardControlsApi = {
   flip: () => void;
 };
 
-/** After this long without input the card eases back to its rest angle. */
-const IDLE_MS = 4000;
-/** The idle sway fades in this long after the last input. */
-const SWAY_DELAY_MS = 1200;
+/** The idle turntable and sway fade in this long after the last input. */
+const IDLE_DELAY_MS = 1200;
 const FLIP_MS = 750;
 /** Two taps this close in time and space are a double-tap. */
 const DOUBLE_TAP = { ms: 320, px: 28 };
@@ -53,9 +53,12 @@ const approach = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
  * - Double-click / double-tap: an eased half turn to the other side.
  * - Pinch / wheel: zoom within a tight range.
  * - Mouse hover: a slight lean toward the cursor, so the foil plays.
- * - Idle: a gentle sway, and after 4 s back to the rest angle.
+ * - Idle: once nothing holds it, the card stands back upright, angled up,
+ *   and turns slowly about its vertical axis (`IDLE_SPIN`), with a gentle sway. It
+ *   fades in after `IDLE_DELAY_MS` and stops the moment it's grabbed;
+ *   a hovering mouse doesn't stop it.
  *
- * With `isReducedMotion` there is no sway, momentum or return, and a flip
+ * With `isReducedMotion` there is no turntable, sway or momentum, and a flip
  * swaps sides through `onCrossfade` (the stage fades it) instead of turning.
  */
 export const CardRig = ({
@@ -88,7 +91,7 @@ export const CardRig = ({
     hover: new Quaternion(),
     hoverTarget: new Quaternion(),
     sway: new Quaternion(),
-    swayBlend: 0,
+    idleBlend: 0,
     zoom: 1,
   });
   const motion = useRef({ isReducedMotion, onCrossfade });
@@ -262,7 +265,6 @@ export const CardRig = ({
   }, [gl, apiRef]);
 
   const swayEuler = useRef(new Euler());
-  const rest = useRef(new Quaternion());
 
   useFrame(({ clock }, delta) => {
     const state = rig.current;
@@ -285,17 +287,20 @@ export const CardRig = ({
     } else if (!isHeld && state.omega.lengthSq() > 0) {
       integrateSpin(state.orientation, state.omega, dt);
       dampAngularVelocity(state.omega, dt);
-    } else if (!isHeld && !isReduced && idleFor > IDLE_MS) {
-      rest.current.copy(restOrientation(isFrontFacing(state.orientation)));
-      state.orientation.slerp(rest.current, approach(1.8, dt));
     }
 
-    // Sway: fades in once the card is left alone, out the moment it's touched.
+    // Idle turntable and sway: fade in once the card is left alone (a fling
+    // spins down first), out the moment it's touched.
     const isSettled = !isHeld && !state.flip && state.omega.lengthSq() === 0;
-    const swayTarget = !isReduced && isSettled && idleFor > SWAY_DELAY_MS ? 1 : 0;
-    state.swayBlend += (swayTarget - state.swayBlend) * approach(swayTarget ? 0.8 : 6, dt);
+    const idleTarget = !isReduced && isSettled && idleFor > IDLE_DELAY_MS ? 1 : 0;
+    state.idleBlend += (idleTarget - state.idleBlend) * approach(idleTarget ? 0.8 : 6, dt);
+    const blend = state.idleBlend;
+    if (isSettled && blend > 1e-3) {
+      // Stand it back up wherever it was left, then turn it about its axis.
+      state.orientation.slerp(uprightOrientation(state.orientation), approach(1.8, dt) * blend);
+      turnAboutSpinAxis(state.orientation, IDLE_SPIN * blend * dt);
+    }
     const t = clock.elapsedTime;
-    const blend = state.swayBlend;
     swayEuler.current.set(
       Math.sin(t * 0.7) * 0.03 * blend,
       Math.sin(t * 0.5 + 1) * 0.05 * blend,

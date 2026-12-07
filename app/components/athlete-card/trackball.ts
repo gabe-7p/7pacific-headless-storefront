@@ -15,20 +15,56 @@ const SPIN_DAMPING = 2.4;
 const SPIN_EPSILON = 0.001;
 /** Above this a release is a flick (rad/s). */
 export const MAX_SPIN = 26;
+/**
+ * The idle turntable's speed (rad/s): one full turn about every 16 s.
+ * Negative, so the front swings to the viewer's left.
+ */
+export const IDLE_SPIN = -(2 * Math.PI) / 16;
 
 const Y_AXIS = new Vector3(0, 1, 0);
 const FRONT = new Vector3(0, 0, 1);
+/** Scratch objects for the per-frame helpers, so a frame allocates nothing. */
+const step = new Quaternion();
+const axis = new Vector3();
+
+/**
+ * The rest lean, in world space: the top tipped away from the viewer, so
+ * whichever side shows is angled up. Applied after the turn, so the lean
+ * doesn't flip when the back comes round.
+ */
+const TILT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.08);
+const UNTILT = TILT.clone().invert();
+/** The axis the idle turntable spins about: the vertical, tipped back with the card. */
+const SPIN_AXIS = Y_AXIS.clone().applyQuaternion(TILT);
+
+/** The card upright at the rest lean, turned `heading` radians about the vertical. */
+const tiltedAt = (heading: number) =>
+  new Quaternion().setFromAxisAngle(Y_AXIS, heading).premultiply(TILT);
 
 /** The pleasing three-quarter rest angle, front side. */
-const REST_FRONT = new Quaternion().setFromEuler(new Euler(0.08, -0.42, 0.015));
+const REST_FRONT = tiltedAt(-0.42);
 /** The same angle with the back showing. */
-const REST_BACK = new Quaternion().setFromAxisAngle(Y_AXIS, Math.PI).multiply(REST_FRONT);
+const REST_BACK = tiltedAt(Math.PI - 0.42);
 
 export const restOrientation = (isFront: boolean) => (isFront ? REST_FRONT : REST_BACK).clone();
 
 /** True while the printed front faces the camera (+z). */
 export const isFrontFacing = (orientation: Quaternion) =>
   FRONT.clone().applyQuaternion(orientation).z >= 0;
+
+/**
+ * The card stood upright at the rest lean, still facing the way `orientation`
+ * faces: what the idle turntable eases toward, so it turns cleanly about its
+ * axis however the visitor left the card.
+ */
+export const uprightOrientation = (orientation: Quaternion) => {
+  const front = FRONT.clone().applyQuaternion(orientation).applyQuaternion(UNTILT);
+  return tiltedAt(Math.atan2(front.x, front.z));
+};
+
+/** Turns `orientation` about the turntable's axis by `radians` (in place). */
+export const turnAboutSpinAxis = (orientation: Quaternion, radians: number) =>
+  orientation.premultiply(step.setFromAxisAngle(SPIN_AXIS, radians)).normalize();
 
 /**
  * The world-space turn for a pointer drag of (dx, dy) screen pixels: about
@@ -50,9 +86,6 @@ export const dragVelocity = (
   dt: number,
   radiansPerPx = DRAG_RADIANS_PER_PX
 ) => new Vector3(dy, dx, 0).multiplyScalar(radiansPerPx / Math.max(dt, 1 / 240));
-
-const step = new Quaternion();
-const axis = new Vector3();
 
 /** Advances `orientation` by angular velocity `omega` over `dt` seconds (in place). */
 export const integrateSpin = (orientation: Quaternion, omega: Vector3, dt: number) => {
