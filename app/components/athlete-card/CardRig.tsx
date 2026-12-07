@@ -13,7 +13,7 @@ import {
   integrateSpin,
   MAX_SPIN,
   restOrientation,
-  turnAboutVertical,
+  turnAboutSpinAxis,
   uprightOrientation,
 } from './trackball';
 
@@ -53,8 +53,8 @@ const approach = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
  * - Double-click / double-tap: an eased half turn to the other side.
  * - Pinch / wheel: zoom within a tight range.
  * - Mouse hover: a slight lean toward the cursor, so the foil plays.
- * - Idle: once nothing holds it, the card stands back upright and turns
- *   slowly about its vertical axis (`IDLE_SPIN`), with a gentle sway. It
+ * - Idle: once nothing holds it, the card stands back upright, angled up,
+ *   and turns slowly about its vertical axis (`IDLE_SPIN`), with a gentle sway. It
  *   fades in after `IDLE_DELAY_MS` and stops the moment it's grabbed;
  *   a hovering mouse doesn't stop it.
  *
@@ -296,9 +296,9 @@ export const CardRig = ({
     state.idleBlend += (idleTarget - state.idleBlend) * approach(idleTarget ? 0.8 : 6, dt);
     const blend = state.idleBlend;
     if (isSettled && blend > 1e-3) {
-      // Stand it back up wherever it was left, then turn it about the vertical.
+      // Stand it back up wherever it was left, then turn it about its axis.
       state.orientation.slerp(uprightOrientation(state.orientation), approach(1.8, dt) * blend);
-      turnAboutVertical(state.orientation, IDLE_SPIN * blend * dt);
+      turnAboutSpinAxis(state.orientation, IDLE_SPIN * blend * dt);
     }
     const t = clock.elapsedTime;
     swayEuler.current.set(
