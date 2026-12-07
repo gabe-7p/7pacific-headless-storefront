@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
-import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
+import { DoubleSide, MeshStandardMaterial } from 'three';
 
+import { createAcrylicMaterial } from './acrylicMaterial';
 import { CARD, CARD_CENTER_Y, SLAB } from './dimensions';
 import { CARD_ART_LIFT, createFrontMaterial } from './frontMaterial';
 import { bevelledBlock, roundedBlock, roundedFace, roundedFrame } from './geometry';
@@ -38,14 +39,14 @@ const createGeometries = () => ({
 });
 
 const createMaterials = (textures: CardTextures) => ({
-  acrylic: new MeshPhysicalMaterial({
+  acrylic: createAcrylicMaterial({
     color: '#ffffff',
     transmission: 1,
     ior: 1.49,
     thickness: SLAB.depth,
     // The scratch map scales this: ~0.02 on clean acrylic, up to 0.08 on a
-    // scratch. The card is seen through the transmission pass, which blurs
-    // with roughness, so higher reads as a fogged case.
+    // scratch. It shapes the case's highlights only: the view through to the
+    // card stays sharp at any roughness (`acrylicMaterial.ts`).
     roughness: 0.08,
     roughnessMap: textures.scratches,
     metalness: 0,
