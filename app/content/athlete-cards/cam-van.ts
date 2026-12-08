@@ -1,4 +1,4 @@
-import { shopifyImage } from '~/lib/shopifyFiles';
+import { filesImage, shopifyImage } from '~/lib/shopifyFiles';
 
 import { CARD_PALETTES } from './palettes';
 import type { AthleteCardContent, CardAsset } from './types';
@@ -61,4 +61,11 @@ export const CAM_VAN_CARD = {
     width: 290,
     height: 347,
   },
+  // The front composite; the same file is his signing page's hero.
+  shareArt: filesImage('cam-van-athlete.webp', {
+    v: 1796421128,
+    width: 1440,
+    height: 2016,
+    alt: 'Cam Van mid-jump over the sand pit, comic-book style',
+  }),
 } satisfies AthleteCardContent;

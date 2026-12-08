@@ -1,4 +1,4 @@
-import { shopifyImage } from '~/lib/shopifyFiles';
+import { filesImage, shopifyImage } from '~/lib/shopifyFiles';
 
 import { CARD_PALETTES } from './palettes';
 import type { AthleteCardContent, CardAsset } from './types';
@@ -50,4 +50,11 @@ export const KODY_RIEMER_CARD = {
     width: 287,
     height: 347,
   },
+  // The designer's front composite (Dec 2026).
+  shareArt: filesImage('kody-riemer-athlete.webp', {
+    v: 1796690489,
+    width: 1440,
+    height: 2016,
+    alt: 'Dakotah Riemer driving a knee up off a shattered plyo box, comic-book style',
+  }),
 } satisfies AthleteCardContent;

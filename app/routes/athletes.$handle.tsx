@@ -21,11 +21,15 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
   if (!loaderData) return buildMeta({});
-  const { headline, hero } = loaderData.athlete;
+  const { athlete, card } = loaderData;
+  const { headline, hero } = athlete;
   return buildMeta({
     title: `${headline.lead} ${headline.name}`.replace(/\.$/, ''),
-    // Share previews show the athlete's AI-generated hero art, whole.
-    image: shareCardImage(hero.image),
+    // Share previews show the card's AI-generated front art, whole, on the
+    // card's own dark ground; a signing without a card shares its hero art.
+    image: card?.shareArt
+      ? shareCardImage(card.shareArt, card.palette.base.replace('#', ''))
+      : shareCardImage(hero.image),
   });
 };
 

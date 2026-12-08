@@ -345,8 +345,8 @@ back's portrait frame as `portrait.png`, about 290 × 350.
    `.athlete-intake/<slug>/` to WebP. Layers go to 1200 × 1680, the
    portrait stays at its size, quality ≈ 85, with exact RGBA kept in
    transparent areas. Pillow works (`python3`, not `-I`); `cwebp` isn't
-   installed. The front composite and photo cutout are for Figma and
-   likeness checks only: they don't ship. Name the files
+   installed. The photo cutout is for Figma and likeness checks only, and
+   the front composite ships only as the share image (item 5). Name the files
    `athlete-card-<slug>-{bg,athlete,fx,portrait}.webp`.
 3. **Upload them to Shopify Files** with the Shopify MCP. Load the
    `admin-graphql` skill, then:
@@ -374,17 +374,20 @@ back's portrait frame as `portrait.png`, about 290 × 350.
    covers the athlete's face, set `art.athleteShift`.
 
 5. **The share image.** When someone sends the signing link (iMessage,
-   Instagram DMs, WhatsApp, Slack, X), the preview shows the signing's
-   `hero.image` from `app/content/athlete-signing/<url-handle>.ts`: the
-   route passes it through `shareCardImage` (`lib/shopifyFiles.ts`), which
-   fits it whole into a 1200 × 630 black card on the CDN. It must be the
-   athlete's AI-generated art, never a real photo or a placeholder.
-   - If the hero is already AI art (every signing so far), leave it.
-   - If it isn't, use the card's front composite: convert it to WebP at
-     its size, upload it like the layers as `<url-handle>-athlete.webp`,
-     and set `hero.image` to a `filesImage` of it (1440 × 2016, with its
-     `v` and an `alt`), with a comment that it's the card art until a
-     photo shoot. `cam-van.ts` is the worked example.
+   Instagram DMs, WhatsApp, Slack, X), the preview shows the card's
+   AI-generated front art: the card's `shareArt`, which the route passes
+   through `shareCardImage` (`lib/shopifyFiles.ts`) to fit it whole into a
+   1200 × 630 card on the CDN, padded in the palette's `base`.
+   - Convert the front composite (`front-composite.png`, 1440 × 2016) to
+     WebP at its size, quality ≈ 85, and upload it like the layers as
+     `<url-handle>-athlete.webp`.
+   - Set `shareArt` in the card config to a `filesImage` of it (1440 ×
+     2016, its `v` and an `alt`). `kody-riemer.ts` and `cam-van.ts` are
+     the worked examples. `index.test.ts` fails a designed card without
+     one.
+   - The same file can be the signing's profile picture (`hero.image` in
+     `app/content/athlete-signing/<url-handle>.ts`), as Cam's is. Ask
+     Gabe before replacing an existing hero.
    - Check what a crawler reads on the dev server:
 
      ```bash
@@ -392,8 +395,9 @@ back's portrait frame as `portrait.png`, about 290 × 350.
        | grep -oE '<meta (property|name)="(og|twitter):[^>]+>'
      ```
 
-     Expect one `og:image` on `cdn.shopify.com` ending in
-     `width=1200&height=630&pad_color=000000`, the two size tags, an
+     Expect one `og:image` on `cdn.shopify.com` for
+     `<url-handle>-athlete.webp`, ending in
+     `width=1200&height=630&pad_color=<base hex>`, the two size tags, an
      `og:image:alt` and `twitter:card`. Open that URL: the whole athlete
      shows, nothing cut off.
 
