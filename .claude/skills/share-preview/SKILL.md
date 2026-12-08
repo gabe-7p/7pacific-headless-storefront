@@ -29,7 +29,7 @@ History: on 2026-11-20 a creator's Shopify discount link previewed the 2025 batt
 4. Update the `og-home.jpg` mention in `CLAUDE.md` (repo map, `public/`) if the filename changed.
 5. `routes/_index.tsx` passes both through `buildMeta` (`app/lib/seo.ts`), so nothing else in the code needs to change.
 
-Other pages set their own share image where they have one: journal articles (the article image), CMS pages (the first `<img>` in the body) and `/drops/first-light` (`FIRST_LIGHT.ogImage`). Products, collections, cart, Our Story, athlete pages and `/drops/baseline` currently set **no** `og:image`. That's a known gap, not part of this procedure.
+Other pages set their own share image where they have one: journal articles (the article image), CMS pages (the first `<img>` in the body), `/drops/first-light` (`FIRST_LIGHT.ogImage`) and athlete signing pages (the signing's AI-generated `hero.image`, letterboxed to 1200×630 by `shareCardImage`; the `athlete-card` skill's Step 5.5 keeps it set for new athletes). Products, collections, cart, Our Story and `/drops/baseline` currently set **no** `og:image`. That's a known gap, not part of this procedure.
 
 ## 2. The redirect theme (live theme, no deploy)
 

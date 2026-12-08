@@ -10,14 +10,37 @@ export const DEFAULT_DESCRIPTION = BRAND.seo.defaultDescription;
 export const pageTitle = (title?: string | null) =>
   title ? `${BRAND.name} | ${title}` : BRAND.name;
 
+type ShareImage = { url: string; width: number; height: number; alt?: string };
+
+/** og:image and its size and alt tags, plus X's large-card switch. */
+const imageMeta = (image: string | ShareImage) => {
+  const { url, width, height, alt } = typeof image === 'string' ? { url: image } : image;
+  return [
+    { property: 'og:image', content: url },
+    { property: 'og:image:secure_url', content: url },
+    ...(width && height
+      ? [
+          { property: 'og:image:width', content: String(width) },
+          { property: 'og:image:height', content: String(height) },
+        ]
+      : []),
+    ...(alt ? [{ property: 'og:image:alt', content: alt }] : []),
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ];
+};
+
 type BuildMetaArgs = {
   /** Formatted via `pageTitle` ("7Pacific | X"). */
   title?: string | null;
   /** Used verbatim instead of `title` (e.g. the homepage's hand-tuned title). */
   absoluteTitle?: string;
   description?: string | null;
-  /** og:image URL, when the page has a natural share image. */
-  image?: string | null;
+  /**
+   * og:image, when the page has a natural share image: a URL, or a URL with
+   * its size and alt text. Facebook and Instagram render a link's first share
+   * with the image only when the tags carry its size.
+   */
+  image?: string | ShareImage | null;
   /**
    * og:video, a direct mp4 link. iMessage plays it inline in the link
    * preview; scrapers that ignore og:video (most SMS/RCS apps) fall back to
@@ -48,7 +71,7 @@ export const buildMeta = ({
     { name: 'description', content: resolvedDescription },
     { property: 'og:title', content: resolvedTitle },
     { property: 'og:description', content: resolvedDescription },
-    ...(image ? [{ property: 'og:image', content: image }] : []),
+    ...(image ? imageMeta(image) : []),
     ...(video
       ? [
           { property: 'og:video', content: video.url },

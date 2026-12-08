@@ -70,6 +70,23 @@ export const shopifyImageCard = (
   return `${FILES_CDN}/${filename}?${params}`;
 };
 
+/** The link-preview card size every app renders full width (Facebook, Instagram, iMessage, X, Slack). */
+const SHARE_CARD = { width: 1200, height: 630 } as const;
+
+/**
+ * A Files image as a share image (og:image): fitted whole inside the
+ * 1200×630 card on the CDN, the rest filled with `padColor` (hex, no `#`).
+ * For tall art, where a scraper's centre crop would cut off a full-body
+ * figure's head and feet. Black matches the athlete art's own ground.
+ */
+export const shareCardImage = (image: FilesImage, padColor = '000000') => {
+  const url = new URL(image.src);
+  url.searchParams.set('width', String(SHARE_CARD.width));
+  url.searchParams.set('height', String(SHARE_CARD.height));
+  url.searchParams.set('pad_color', padColor);
+  return { url: url.href, ...SHARE_CARD, alt: image.alt };
+};
+
 /** A transcoded rendition of a Files video. */
 export const shopifyVideo = (id: string, rendition: string) =>
   `${VIDEO_CDN}/vp/${id}/${id}.${rendition}.mp4`;

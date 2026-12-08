@@ -5,6 +5,7 @@ import { getAthleteCard } from '~/content/athlete-cards';
 import { getAthleteSigning } from '~/content/athlete-signing';
 import { notFound } from '~/lib/http';
 import { buildMeta } from '~/lib/seo';
+import { shareCardImage } from '~/lib/shopifyFiles';
 import type { RouteHandle } from '~/root';
 
 import type { Route } from './+types/athletes.$handle';
@@ -20,8 +21,12 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
   if (!loaderData) return buildMeta({});
-  const { lead, name } = loaderData.athlete.headline;
-  return buildMeta({ title: `${lead} ${name}`.replace(/\.$/, '') });
+  const { headline, hero } = loaderData.athlete;
+  return buildMeta({
+    title: `${headline.lead} ${headline.name}`.replace(/\.$/, ''),
+    // Share previews show the athlete's AI-generated hero art, whole.
+    image: shareCardImage(hero.image),
+  });
 };
 
 const AthletePage = () => {
