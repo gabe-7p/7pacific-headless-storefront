@@ -4,6 +4,8 @@
  * athletes carry the optional `race` block.
  */
 
+import type { FilesImage } from '~/lib/shopifyFiles';
+
 /** One label/value readout: the slab's highlight slot, a card-back stat. */
 type CardStat = { label: string; value: string };
 
@@ -88,4 +90,11 @@ export type AthleteCardContent = {
   art: AthleteCardArt;
   /** The head-and-shoulders photo on the card back. */
   portrait?: CardAsset;
+  /**
+   * The front's AI-generated art flattened into one image (background,
+   * athlete and FX, the 1440 × 2016 front composite): what a shared link to
+   * the signing page previews. Omit only while the card has no generated
+   * art; the signing's hero is shared instead.
+   */
+  shareArt?: FilesImage;
 };

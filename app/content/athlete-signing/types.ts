@@ -60,8 +60,11 @@ export type AthleteSigningContent = {
     /**
      * `fit: 'contain'` letterboxes the full image inside the panel instead of
      * cover-cropping it — for shots whose edges can't be lost (default cover).
+     * `focus: 'top'` anchors a cover crop to the top of the frame, for a tall
+     * source whose head sits near its top edge (the panel is about square on
+     * desktop, so a centred crop takes it off).
      */
-    image: FilesImage & { fit?: 'cover' | 'contain' };
+    image: FilesImage & { fit?: 'cover' | 'contain'; focus?: 'top' };
   };
   founderVideo: {
     number: string;

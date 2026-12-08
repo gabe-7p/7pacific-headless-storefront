@@ -18,7 +18,8 @@ const HeroPanel = ({ hero }: { hero: AthleteSigningContent['hero'] }) => (
         sizes={IMAGE_SIZES.half}
         className={cn(
           'absolute inset-0 size-full',
-          hero.image.fit === 'contain' ? 'object-contain' : 'object-cover'
+          hero.image.fit === 'contain' ? 'object-contain' : 'object-cover',
+          hero.image.focus === 'top' && 'object-top'
         )}
       />
     )}
