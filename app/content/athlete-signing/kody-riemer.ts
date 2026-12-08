@@ -17,14 +17,16 @@ export const DAKOTAH_RIEMER = {
   the athletes. Scroll down to watch a personal message from us about why we’re fired up to have you on the team.',
   hero: {
     locationLine: 'Menasha · 44.20N',
+    // The front art from his athlete card (Dec 2026), the same file his card shares.
     image: {
-      ...filesImage('kody_riemer_athlete_picture.png', {
-        width: 1122,
-        height: 1402,
-        alt: 'Dakotah Riemer mid-training session',
+      ...filesImage('kody-riemer-athlete.webp', {
+        v: 1796690489,
+        width: 1440,
+        height: 2016,
+        alt: 'Dakotah Riemer driving a knee up off a shattered plyo box, comic-book style',
       }),
-      // Full-figure shot — cover-cropping cuts his head and feet off.
-      fit: 'contain',
+      // His head is near the top edge; a centred crop takes it off.
+      focus: 'top',
     },
   },
   founderVideo: {
