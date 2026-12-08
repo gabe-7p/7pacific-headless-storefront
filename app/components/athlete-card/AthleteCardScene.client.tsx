@@ -76,18 +76,53 @@ const useCardTextures = (card: AthleteCardContent) => {
   return textures;
 };
 
+/** The sharpest pixel ratio the stage renders at (3x phones draw at 2x). */
+const MAX_DPR = 2;
 /**
- * The low-quality path, taken once if the frame rate sags: render at 1x
- * (which also halves the acrylic's transmission buffer on a 2x screen) and
- * cheapen the contact shadow. `gl.transmissionResolutionScale` stays at 1:
- * the card is only ever seen through that buffer, so shrinking it further
- * blurs the art itself, not just the refraction.
+ * The low-quality path's pixel ratio, as a share of the screen's (2x → 1.5x),
+ * never below 1x. Dropping a 2x screen to 1x saved the most time but drew
+ * the card at half its resolution and upscaled it, visibly soft.
+ */
+const LOW_QUALITY_DPR_SHARE = 0.75;
+/**
+ * The frame rate the stage must hold, on any refresh rate. drei's default
+ * bound follows the screen (60 fps on a 120 Hz one), which stepped smooth
+ * 50–60 fps laptops down to the low-quality path.
+ */
+const LOW_FPS = 45;
+/**
+ * Building the textures and compiling the shaders stall the first frames,
+ * so the frame-rate check starts this long after the card appears.
+ */
+const QUALITY_SETTLE_MS = 2000;
+
+const monitorBounds = (): [number, number] => [LOW_FPS, Number.POSITIVE_INFINITY];
+
+/**
+ * The low-quality path, taken once if the frame rate sags: render at
+ * `LOW_QUALITY_DPR_SHARE` of the screen's pixel ratio (which also shrinks
+ * the acrylic's transmission buffer) and cheapen the contact shadow.
+ * `gl.transmissionResolutionScale` stays at 1: the card is only ever seen
+ * through that buffer, so shrinking it blurs the art itself.
  */
 const useQualityFallback = (isLowQuality: boolean) => {
   const setDpr = useThree((state) => state.setDpr);
   useEffect(() => {
-    if (isLowQuality) setDpr(1);
+    if (!isLowQuality) return;
+    const fullDpr = Math.min(window.devicePixelRatio, MAX_DPR);
+    setDpr(Math.max(1, fullDpr * LOW_QUALITY_DPR_SHARE));
   }, [isLowQuality, setDpr]);
+};
+
+/** True once the card has been on screen for `QUALITY_SETTLE_MS`. */
+const useIsSettled = (isReady: boolean) => {
+  const [isSettled, setIsSettled] = useState(false);
+  useEffect(() => {
+    if (!isReady) return;
+    const timer = window.setTimeout(() => setIsSettled(true), QUALITY_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [isReady]);
+  return isSettled;
 };
 
 type ControlProps = {
@@ -110,6 +145,7 @@ const SceneContents = ({
   const textures = useCardTextures(card);
   const [isLowQuality, setIsLowQuality] = useState(false);
   useQualityFallback(isLowQuality);
+  const isSettled = useIsSettled(textures !== null);
 
   useEffect(() => {
     if (!textures) return;
@@ -120,10 +156,9 @@ const SceneContents = ({
 
   return (
     <>
-      <PerformanceMonitor
-        onDecline={() => setIsLowQuality(true)}
-        onFallback={() => setIsLowQuality(true)}
-      />
+      {isSettled && (
+        <PerformanceMonitor bounds={monitorBounds} onDecline={() => setIsLowQuality(true)} />
+      )}
       <Backdrop color={backdrop} glow={textures?.backdropGlow ?? null} />
       <Studio floorGlow={textures?.floorGlow ?? null} isLowQuality={isLowQuality} />
       <FitCamera />
@@ -198,7 +233,7 @@ export const AthleteCardScene = ({
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, MAX_DPR]}
       frameloop={isActive ? 'always' : 'never'}
       camera={{ fov: FOV, near: 1, far: 200, position: [0, 0, 40] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
