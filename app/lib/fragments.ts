@@ -117,18 +117,6 @@ export const MEDIA_IMAGE_REF_FRAGMENT = gql(
   [IMAGE_FRAGMENT]
 );
 
-/** The edition device's two metafields: `ED. 01 · LIVE` on the card and the PDP. */
-export const EDITION_FRAGMENT = gql(`
-  fragment Edition on Product {
-    editionNumber: metafield(namespace: "custom", key: "edition_number") {
-      value
-    }
-    editionStatus: metafield(namespace: "custom", key: "edition_status") {
-      value
-    }
-  }
-`);
-
 /**
  * Color = separate product: the ordered color family lives in the
  * custom.color_siblings metafield (each sibling carries its own name/hex).
@@ -177,12 +165,10 @@ export const PRODUCT_CARD_FRAGMENT = gql(
           currencyCode
         }
       }
-      # Edition device: ED. XX · STATUS, rendered in the card's mono spec strip.
-      ...Edition
       ...ColorSiblings
     }
   `,
-  [IMAGE_FRAGMENT, EDITION_FRAGMENT, COLOR_SIBLINGS_FRAGMENT]
+  [IMAGE_FRAGMENT, COLOR_SIBLINGS_FRAGMENT]
 );
 
 // Type-only shape query (never executed): see graphql-fragments.md → "Rules".

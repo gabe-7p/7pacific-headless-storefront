@@ -10,7 +10,6 @@ import { Price } from '~/components/common/Price';
 import { Prose } from '~/components/common/Prose';
 import { AddToCartBar } from '~/components/product/AddToCartBar';
 import { BrandBanner } from '~/components/product/BrandBanner';
-import { EditionTag } from '~/components/product/EditionTag';
 import { ProductDetails } from '~/components/product/ProductDetails';
 import { ProductForm } from '~/components/product/ProductForm';
 import { Recommendations } from '~/components/product/Recommendations';
@@ -159,12 +158,6 @@ const ProductPage = () => {
               the measure the description was authored against. */}
           <div className="flex flex-col bg-field text-ink impulse:ml-8 impulse:max-w-[500px]">
             <div className="p-5">
-              {/* Edition device above the name (7PA-246). */}
-              <EditionTag
-                number={product.editionNumber?.value}
-                status={product.editionStatus?.value}
-                className="mb-2 block"
-              />
               {/* Product-name tier: 24px, 32px from md, +0.04em, lh 1.15
                   (face/weight from the Heading brand variant). */}
               <Heading
