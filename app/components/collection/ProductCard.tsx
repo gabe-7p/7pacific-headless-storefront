@@ -5,7 +5,6 @@ import { Image } from '~/components/common/Image';
 import { Price } from '~/components/common/Price';
 import { SpecLine } from '~/components/common/SpecLine';
 import { ColorSwatches } from '~/components/product/ColorSwatches';
-import { EditionTag } from '~/components/product/EditionTag';
 import type { ProductCardData } from '~/lib/fragments';
 import { IMAGE_SIZES } from '~/lib/imageSizes';
 import { getColorSwatches } from '~/lib/product/colors';
@@ -104,15 +103,8 @@ export const ProductCard = ({
           </Link>
         </Heading>
         {/* Line 2 — the mono spec strip: middle dots (never slash/pipe as a
-            separator), Graphite (`text-support`), price lives here in mono.
-            The edition device leads it. */}
+            separator), Graphite (`text-support`), price lives here in mono. */}
         <SpecLine as="span" size="strip" className="text-support">
-          <EditionTag
-            number={product.editionNumber?.value}
-            status={product.editionStatus?.value}
-            variant="strip"
-          />
-          {product.editionNumber?.value ? ' · ' : ''}
           {colorName ? `${colorName} · ` : ''}
           <Price data={priceRange.minVariantPrice} variant="compact" />
         </SpecLine>

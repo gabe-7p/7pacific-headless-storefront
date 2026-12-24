@@ -2,7 +2,6 @@ import { gql, type StorefrontApi } from '@shopify/hydrogen';
 
 import {
   COLOR_SIBLINGS_FRAGMENT,
-  EDITION_FRAGMENT,
   MEDIA_IMAGE_REF_FRAGMENT,
   PRODUCT_CARD_FRAGMENT,
 } from '~/lib/fragments';
@@ -106,8 +105,6 @@ export const PRODUCT_QUERY = gql(
         specCard: metafield(namespace: "custom", key: "spec_card") {
           value
         }
-        # Edition device (7PA-246) — rendered above the product name.
-        ...Edition
         # Dedicated PDP hero images (the theme's "Background Image" / "…Mobile"),
         # per product. Falls back to the variant image when unset.
         heroImage: metafield(namespace: "custom", key: "hero_image") {
@@ -119,7 +116,7 @@ export const PRODUCT_QUERY = gql(
       }
     }
   `,
-  [PRODUCT_VARIANT_FRAGMENT, COLOR_SIBLINGS_FRAGMENT, EDITION_FRAGMENT]
+  [PRODUCT_VARIANT_FRAGMENT, COLOR_SIBLINGS_FRAGMENT]
 );
 
 /**

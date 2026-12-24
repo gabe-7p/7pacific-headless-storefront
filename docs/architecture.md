@@ -80,7 +80,7 @@ app/
     shopifyRuntime.ts  the one wait-for-`window.Shopify` poll + its selectors (`getAnalyticsBus`, `getOpenCartAction`, `getUpdateCartAction`, `getCustomerPrivacy`, `getActiveCurrency`)
     metafields.ts   metafield JSON/image parsing · countdown.ts drop-timer math · journalFormat.ts journal dates
     forms.ts        shared form primitives (email rule, `{ ok, errors }`, `handleFormAction`, `SubscribeResponse`) · cn.ts class merging · events.ts `isPlainActivation` (is this link click ours?)
-    product/        queries.ts (PDP gql documents + types), page.ts (the PDP loader's pure logic: recommendations, metafield parsing, hero images), store.ts (product-form store, `resolveSelectedVariant`, `selectionTarget`), content.ts (metafield JSON shapes), display.ts (short titles/size labels/edition label), colors.ts (swatches)
+    product/        queries.ts (PDP gql documents + types), page.ts (the PDP loader's pure logic: recommendations, metafield parsing, hero images), store.ts (product-form store, `resolveSelectedVariant`, `selectionTarget`), content.ts (metafield JSON shapes), display.ts (short titles/size labels), colors.ts (swatches)
     analytics/      shopify.ts (the bus, `connectDestination`), posthog.ts (runtime config), posthog.client.ts / posthog.server.ts (the two SDKs), posthog.events.ts (event names + builders), meta-pixel.ts (event mapping), meta-pixel.client.ts (the pixel as a bus destination) — no barrel: import by path
   styles/        tailwind.css — the single stylesheet (no separate globals)
 ```

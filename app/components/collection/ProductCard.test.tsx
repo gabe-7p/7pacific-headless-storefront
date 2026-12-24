@@ -29,8 +29,6 @@ const TEE: ProductCardData = {
   featuredImage: image('front'),
   images: { nodes: [image('front'), image('back')] },
   priceRange: { minVariantPrice: { amount: '74.0', currencyCode: 'USD' } },
-  editionNumber: null,
-  editionStatus: null,
   colorSiblings: {
     references: {
       nodes: [

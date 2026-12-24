@@ -71,8 +71,8 @@
   /* The three-face brand stack (7PA-228, Brand Guidelines → 03 Typography):
    * display = Archivo Condensed Medium — 500 is the only display weight
    * (Gabe's override of the guidelines' Bold), ALL CAPS; sans = Inter
-   * (body + UI); mono = JetBrains Mono (every number, price, spec, and
-   * edition device). Hierarchy comes from size contrast (4:1–5:1), never
+   * (body + UI); mono = JetBrains Mono (every number, price and spec).
+   * Hierarchy comes from size contrast (4:1–5:1), never
    * weight. */
   --font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
   --font-display--font-variation-settings: 'wdth' 75; /* Archivo Condensed */
@@ -100,7 +100,7 @@
   --tracking-hero: -0.005em; /* hero display headlines */
   --tracking-header: 0.01em; /* section headers */
   --tracking-product: 0.04em; /* product names */
-  --tracking-caps: 0.08em; /* caps UI: nav, CTAs, edition numbers */
+  --tracking-caps: 0.08em; /* caps UI: nav, CTAs */
   --tracking-spec: 0.1em; /* JetBrains Mono spec strips */
   --tracking-segment: 0.3em; /* live's segmented cells and their labels */
 
