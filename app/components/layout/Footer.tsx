@@ -8,6 +8,7 @@ import { InstagramIcon } from '~/components/common/icons';
 import { JoinForm } from '~/components/common/JoinForm';
 import { Logo } from '~/components/common/Logo';
 import { TextLink } from '~/components/common/TextLink';
+import { FooterDitherBackground } from '~/components/layout/FooterDitherBackground';
 import { BRAND } from '~/content/brand';
 import { JOIN_COPY } from '~/content/join';
 import { cn } from '~/lib/cn';
@@ -26,17 +27,9 @@ export const Footer = ({ footer: footerPromise, header, publicStoreDomain }: Foo
       <Await resolve={footerPromise}>
         {(footer) => (
           <footer className="bg-footer text-footer-text relative isolate overflow-hidden">
-            {/* SF topography plate. `isolate` scopes the -z-10 so the layer
-                sits behind the footer's own content but never behind the page.
-                mix-blend-screen, not plain opacity: the source is a near-black
-                frame with faint light contours, so screen drops the black and
-                adds only the lines — opacity alone dimmed lines and blacks
-                together. brightness/opacity then tune contour strength without
-                darkening Carbon. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 bg-[url(/topography.jpg)] bg-cover bg-center opacity-60 brightness-200 mix-blend-screen"
-            />
+            {/* `isolate` scopes the background's -z-10 to the footer: behind
+                its content, never behind the page. */}
+            <FooterDitherBackground />
             <Container className="grid gap-0 py-14 impulse:grid-cols-3 impulse:gap-10">
               {/* Live puts the Instagram glyph under the newsletter input in the
                   centre column, not under the wordmark. */}

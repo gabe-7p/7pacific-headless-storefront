@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useState } from 'react';
 
 /**
- * True while the element is on screen and the tab is visible: the 3D stage
- * renders only then. Starts true so the first frame paints straight away.
+ * True while the element is on screen and the tab is visible: a canvas
+ * stage (the 3D card, the footer dither) renders only then. Starts true so the first frame paints straight away.
  */
 export const useStageActivity = (ref: RefObject<HTMLElement | null>) => {
   const [isOnScreen, setIsOnScreen] = useState(true);
