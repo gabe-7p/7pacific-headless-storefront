@@ -134,7 +134,7 @@ Between two `leading-*` the later one wins, and `asChild` makes that easy to mis
 
 ## The 3D athlete card (three.js / React Three Fiber)
 
-`components/athlete-card/` is the one WebGL surface. Six things bite there:
+`components/athlete-card/` is the one three.js surface (the footer's dither, below, is raw WebGL). Six things bite there:
 
 - **three never reaches the server or other pages.** `AthleteCard` lazy-imports `AthleteCardScene.client` behind `import.meta.env.SSR`, so the server bundle has no three and the scene is its own chunk, loaded only on a page with a card. Import three or R3F only from modules under that lazy chunk; after a change, `grep -l WebGLRenderer dist/server/*.js` must find nothing.
 - **Transmission refracts meshes, never the clear colour.** Without an opaque wall behind it, the acrylic refracts black. Anything inside the case must be opaque too: transparent meshes are drawn after the transmission pass and vanish behind the acrylic.
@@ -142,6 +142,16 @@ Between two `leading-*` the later one wins, and `asChild` makes that easy to mis
 - **The card is only ever seen through the transmission buffer.** So anything that softens that buffer softens the card art itself. Stock three picks a mip level from roughness (floored at 0.0525, so never 0) and filters with a cubic B-spline; together they blurred the card's type to about a quarter of its fine detail. `acrylicMaterial.ts` replaces that read with one bilinear sample at full resolution (a test fails if a three upgrade changes the line it patches), so roughness now shapes only the case's highlights. Leave `gl.transmissionResolutionScale` at 1. The low-quality path drops the pixel ratio to 0.75 of the screen's (2x → 1.5x), not to 1x, which halved the card's resolution on retina screens. It starts checking the frame rate only 2 s after the card appears, because loading stalls the first frames, and it steps down below 45 fps on any refresh rate. drei's default asked a 120 Hz laptop for 60 fps.
 - **Input stays on the canvas.** `CardRig` listens on the canvas element only; the canvas wrapper alone is `touch-none`, and the wheel zooms only on a ctrl-wheel (trackpad pinch) or after the visitor has grabbed the card, so scrolling past the stage still scrolls the page. Don't move listeners to `window` or widen `touch-none` to the stage.
 - **R3F props aren't DOM props.** `react/no-unknown-property` is off for `components/athlete-card/**` only (eslint.config.js). The card prints in its own palette (`card.palette`, one of `CARD_PALETTES` in `content/athlete-cards/palettes.ts`), not site tokens, and every generated surface reads it through `inks.ts`, so a literal color in `textures.ts` prints the same on every card; the stage around it (ground, glows) reads the night-surface tokens at draw time.
+
+## The footer dither (raw WebGL)
+
+`layout/FooterDitherBackground` draws the footer's video as an ordered dither with a cursor trail. Every knob is in its `SETTINGS`; colours are CSS variables in `tailwind.css`. Five things bite there:
+
+- **It is on every page, so it stays raw WebGL.** Three.js would ship to every visitor. The engine is a dynamic import that runs when the footer is half a viewport away. Keep the `import.meta.env.SSR` return ahead of it, or the engine is bundled into the server build too.
+- **The still is the fallback for everything.** `public/footer-dither.png` is always rendered; the canvas fades in over it. Reduced motion never loads the engine, and without WebGL or autoplay it removes itself. The PNG has `--footer-dot` baked in and is shown at exactly 2x its size: any other size blurs the grid.
+- **`crossOrigin` goes on the video before `src`.** Without it WebGL refuses the CDN's frames. The CSP needs nothing: `media-src` falls back to `default-src`, which allows `cdn.shopify.com`.
+- **Dots are whole device pixels.** The canvas is sized from `device-pixel-content-box`, and the dot side is rounded, or a 1.25x screen gets uneven dots.
+- **`videoDensity` is the readability control.** The footer copy is 10.2px; raising it puts more dots behind the text. The trail is already dimmed over text by `trailOverText`.
 
 ## Server packages must have a workerd build
 

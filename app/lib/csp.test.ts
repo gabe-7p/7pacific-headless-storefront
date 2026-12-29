@@ -41,6 +41,14 @@ describe('createCsp', () => {
     expect(csp['connect-src']).toContain('https://otlp-http-production.shopifysvc.com');
   });
 
+  // The footer dither reads its video into WebGL from the CDN; there is no
+  // media-src, so default-src is what allows it.
+  it("lets video load from Shopify's CDN", () => {
+    const csp = directives(createCsp({ nonce: 'n', env }));
+    expect(csp['media-src']).toBeUndefined();
+    expect(csp['default-src']).toContain('https://cdn.shopify.com');
+  });
+
   it('keeps the img-src sources that default-src used to cover', () => {
     const csp = directives(createCsp({ nonce: 'n', env }));
     expect(csp['img-src']).toContain("'self'");

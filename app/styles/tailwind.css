@@ -163,7 +163,9 @@
   --color-announcement-text: var(--color-court);
   --color-nav: var(--color-court); /* solid header background stays light */
   --color-nav-text: var(--color-carbon);
-  --color-footer: var(--color-carbon);
+  /* Neutral near-black, off the palette on purpose: the ground of the footer's
+   * dithered video (layout/FooterDitherBackground), whose dots are --footer-dot. */
+  --color-footer: #1a1c1c;
   --color-footer-text: var(--color-court);
   --color-brand: var(--color-ember); /* primary CTA / accent */
   --color-brand-text: var(--color-court);
@@ -339,6 +341,11 @@
   --hero-min-h: 34rem; /* common/HeroShell */
   --hero-min-h-md: 44rem;
   --ease-brand: cubic-bezier(0.165, 0.84, 0.44, 1);
+  /* The footer dither's two dot colours (layout/FooterDitherBackground reads
+     them at runtime; its ground is --color-footer). The still fallback
+     public/footer-dither.png has --footer-dot baked in: change both together. */
+  --footer-dot: #464646;
+  --footer-trail: #f9f4eb;
   /* Film grain for night-surface photography (Our Story "The File"): a tiled
      160px fractal-noise SVG, laid over a photo as `bg-[image:var(--grain)]`
      at ~7% opacity with mix-blend-overlay. Grain is part of the brand's photo

@@ -11,12 +11,12 @@ import {
 } from 'react';
 
 import { SpecLine } from '~/components/common/SpecLine';
+import { usePrefersReducedMotion } from '~/components/common/usePrefersReducedMotion';
+import { useStageActivity } from '~/components/common/useStageActivity';
 import { type AthleteCardContent, CARD_COPY } from '~/content/athlete-cards';
 import { cn } from '~/lib/cn';
 
 import type { CardControlsApi } from './CardRig';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
-import { useStageActivity } from './useStageActivity';
 
 /**
  * The 3D graded athlete card. Server-rendered as an empty, sized stage; in
