@@ -19,6 +19,9 @@ const VARIANTS = {
       drop-page section-title face (see ui-components.md's campaign-type
       note). Callers own the size/leading steps via className. */
   campaign: 'font-display-narrow font-campaign tracking-caps uppercase leading-[1.1]',
+  /** Our Story's display face, from its Figma: Archivo Narrow SemiBold caps.
+      That page only (ui-components.md → Terminology); callers own the size. */
+  story: 'font-story font-semibold uppercase leading-[1.08]',
 } as const;
 
 const SIZES = {

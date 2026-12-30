@@ -86,6 +86,10 @@
   --font-display-narrow--font-variation-settings: 'wdth' 87.5;
   --font-archivo: 'Archivo Variable', 'Archivo', sans-serif;
   --font-archivo--font-variation-settings: 'wdth' 100;
+  /* Our Story's display face (Heading's story variant): wdth 79 is where this
+   * file's line lengths match the "Archivo Narrow" its Figma is set in. */
+  --font-story: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
+  --font-story--font-variation-settings: 'wdth' 79;
   --font-sans: 'Inter Variable', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
@@ -181,6 +185,18 @@
    * visibly reads as "asset coming" on the Court field; the faint --color-panel
    * mix disappears next to it. */
   --color-media-placeholder: var(--color-zinc);
+
+  /* Our Story (/pages/our-story) only: the page is built to its Figma colors,
+   * which sit beside the palette rather than on it (Gabe, Dec 2026). Where a
+   * Figma value equals a role token (#0f1518 = field-night / ink) the page uses
+   * the role token. Don't reach for these on another page. */
+  --color-story-night: #090c0e; /* hero, closing chapter, mobile mission */
+  --color-story-light: #f6f6f6; /* the founders chapter */
+  --color-story-slate: #2a3338; /* a portrait with no photo */
+  --color-story-label: #6b7479; /* small labels on the light ground */
+  --color-story-line: #d5d9db; /* hairlines on the light ground */
+  --color-story-tab: #fcfcfc; /* the selected founder tab */
+  --color-story-count: #7c7c7c; /* the "/03" on the light ground */
 
   /* Homepage tenet cards */
   --color-tenet-dark: var(--color-carbon);
@@ -346,13 +362,7 @@
      public/footer-dither.png has --footer-dot baked in: change both together. */
   --footer-dot: #464646;
   --footer-trail: #f9f4eb;
-  /* Film grain for night-surface photography (Our Story "The File"): a tiled
-     160px fractal-noise SVG, laid over a photo as `bg-[image:var(--grain)]`
-     at ~7% opacity with mix-blend-overlay. Grain is part of the brand's photo
-     direction (direct flash, grain, motion blur); keep it on photos only,
-     never under body copy. */
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  /* The file's ground (Our Story, athlete signings): a 72px hairline grid at
+  /* The file's ground (athlete signings): a 72px hairline grid at
      2.5% white, laid on a field-night surface as `bg-[image:var(--file-grid)]`. */
   --file-grid:
     repeating-linear-gradient(

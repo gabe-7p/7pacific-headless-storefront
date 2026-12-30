@@ -25,6 +25,14 @@ export const IMAGE_SIZES = {
     '(min-width: 1024px) min(calc((100vw - 6rem) / 3), 435px), (min-width: 640px) 45vw, 78vw',
   /** The 384px dialog side panel, hidden below `sm`. */
   dialogPanel: '(min-width: 640px) 384px, 0px',
+  /** Our Story, painted widths (the boxes crop wider sources): the gallery card. */
+  storyCard: '(min-width: 1024px) 496px, 272px',
+  /** Our Story: a 3:2 portrait filling the 620px / 300px founder band. */
+  storyPortrait: '(min-width: 1024px) max(930px, calc(50vw + 150px)), max(450px, 50vw)',
+  /** Our Story: the 9:16 training still. */
+  storyClip: '(min-width: 1024px) 315px, 132px',
+  /** Our Story's closing photo: 125% of the band from `lg`, filling its height below. */
+  storyClosing: '(min-width: 1024px) 125vw, max(635px, 100vw)',
 } as const;
 
 /** An explicit srcset ladder: `imageWidths(400, 100, 16)` → 400, 500, … 1900. */

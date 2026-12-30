@@ -27,7 +27,7 @@ It reads [`components.json`](../../components.json) (aliased to `~/*`, base colo
 
 **Brand CTAs render through [`common/Cta`](../../app/components/common/Cta.tsx), not raw `Button variant="brand"`.** `Cta` owns the CTA anatomy via `CtaLabel` (label + trailing `ArrowRight`; on hover/focus-visible the whole label slides right — a second arrow enters from the left edge while the trailing one exits, both clipped by the label's overflow-hidden wrapper; one transform, no opacity fades, `motion-reduce` swaps instantly. `CtaLabel` is size-agnostic: each Button `size` variant publishes the slide travel as `[--cta-slide:…]` (icon width + gap) and the label inherits the button's gap, so every per-size CTA fact lives on that one line in `button.tsx`). `Cta` renders a `Link`, `<a>`, or `<button>` from its props — so a device change is one edit, not a per-callsite hunt. The one exception is the PDP add-to-cart button in `product/AddToCartBar` (the product-form store's submit, `register('addToCart')`), which composes `buttonVariants({ variant: 'brand' })` + `CtaLabel` directly; the collection grid's `LoadMore` link does the same with `brand-outline`. Same principle for titles: every heading renders through `common/Heading` (`brand`/`quiet`/`caps` variants) — never retype heading classes. The one exception is `Prose`, which styles CMS-supplied HTML via `[&_h2]:` selectors and must mirror `Heading`'s weights manually.
 
-**Terminology (keep comments consistent):** the CTA glyph is an **ArrowRight arrow-slide** — not a "chevron" (retired Aug 2026) and not a "bracket device". The display weight is **500 (Medium)** everywhere — the type system has no Bold display tier — with one scoped exception: **campaign/drop pages** (Gabe, Aug 2026). Their section titles use `Heading`'s `campaign` variant — Archivo **Narrow** (`--font-display-narrow`, `wdth` 87.5) at weight **450** with caps tracking — and their oversized stat figures render in full-width **Archivo Light** (`--font-archivo`) instead of the usual numbers-are-mono treatment. All three Archivo cuts (condensed 75 / narrow 87.5 / full 100) alias the same variable font file in `tailwind.css` — no new font ships. Don't reach for the campaign faces outside drop/campaign surfaces.
+**Terminology (keep comments consistent):** the CTA glyph is an **ArrowRight arrow-slide** — not a "chevron" (retired Aug 2026) and not a "bracket device". The display weight is **500 (Medium)** everywhere — the type system has no Bold display tier — with one scoped exception: **campaign/drop pages** (Gabe, Aug 2026). Their section titles use `Heading`'s `campaign` variant — Archivo **Narrow** (`--font-display-narrow`, `wdth` 87.5) at weight **450** with caps tracking — and their oversized stat figures render in full-width **Archivo Light** (`--font-archivo`) instead of the usual numbers-are-mono treatment. All three Archivo cuts (condensed 75 / narrow 87.5 / full 100) alias the same variable font file in `tailwind.css` — no new font ships. Don't reach for the campaign faces outside drop/campaign surfaces. Our Story has its own face at 600 (see below).
 
 ## Rules for `app/components/ui/`
 
@@ -74,15 +74,36 @@ The accent appears once per page, and form errors don't claim it: they render th
 
 ## File/HUD devices stay on night editorial surfaces
 
-`common/Readout` (`SectionLabel`, `CornerBrackets`), the `--grain` photo veil
-(`GrainVeil`, `GradedMedia grain`) and the `--file-grid` 72px ground in
-`tailwind.css` are the "issued file" vocabulary from the brand world doc — numbered
-chapters, mono readouts, a photo mount, grain over photography. They belong to the
-night-surface editorial pages (athlete signings, Our Story) and assume a `field-night`
-ground. Don't scatter them onto product or commerce surfaces, and keep grain on photos
-only, never under body copy. Chapter numbers encode order in a file; don't number things
-that aren't a sequence. `Readout`'s `TypeOnReadout` and `Caret` are the exception: they work
-on either ground (the 404 is light, and the countdown uses the caret).
+`common/Readout` (`SectionLabel`, `CornerBrackets`) and the `--file-grid` 72px ground in
+`tailwind.css` are the "issued file" vocabulary from the brand world doc: numbered
+chapters, mono readouts, a photo mount. They belong to the night-surface athlete signing
+pages and assume a `field-night` ground. Don't scatter them onto product or commerce
+surfaces. Chapter numbers encode order in a file; don't number things that aren't a
+sequence. `Readout`'s `TypeOnReadout` and `Caret` are the exception: they work on either
+ground (the 404 is light, and the countdown uses the caret).
+
+## Our Story follows its Figma
+
+`/pages/our-story` (`components/content/our-story/`) is built to its Figma frames, desktop
+1448 and phone 390, and Gabe chose the design's type and colors over the site's (Dec 2026):
+
+- **Headings** use `Heading`'s `story` variant: Archivo Narrow SemiBold (600) caps. The
+  `font-story` token is our Archivo file at `wdth` 79, the width whose line lengths match
+  Figma's "Archivo Narrow"; the campaign face's 87.5 runs about 8% wide.
+- **Small labels** are Inter Medium caps (`STORY_LABEL`), not the mono `SpecLine`.
+- **Colors** are the `--color-story-*` tokens plus white at an alpha. A Figma value that equals
+  a role token (`#0f1518`) uses the role token.
+- **No Ember and no `Cta`.** The page has no shop button, by decision.
+
+Don't carry any of it to another page. Three mechanics to keep:
+
+- The layouts swap at `lg`. The founders chapter renders both and CSS shows one, sharing one
+  `open` state: `null` is closed on desktop and Gabe on phones.
+- The carousel is nine cards (three rounds of three photos) so a card only wraps around while
+  invisible. Each pose lists the same transform functions in the same order, or the browser
+  stops interpolating them. Adding a photo needs no code change.
+- Bracketed lines in `content/our-story.ts` (`[Her answer.]`) are answers still to come and
+  render as written. `training.video` turns the decorative play mark into a real one.
 
 ## Icons: match live, don't approximate
 
