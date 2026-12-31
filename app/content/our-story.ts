@@ -115,7 +115,7 @@ export const OUR_STORY = {
 
   hero: {
     label: 'Our story',
-    title: '7Pacific was founded by modern-day athletes',
+    titleLines: ['We founded 7Pacific for', 'the Modern-day Athlete'],
     video: {
       kind: 'video' as const,
       src: shopifyVideo(HERO_VIDEO_ID, 'HD-1080p-7.2Mbps-107450520'),

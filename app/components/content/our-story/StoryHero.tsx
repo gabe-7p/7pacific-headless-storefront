@@ -47,9 +47,8 @@ export const StoryHero = () => {
           size="none"
           variant="story"
           className="tracking-header mt-3 max-w-75 text-2xl leading-[1.1] md:max-w-none lg:text-3xl"
-        >
-          {hero.title}
-        </Heading>
+          lines={hero.titleLines}
+        />
       </Container>
     </section>
   );
