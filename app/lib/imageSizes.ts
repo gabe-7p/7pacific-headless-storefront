@@ -31,6 +31,8 @@ export const IMAGE_SIZES = {
   storyPortrait: '(min-width: 1024px) max(930px, calc(50vw + 150px)), max(450px, 50vw)',
   /** Our Story: the 9:16 training still. */
   storyClip: '(min-width: 1024px) 315px, 132px',
+  /** Our Story: a feeling's 160px-high photo, desktop only. */
+  storyFeeling: '(min-width: 1024px) 260px, 0px',
   /** Our Story's closing photo: 125% of the band from `lg`, filling its height below. */
   storyClosing: '(min-width: 1024px) 125vw, max(635px, 100vw)',
 } as const;

@@ -16,6 +16,9 @@ const HERO_VIDEO_ID = '8892387c6a704e159c765428c14cc8ab';
 
 export type MissionPhoto = { phrase: string; caption: string; image: FilesImage };
 
+/** One feeling in the closing chapter. From `lg` its photo opens under the line; `focus` places the crop. */
+export type Feeling = { text: string; image: FilesImage; focus: string };
+
 /** The founder's training clip. Without `video` the still shows and its play mark is decorative. */
 export type FounderTraining = {
   label: string;
@@ -193,11 +196,39 @@ export const OUR_STORY = {
     label: 'Why we built this',
     title: 'To celebrate competition, and every door it opened for us.',
     body: "We love fitness, and being athletes is a lifelong pursuit for us. We believe competition brings out the best in people and leads to new ideas. Fitness is a crowded space, and that's the point. It pushes us to make things that look and feel different, from the laser-cut perforations in every piece to colors like Dusty Rose.",
-    notes: [
-      'The excitement of chasing something you care about.',
-      'The nerves before you compete, or before you go for that PR.',
-      'Doing whatever it takes to win.',
-    ],
+    hint: { hover: 'Hover', tap: 'Tap' },
+    feelings: [
+      {
+        text: 'The excitement of chasing something you care about.',
+        focus: 'object-[50%_20%]',
+        image: filesImage('runner-crossing-california-street.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete in a dusty rose quarter-zip running across a San Francisco street',
+        }),
+      },
+      {
+        text: 'The nerves before you compete, or before you go for that PR.',
+        focus: 'object-[50%_22%]',
+        image: filesImage('hands-behind-head-at-the-gym.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete from behind, hands clasped behind their head',
+        }),
+      },
+      {
+        text: 'Doing whatever it takes to win.',
+        focus: 'object-[50%_76%]',
+        image: filesImage('athlete-pushing-a-loaded-sled.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete pushing a loaded sled across a gym floor',
+        }),
+      },
+    ] satisfies ReadonlyArray<Feeling>,
     closing: {
       label: 'Play your own game',
       text: 'There are so many ways to play the game. We want you to play your own, and win it your way.',

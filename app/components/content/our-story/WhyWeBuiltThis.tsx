@@ -2,15 +2,12 @@ import { Container } from '~/components/common/Container';
 import { ContentMedia } from '~/components/common/ContentMedia';
 import { Heading } from '~/components/common/Heading';
 import { ChapterLabel } from '~/components/content/our-story/ChapterLabel';
+import { Feelings, NOTE, NOTE_LABEL, NOTE_TEXT } from '~/components/content/our-story/Feelings';
 import { GridMark } from '~/components/content/our-story/GridMark';
-import { STORY_BODY, STORY_GUTTER, STORY_LABEL } from '~/components/content/our-story/styles';
+import { STORY_BODY, STORY_GUTTER } from '~/components/content/our-story/styles';
 import { OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
 import { IMAGE_SIZES } from '~/lib/imageSizes';
-
-const NOTE = 'border-t border-white/25 py-3.5 lg:border-white/28 lg:pb-0';
-const NOTE_LABEL = cn(STORY_LABEL, 'text-white/55');
-const NOTE_TEXT = cn(STORY_BODY, 'text-white/92 lg:mt-3 lg:text-[0.8125rem]');
 
 /** The closing chapter: one photo behind the copy, a different one on phones. */
 export const WhyWeBuiltThis = () => {
@@ -81,17 +78,9 @@ export const WhyWeBuiltThis = () => {
           {why.body}
         </p>
 
-        <div className="mt-auto pt-16 lg:grid lg:grid-cols-[minmax(0,778fr)_minmax(0,340fr)] lg:gap-x-[15%] lg:pt-12">
-          <ol className="lg:grid lg:grid-cols-3 lg:gap-x-8">
-            {why.notes.map((note, index) => (
-              <li key={note} className={cn(NOTE, 'grid grid-cols-[2.125rem_1fr] lg:block')}>
-                <span className={cn(NOTE_LABEL, 'pt-1 lg:block lg:pt-0')}>
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <p className={NOTE_TEXT}>{note}</p>
-              </li>
-            ))}
-          </ol>
+        {/* The top padding from `lg` is the room an open feeling slides up into. */}
+        <div className="mt-auto pt-16 lg:grid lg:grid-cols-[minmax(0,778fr)_minmax(0,340fr)] lg:gap-x-[15%] lg:pt-50">
+          <Feelings />
           <div className={NOTE}>
             <p className={NOTE_LABEL}>{why.closing.label}</p>
             <p className={cn(NOTE_TEXT, 'mt-2')}>{why.closing.text}</p>
