@@ -34,12 +34,14 @@ export const StoryHero = () => {
           className="absolute inset-0 size-full object-cover motion-reduce:hidden"
         />
       )}
-      <div aria-hidden className="bg-story-night/28 absolute inset-0" />
+      {/* The film runs clear: only the strip behind the title is shaded. */}
       <div
         aria-hidden
-        className="from-story-night/70 absolute inset-x-0 bottom-0 h-77 bg-linear-to-t to-transparent lg:h-101"
+        className="from-story-night/60 absolute inset-x-0 bottom-0 h-56 bg-linear-to-t to-transparent lg:h-80"
       />
-      <Container className={cn(STORY_GUTTER, 'relative pb-9 lg:pb-28 lg:text-center')}>
+      <Container
+        className={cn(STORY_GUTTER, 'relative pb-9 text-shadow-md lg:pb-28 lg:text-center')}
+      >
         <p className="tracking-spec text-xs font-medium uppercase">{hero.label}</p>
         <Heading
           as="h1"
