@@ -147,31 +147,31 @@ export const OUR_STORY = {
       {
         phrase: 'Push you',
         caption: 'Competition',
-        image: filesImage('mo_lunging_with_sandbag.jpg', {
-          v: 1794339448,
+        image: filesImage('runners-on-california-street.jpg', {
+          v: 1798750031,
           width: 3968,
           height: 4960,
-          alt: 'An athlete lunging with a sandbag',
+          alt: 'Two athletes running side by side up California Street in San Francisco',
         }),
       },
       {
         phrase: 'Support you',
         caption: 'Support',
-        image: filesImage('3-athletes-stretching-at-kezar.jpg', {
-          v: 1794549549,
-          width: 3998,
-          height: 4998,
-          alt: 'Three athletes stretching together at Kezar Stadium',
+        image: filesImage('hug-at-bakery-run.jpg', {
+          v: 1798750031,
+          width: 3736,
+          height: 4670,
+          alt: 'Two athletes hugging at a 7Pacific bakery run',
         }),
       },
       {
         phrase: 'Call you out',
         caption: 'Accountability',
-        image: filesImage('chris_and_zak_from_back_at_gym.jpg', {
-          v: 1794339449,
+        image: filesImage('two-athletes-talking-by-the-water.jpg', {
+          v: 1798750031,
           width: 3968,
           height: 4960,
-          alt: 'Two athletes in the gym, seen from behind',
+          alt: 'Two athletes talking by the water, one holding a phone',
         }),
       },
     ] satisfies ReadonlyArray<MissionPhoto>,
