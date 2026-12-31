@@ -20,8 +20,8 @@ const stateOf = (key: FounderKey, open: FounderKey | null): PortraitState => {
   return open === key ? 'open' : 'strip';
 };
 
-/** How long both portraits hold, in view, before Gabe's opens by itself. */
-const INTRO_DELAY_MS = 600;
+/** How much of the portraits is on screen when Gabe's opens by itself. */
+const INTRO_VISIBLE = 0.4;
 
 /**
  * From `lg`: two portraits that part to show the open founder's panel, with their bio
@@ -54,24 +54,17 @@ export const FoundersDesktop = ({
   useEffect(() => {
     const portraits = portraitsRef.current;
     if (!portraits || isIntroDone || isReducedMotion) return;
-    let timer: number | undefined;
     // Below `lg` this layout is `display: none`, so the observer never fires there.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        window.clearTimeout(timer);
         if (!entry?.isIntersecting) return;
-        timer = window.setTimeout(() => {
-          setIsIntroDone(true);
-          onOpenChange('gabe');
-        }, INTRO_DELAY_MS);
+        setIsIntroDone(true);
+        onOpenChange('gabe');
       },
-      { threshold: 0.8 }
+      { threshold: INTRO_VISIBLE }
     );
     observer.observe(portraits);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [isIntroDone, isReducedMotion, onOpenChange]);
 
   return (

@@ -8,7 +8,6 @@ let onIntersect: (entries: Array<{ isIntersecting: boolean }>) => void;
 let isReducedMotion = false;
 
 beforeEach(() => {
-  vi.useFakeTimers();
   isReducedMotion = false;
   onIntersect = () => undefined;
   vi.stubGlobal(
@@ -32,18 +31,12 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 const scrollPortraits = (isIntersecting: boolean) => {
   act(() => {
     onIntersect([{ isIntersecting }]);
-  });
-};
-const wait = () => {
-  act(() => {
-    vi.advanceTimersByTime(1000);
   });
 };
 
@@ -81,25 +74,18 @@ describe('Founders', () => {
 
   it('opens Gabe once the portraits are in view, and stays closed after that', () => {
     render(<Founders />);
-    scrollPortraits(true);
+    scrollPortraits(false);
     expect(portrait('Meet Gabe')).toBeTruthy();
-    wait();
+    scrollPortraits(true);
     fireEvent.click(portrait('Close Gabe'));
     scrollPortraits(true);
-    wait();
     expect(portrait('Meet Gabe').getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('does not open for a visitor scrolling past, or over their own choice', () => {
+  it('does not open over a choice already made', () => {
     render(<Founders />);
-    scrollPortraits(true);
-    scrollPortraits(false);
-    wait();
-    expect(portrait('Meet Gabe')).toBeTruthy();
-
-    scrollPortraits(true);
     fireEvent.click(portrait('Meet Christine'));
-    wait();
+    scrollPortraits(true);
     expect(portrait('Close Christine')).toBeTruthy();
   });
 
@@ -107,7 +93,6 @@ describe('Founders', () => {
     isReducedMotion = true;
     render(<Founders />);
     scrollPortraits(true);
-    wait();
     expect(portrait('Meet Gabe')).toBeTruthy();
   });
 });
