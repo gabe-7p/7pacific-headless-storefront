@@ -2,7 +2,7 @@ import { Container } from '~/components/common/Container';
 import { ContentMedia } from '~/components/common/ContentMedia';
 import { Heading } from '~/components/common/Heading';
 import { ChapterLabel } from '~/components/content/our-story/ChapterLabel';
-import { Feelings, NOTE, NOTE_LABEL, NOTE_TEXT } from '~/components/content/our-story/Feelings';
+import { Feelings } from '~/components/content/our-story/Feelings';
 import { GridMark } from '~/components/content/our-story/GridMark';
 import { STORY_BODY, STORY_GUTTER } from '~/components/content/our-story/styles';
 import { OUR_STORY } from '~/content/our-story';
@@ -13,10 +13,10 @@ import { IMAGE_SIZES } from '~/lib/imageSizes';
 export const WhyWeBuiltThis = () => {
   const { why } = OUR_STORY;
   return (
-    <section className="bg-story-night relative flex min-h-260 flex-col overflow-hidden text-white lg:min-h-215">
+    <section className="bg-story-night relative flex min-h-280 flex-col overflow-hidden text-white lg:min-h-215">
       {/* Hung below the copy, its top edge faded out: at the band's full height the
           athlete's face would sit behind the paragraph. */}
-      <div className="absolute inset-x-0 top-62 bottom-0 lg:hidden">
+      <div className="absolute inset-x-0 top-96 bottom-0 lg:hidden">
         <ContentMedia
           media={{ kind: 'image', ...why.photoMobile }}
           sizes={IMAGE_SIZES.storyClosing}
@@ -69,22 +69,20 @@ export const WhyWeBuiltThis = () => {
         >
           {why.title}
         </Heading>
-        <p
+        <div
           className={cn(
             STORY_BODY,
-            'mt-4.5 max-w-83 text-white/80 md:max-w-110 lg:mt-6.5 lg:max-w-85 lg:text-[0.8125rem] lg:text-white/78'
+            'mt-4.5 max-w-83 space-y-3 text-white/80 md:max-w-110 lg:mt-6.5 lg:max-w-95 lg:text-white/78 xl:max-w-115'
           )}
         >
-          {why.body}
-        </p>
+          {why.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
 
         {/* The top padding from `lg` is the room an open feeling slides up into. */}
-        <div className="mt-auto pt-16 lg:grid lg:grid-cols-[minmax(0,778fr)_minmax(0,340fr)] lg:gap-x-[15%] lg:pt-50">
+        <div className="mt-auto pt-16 lg:w-3/5 lg:pt-50">
           <Feelings />
-          <div className={NOTE}>
-            <p className={NOTE_LABEL}>{why.closing.label}</p>
-            <p className={cn(NOTE_TEXT, 'mt-2')}>{why.closing.text}</p>
-          </div>
         </div>
       </Container>
     </section>

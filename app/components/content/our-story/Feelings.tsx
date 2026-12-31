@@ -6,9 +6,9 @@ import { type Feeling, OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
 import { IMAGE_SIZES } from '~/lib/imageSizes';
 
-export const NOTE = 'border-t border-white/25 py-3.5 lg:border-white/28 lg:pb-0';
-export const NOTE_LABEL = cn(STORY_LABEL, 'text-white/55');
-export const NOTE_TEXT = cn(STORY_BODY, 'text-white/92 lg:mt-3 lg:text-[0.8125rem]');
+const NOTE = 'border-t border-white/25 py-3.5';
+const NOTE_LABEL = cn(STORY_LABEL, 'text-white/55');
+const NOTE_TEXT = cn(STORY_BODY, 'text-white/92 lg:mt-3 lg:text-[0.8125rem]');
 
 const number = (index: number) => String(index + 1).padStart(2, '0');
 

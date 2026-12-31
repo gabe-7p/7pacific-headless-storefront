@@ -108,17 +108,9 @@ export const FoundersMobile = ({
             >
               {founder.name}
             </Heading>
-            <dl className="mt-3.5">
-              {founder.record.map(({ label, value }) => (
-                <div key={label} className="border-t border-white/20 py-2.5">
-                  <dt className={cn(STORY_LABEL, 'text-white/55')}>{label}</dt>
-                  <dd className="mt-1 text-xs">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className={cn(STORY_BODY, 'mt-3 text-white/76 md:max-w-150')}>{founder.bio}</p>
           </div>
         </div>
-        <p className={cn(STORY_BODY, 'mt-6 text-white/76 md:max-w-150')}>{founder.bio}</p>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import {
 } from '~/components/content/our-story/FounderPortrait';
 import { FounderQuestions } from '~/components/content/our-story/FounderQuestions';
 import { FounderSwitch } from '~/components/content/our-story/FounderSwitch';
-import { GridMark } from '~/components/content/our-story/GridMark';
+import { STORY_LABEL } from '~/components/content/our-story/styles';
 import { type FounderKey, OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
 
@@ -48,9 +48,11 @@ export const FoundersDesktop = ({
         >
           {/* Laid out at the open width from the start, so the text never rewraps as the panel grows. */}
           <div className="absolute inset-y-0 left-0 flex w-[calc(66.65cqw-98px)] flex-col justify-between px-14 py-12">
-            <div className="flex items-center justify-between">
+            <div>
+              <p className={cn(STORY_LABEL, 'mb-3 text-white/50')}>
+                {OUR_STORY.founders.panelLabel}
+              </p>
               <FounderSwitch selected={shown} onSelect={onOpenChange} />
-              <GridMark />
             </div>
             <FounderQuestions founder={founder} />
           </div>

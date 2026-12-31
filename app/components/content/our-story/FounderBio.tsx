@@ -7,8 +7,8 @@ import { type Founder, OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
 
 /**
- * The row under an open panel on desktop: clip, bio, record. Christine's row runs
- * the other way round, clip last. Without a clip the other two share the row.
+ * The row under an open panel on desktop: clip, name, bio. Christine's row puts
+ * the clip last. Without a clip the other two share the row.
  */
 export const FounderBio = ({ founder }: { founder: Founder }) => {
   const { training } = founder;
@@ -39,24 +39,10 @@ export const FounderBio = ({ founder }: { founder: Founder }) => {
         <Heading as="h3" size="none" variant="story" className="mt-4.5 text-[2.5rem] leading-none">
           {founder.name}
         </Heading>
-        <p className="mt-6.5 max-w-95 text-[0.9375rem] leading-[1.65]">{founder.bio}</p>
       </div>
       <div>
-        <div className="text-story-label flex items-center justify-between">
-          <p className={STORY_LABEL}>{OUR_STORY.founders.recordLabel}</p>
-          <GridMark className="text-story-label" />
-        </div>
-        <dl className="mt-4.5">
-          {founder.record.map(({ label, value }) => (
-            <div
-              key={label}
-              className="border-story-line flex min-h-11.25 items-center justify-between gap-4 border-t"
-            >
-              <dt className={cn(STORY_LABEL, 'text-story-label')}>{label}</dt>
-              <dd className="text-right text-[0.8125rem] font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <GridMark className="text-story-label ml-auto" />
+        <p className="mt-5.5 text-lg leading-[1.65]">{founder.bio}</p>
       </div>
     </div>
   );

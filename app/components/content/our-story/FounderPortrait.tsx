@@ -108,7 +108,7 @@ export const FounderPortrait = ({
 
       <button
         type="button"
-        aria-label={state === 'open' ? `Close ${founder.firstName}` : `Ask ${founder.firstName}`}
+        aria-label={state === 'open' ? `Close ${founder.firstName}` : `Meet ${founder.firstName}`}
         aria-expanded={state === 'open'}
         onClick={onToggle}
         className="group/cta absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
@@ -122,7 +122,7 @@ export const FounderPortrait = ({
               'right-8 gap-2.5 px-3.5 [--cta-slide:--spacing(5.5)] [&_svg]:size-3'
             )}
           >
-            <CtaLabel>Ask {founder.firstName}</CtaLabel>
+            <CtaLabel>{founder.firstName}</CtaLabel>
           </span>
         )}
         {state === 'open' && (

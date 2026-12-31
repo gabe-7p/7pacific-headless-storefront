@@ -7,9 +7,8 @@ import {
 } from '~/lib/shopifyFiles';
 
 /**
- * /pages/our-story copy and media, verbatim from the approved Figma frames.
- * Lines in [square brackets] are answers Gabe and Christine still owe; they
- * render as written until the real ones replace them here.
+ * /pages/our-story copy and media. The copy is verbatim from the Figma page frames
+ * (desktop and phone), so a copy change starts there.
  */
 
 const HERO_VIDEO_ID = '8892387c6a704e159c765428c14cc8ab';
@@ -41,7 +40,6 @@ export type Founder = {
   training?: FounderTraining;
   questions: ReadonlyArray<{ question: string; answer: string }>;
   bio: string;
-  record: ReadonlyArray<{ label: string; value: string }>;
 };
 
 const GABE: Founder = {
@@ -57,7 +55,7 @@ const GABE: Founder = {
     alt: 'Gabriel Dalessandro',
   }),
   training: {
-    label: 'Watch Gabe train',
+    label: 'Watch him train',
     still: filesImage('gabe-training-still.jpg', {
       v: 1798591732,
       width: 1080,
@@ -67,27 +65,22 @@ const GABE: Founder = {
   },
   questions: [
     {
-      question: 'How did you two meet?',
+      question: 'What did competing teach you?',
       answer:
-        "Playing in a volleyball league in 2022. We've been competing with each other ever since.",
+        "To love the hard moments as much as the fun ones. Every loss was a major lesson, and without them I wouldn't be where I am today.",
     },
     {
-      question: 'Why start 7Pacific?',
+      question: 'What do you obsess over at 7Pacific?',
       answer:
-        'Competition opened every door for us. We wanted to make the kit for people who love it as much as we do.',
+        'Where sweat and heat go. Thinking about how hot you are interferes with your next rep.',
     },
     {
-      question: 'What are you training for?',
-      answer: 'HYROX San Diego in May 2027. The strength is there. Running is the gap.',
+      question: 'What are you chasing now?',
+      answer:
+        "A 40-inch vertical for volleyball. I'm at 28 now, so it's all explosive work and strength training.",
     },
-    { question: 'Who calls who out?', answer: '[A time Christine called you out.]' },
   ],
   bio: 'Gabe moved from Pennsylvania to California at 18 to play football. He skied competitively, studied at USC and led an engineering team before 7Pacific. He plays volleyball every week.',
-  record: [
-    { label: 'Back squat', value: '355 lb' },
-    { label: 'Power clean', value: '220 lb' },
-    { label: 'Next race', value: 'HYROX San Diego, May 2027' },
-  ],
 };
 
 const CHRISTINE: Founder = {
@@ -98,22 +91,22 @@ const CHRISTINE: Founder = {
   role: 'Co-founder',
   questions: [
     {
-      question: 'How did you two meet?',
-      answer: '[Her version of the same story, one sentence.]',
+      question: 'What did competing teach you?',
+      answer:
+        "No one can want it for you. If you don't want it for yourself, it's not going to happen.",
     },
     {
-      question: 'Why go all in on 7Pacific?',
-      answer: '[Why she went all in after selling her company.]',
+      question: 'What do you obsess over at 7Pacific?',
+      answer:
+        'The fit in any movement. It has to feel as secure in a squat as it does in a sprint.',
     },
-    { question: 'What are you training for?', answer: '[Her answer.]' },
-    { question: 'Who calls who out?', answer: '[A time she called Gabe out.]' },
+    {
+      question: 'What are you chasing now?',
+      answer:
+        "HYROX San Diego, May 2027. I couldn't run for six years after an injury, so running is my biggest gap and my biggest focus.",
+    },
   ],
-  bio: "Christine built and sold her own company and made the Forbes 30 Under 30 list before going all in on 7Pacific. [Add her sport, where she's from and what she runs.]",
-  record: [
-    { label: 'Forbes', value: '30 Under 30' },
-    { label: 'Best number', value: '[Add]' },
-    { label: 'Training for', value: '[Add]' },
-  ],
+  bio: 'Christine grew up in Toronto, played competitive soccer and thought she wanted to be a doctor until startups pulled her in. She founded and sold her first company in her 20s, making Forbes 30 Under 30 in Healthcare. Today she mostly strength trains, and she recently swam from Alcatraz.',
 };
 
 export const OUR_STORY = {
@@ -122,7 +115,7 @@ export const OUR_STORY = {
 
   hero: {
     label: 'Our story',
-    title: 'Premium training for athletes who compete.',
+    title: '7Pacific was founded by modern-day athletes',
     video: {
       kind: 'video' as const,
       src: shopifyVideo(HERO_VIDEO_ID, 'HD-1080p-7.2Mbps-107450520'),
@@ -140,25 +133,15 @@ export const OUR_STORY = {
   mission: {
     number: '01',
     label: 'Our mission',
-    title: 'Make every athlete feel like they are part of a team',
-    body: 'What a team gives you: people who push you, support you and call you out. Then the feelings: the chase, the nerves before a PR, the win.',
+    title: 'Make every athlete feel part of a team',
+    body: 'The early mornings. The pre-game nerves. The shared ambition. The teammates who held you accountable. The push to go beyond what you thought you were capable of. The losses that brought you closer. The thrill of winning together.',
     question: 'Do you remember the feeling?',
-    galleryLabel: 'People who',
+    galleryLabel: 'A team that',
     previousLabel: 'Previous photo',
     nextLabel: 'Next photo',
     photos: [
       {
-        phrase: 'Push you',
-        caption: 'Competition',
-        image: filesImage('runners-on-california-street.jpg', {
-          v: 1798750031,
-          width: 3968,
-          height: 4960,
-          alt: 'Two athletes running side by side up California Street in San Francisco',
-        }),
-      },
-      {
-        phrase: 'Support you',
+        phrase: 'Picks you back up',
         caption: 'Support',
         image: filesImage('hug-at-bakery-run.jpg', {
           v: 1798750031,
@@ -168,7 +151,17 @@ export const OUR_STORY = {
         }),
       },
       {
-        phrase: 'Call you out',
+        phrase: 'Makes you earn it',
+        caption: 'Competition',
+        image: filesImage('runners-on-california-street.jpg', {
+          v: 1798750031,
+          width: 3968,
+          height: 4960,
+          alt: 'Two athletes running side by side up California Street in San Francisco',
+        }),
+      },
+      {
+        phrase: "Won't let you quit",
         caption: 'Accountability',
         image: filesImage('two-athletes-talking-by-the-water.jpg', {
           v: 1798750031,
@@ -184,9 +177,9 @@ export const OUR_STORY = {
     number: '02',
     label: 'The founders',
     title: 'We do.',
-    body: "We met playing in a volleyball league. Now we're married and we run 7Pacific together. Ask us anything.",
+    body: 'We still chase it every day. 7Pacific is for everyone who does too.',
     switchLabel: 'Switch founder',
-    recordLabel: 'On the record',
+    panelLabel: 'Meet',
     instagramLabel: 'Watch on Instagram',
     people: { gabe: GABE, christine: CHRISTINE },
   },
@@ -195,7 +188,11 @@ export const OUR_STORY = {
     number: '03',
     label: 'Why we built this',
     title: 'To celebrate competition, and every door it opened for us.',
-    body: "We love fitness, and being athletes is a lifelong pursuit for us. We believe competition brings out the best in people and leads to new ideas. Fitness is a crowded space, and that's the point. It pushes us to make things that look and feel different, from the laser-cut perforations in every piece to colors like Dusty Rose.",
+    body: [
+      "One of those doors led to each other. We never gave up the pursuit of being athletes, and that's how we met: in a volleyball league in 2022. We've been competing ever since. Now we're married and building 7Pacific together.",
+      'Years of competing across different sports taught us what athletes need from their gear. We design performance apparel that considers every detail, every movement, and every demand of training. We build for the athlete you never stopped being.',
+      'We never had a last game. We keep finding the next one, and we want you on our team.',
+    ],
     feelings: [
       {
         text: 'The excitement of chasing something you care about.',
@@ -228,10 +225,6 @@ export const OUR_STORY = {
         }),
       },
     ] satisfies ReadonlyArray<Feeling>,
-    closing: {
-      label: 'Play your own game',
-      text: 'There are so many ways to play the game. We want you to play your own, and win it your way.',
-    },
     photoDesktop: filesImage('chris_in_qz_at_gym.jpg', {
       v: 1794266813,
       width: 3968,

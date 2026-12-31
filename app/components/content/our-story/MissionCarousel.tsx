@@ -136,11 +136,8 @@ export const MissionCarousel = () => {
         >
           <ArrowLeft aria-hidden className="size-4 lg:size-4.5" strokeWidth={1.26} />
         </button>
-        <p aria-live="polite" className={cn(STORY_LABEL, 'flex gap-3.5')}>
-          <span className="text-white/50">
-            {String(activePhoto + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
-          </span>
-          <span>{photos[activePhoto]?.caption}</span>
+        <p aria-live="polite" className={STORY_LABEL}>
+          {photos[activePhoto]?.caption}
         </p>
         <button
           type="button"

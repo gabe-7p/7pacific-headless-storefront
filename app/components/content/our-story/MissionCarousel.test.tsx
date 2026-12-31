@@ -25,21 +25,21 @@ const swipe = (stage: HTMLElement, from: number, to: number) => {
 describe('MissionCarousel', () => {
   it('loops in both directions with one card centered', () => {
     const { caption, next, previous, centered } = setup();
-    expect(caption()).toBe('01 / 03Competition');
+    expect(caption()).toBe('Support');
     fireEvent.click(previous);
-    expect(caption()).toBe('03 / 03Accountability');
+    expect(caption()).toBe('Accountability');
     // Past the nine cards, so the wrap itself is covered.
     for (let clicks = 0; clicks < 10; clicks += 1) fireEvent.click(next);
-    expect(caption()).toBe('01 / 03Competition');
+    expect(caption()).toBe('Support');
     expect(centered()).toHaveLength(1);
   });
 
   it('moves with the arrow keys', () => {
     const { caption, next } = setup();
     fireEvent.keyDown(next, { key: 'ArrowRight' });
-    expect(caption()).toBe('02 / 03Support');
+    expect(caption()).toBe('Competition');
     fireEvent.keyDown(next, { key: 'ArrowLeft' });
-    expect(caption()).toBe('01 / 03Competition');
+    expect(caption()).toBe('Support');
   });
 
   it('exposes only the centered photo to assistive tech', () => {
@@ -62,10 +62,10 @@ describe('MissionCarousel swipe', () => {
     window.PointerEvent = TestPointerEvent as unknown as typeof PointerEvent;
     const { caption, stage } = setup();
     swipe(stage, 200, 100);
-    expect(caption()).toBe('02 / 03Support');
+    expect(caption()).toBe('Competition');
     swipe(stage, 100, 120);
-    expect(caption()).toBe('02 / 03Support');
+    expect(caption()).toBe('Competition');
     swipe(stage, 100, 200);
-    expect(caption()).toBe('01 / 03Competition');
+    expect(caption()).toBe('Support');
   });
 });
