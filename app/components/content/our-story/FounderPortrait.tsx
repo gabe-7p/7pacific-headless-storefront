@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Minus } from 'lucide-react';
 
 import { ContentMedia } from '~/components/common/ContentMedia';
+import { CtaLabel } from '~/components/common/Cta';
 import { Heading } from '~/components/common/Heading';
 import { GridMark } from '~/components/content/our-story/GridMark';
 import { STORY_LABEL } from '~/components/content/our-story/styles';
@@ -110,12 +111,18 @@ export const FounderPortrait = ({
         aria-label={state === 'open' ? `Close ${founder.firstName}` : `Ask ${founder.firstName}`}
         aria-expanded={state === 'open'}
         onClick={onToggle}
-        className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+        className="group/cta absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
       >
         {state === 'closed' && (
-          <span className={cn(CHIP, STORY_LABEL, 'right-8 gap-2.5 px-3.5')}>
-            Ask {founder.firstName}
-            <Plus aria-hidden className="size-3" strokeWidth={1.5} />
+          // The site's CTA label on the white chip. The slide is the 12px arrow plus the 10px gap.
+          <span
+            className={cn(
+              CHIP,
+              STORY_LABEL,
+              'right-8 gap-2.5 px-3.5 [--cta-slide:--spacing(5.5)] [&_svg]:size-3'
+            )}
+          >
+            <CtaLabel>Ask {founder.firstName}</CtaLabel>
           </span>
         )}
         {state === 'open' && (
