@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { ContentMedia } from '~/components/common/ContentMedia';
-import { GridMark } from '~/components/content/our-story/GridMark';
 import { STORY_BODY, STORY_LABEL } from '~/components/content/our-story/styles';
 import { type Feeling, OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
@@ -64,22 +63,11 @@ const FeelingReveal = ({ feeling, index }: { feeling: Feeling; index: number }) 
         <span
           className={cn(
             NOTE_LABEL,
-            'flex items-center justify-between transition-colors group-hover/feeling:text-white group-data-open/feeling:text-white',
+            'transition-colors group-hover/feeling:text-white group-data-open/feeling:text-white',
             MOVE
           )}
         >
           {number(index)}
-          <span
-            aria-hidden
-            className={cn(
-              'flex items-center gap-2 text-white transition-opacity group-hover/feeling:opacity-0 group-data-open/feeling:opacity-0',
-              MOVE
-            )}
-          >
-            <span className="pointer-coarse:hidden">{OUR_STORY.why.hint.hover}</span>
-            <span className="hidden pointer-coarse:inline">{OUR_STORY.why.hint.tap}</span>
-            <GridMark className="text-white" />
-          </span>
         </span>
         <span className={cn(NOTE_TEXT, 'block')}>{feeling.text}</span>
       </button>

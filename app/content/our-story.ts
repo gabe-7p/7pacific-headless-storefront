@@ -196,7 +196,6 @@ export const OUR_STORY = {
     label: 'Why we built this',
     title: 'To celebrate competition, and every door it opened for us.',
     body: "We love fitness, and being athletes is a lifelong pursuit for us. We believe competition brings out the best in people and leads to new ideas. Fitness is a crowded space, and that's the point. It pushes us to make things that look and feel different, from the laser-cut perforations in every piece to colors like Dusty Rose.",
-    hint: { hover: 'Hover', tap: 'Tap' },
     feelings: [
       {
         text: 'The excitement of chasing something you care about.',
