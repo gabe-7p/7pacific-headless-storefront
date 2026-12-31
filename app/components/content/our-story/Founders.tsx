@@ -12,8 +12,8 @@ import { cn } from '~/lib/cn';
 /**
  * The founders chapter. The two layouts are different pieces (panels that open
  * between the portraits, or a stacked panel under them), so both are rendered and
- * CSS shows one. They share the choice: desktop starts closed, and with nobody
- * chosen the phone layout shows Gabe.
+ * CSS shows one. They share the choice: desktop starts closed until Gabe's
+ * opens on scroll, and with nobody chosen the phone layout shows Gabe.
  */
 export const Founders = () => {
   const { founders } = OUR_STORY;

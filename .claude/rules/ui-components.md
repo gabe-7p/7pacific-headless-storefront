@@ -98,7 +98,9 @@ ground (the 404 is light, and the countdown uses the caret).
 Don't carry any of it to another page. Three mechanics to keep:
 
 - The layouts swap at `lg`. The founders chapter renders both and CSS shows one, sharing one
-  `open` state: `null` is closed on desktop and Gabe on phones.
+  `open` state: `null` is closed on desktop and Gabe on phones. On desktop Gabe's panel opens
+  by itself the first time the portraits scroll into view, unless the visitor clicked first or
+  prefers reduced motion.
 - The carousel is nine cards (three rounds of three photos) so a card only wraps around while
   invisible. Each pose lists the same transform functions in the same order, or the browser
   stops interpolating them. Adding a photo needs no code change.

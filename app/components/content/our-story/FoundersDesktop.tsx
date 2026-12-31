@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Container } from '~/components/common/Container';
+import { usePrefersReducedMotion } from '~/components/common/usePrefersReducedMotion';
 import { FounderBio } from '~/components/content/our-story/FounderBio';
 import {
   FounderPortrait,
@@ -19,7 +20,15 @@ const stateOf = (key: FounderKey, open: FounderKey | null): PortraitState => {
   return open === key ? 'open' : 'strip';
 };
 
-/** From `lg`: two portraits that part to show the open founder's panel, with their bio below. */
+/** How long both portraits hold, in view, before Gabe's opens by itself. */
+const INTRO_DELAY_MS = 600;
+
+/**
+ * From `lg`: two portraits that part to show the open founder's panel, with their bio
+ * below. The first time the portraits scroll into view Gabe's opens by itself, to show
+ * they can be clicked. A visitor who clicks first is left alone, and so is anyone who
+ * asked for reduced motion.
+ */
 export const FoundersDesktop = ({
   open,
   onOpenChange,
@@ -32,11 +41,42 @@ export const FoundersDesktop = ({
   if (open !== null && open !== shown) setShown(open);
   const founder = people[shown];
   const isClosed = open === null;
-  const toggle = (key: FounderKey) => onOpenChange(open === key ? null : key);
+
+  const portraitsRef = useRef<HTMLDivElement>(null);
+  const [isIntroDone, setIsIntroDone] = useState(false);
+  const isReducedMotion = usePrefersReducedMotion();
+  const choose = (key: FounderKey | null) => {
+    setIsIntroDone(true);
+    onOpenChange(key);
+  };
+  const toggle = (key: FounderKey) => choose(open === key ? null : key);
+
+  useEffect(() => {
+    const portraits = portraitsRef.current;
+    if (!portraits || isIntroDone || isReducedMotion) return;
+    let timer: number | undefined;
+    // Below `lg` this layout is `display: none`, so the observer never fires there.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (!entry?.isIntersecting) return;
+        timer = window.setTimeout(() => {
+          setIsIntroDone(true);
+          onOpenChange('gabe');
+        }, INTRO_DELAY_MS);
+      },
+      { threshold: 0.8 }
+    );
+    observer.observe(portraits);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [isIntroDone, isReducedMotion, onOpenChange]);
 
   return (
     <div className="mt-16 hidden lg:block">
-      <div className="@container flex h-155 overflow-hidden">
+      <div ref={portraitsRef} className="@container flex h-155 overflow-hidden">
         <FounderPortrait
           founder={people.gabe}
           state={stateOf('gabe', open)}
@@ -52,7 +92,7 @@ export const FoundersDesktop = ({
               <p className={cn(STORY_LABEL, 'mb-3 text-white/50')}>
                 {OUR_STORY.founders.panelLabel}
               </p>
-              <FounderSwitch selected={shown} onSelect={onOpenChange} />
+              <FounderSwitch selected={shown} onSelect={choose} />
             </div>
             <FounderQuestions founder={founder} />
           </div>
