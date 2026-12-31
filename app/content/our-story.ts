@@ -1,164 +1,241 @@
+import {
+  type FilesImage,
+  filesImage,
+  type FilesVideo,
+  shopifyVideo,
+  shopifyVideoThumbnail,
+} from '~/lib/shopifyFiles';
+
 /**
- * Our Story page — "The File". Notion is the source of truth — edit there
- * first, then here. Four numbered chapters (status, mission, kit, roster),
- * ending on the founder's sign-off. Rendered by components/content/OurStory.tsx.
- *
- * Photography is STAND-IN until the night shoot; each photo is a
- * `MediaSlotSource`, so the swap is one line per slot. The mono labels are art
- * direction, not body copy.
+ * /pages/our-story copy and media. The copy is verbatim from the Figma page frames
+ * (desktop and phone), so a copy change starts there.
  */
 
-import type { MediaSlotSource } from '~/components/common/MediaSlot';
-import { STORE_LINKS } from '~/content/links';
-import { type FilesImage, filesImage } from '~/lib/shopifyFiles';
+const HERO_VIDEO_ID = '8892387c6a704e159c765428c14cc8ab';
 
-const image = (file: FilesImage, focus?: 'top' | 'upper' | 'right'): MediaSlotSource =>
-  focus ? { kind: 'image', ...file, focus } : { kind: 'image', ...file };
+export type MissionPhoto = { phrase: string; caption: string; image: FilesImage };
+
+/** One feeling in the closing chapter. Its photo opens under the line; `focus` places the crop. */
+export type Feeling = { text: string; image: FilesImage; focus: string };
+
+/** The founder's training clip. Without `video` the still shows and its play mark is decorative. */
+export type FounderTraining = {
+  label: string;
+  still: FilesImage;
+  video?: FilesVideo & { captions?: string };
+  /** The post the clip came from: `instagramPostUrl('<shortcode>')`. */
+  instagramUrl?: string;
+};
+
+export type FounderKey = 'gabe' | 'christine';
+
+export type Founder = {
+  key: FounderKey;
+  number: string;
+  firstName: string;
+  name: string;
+  role: string;
+  /** No portrait renders the plain slate panel. */
+  portrait?: FilesImage;
+  training?: FounderTraining;
+  questions: ReadonlyArray<{ question: string; answer: string }>;
+  bio: string;
+};
+
+const GABE: Founder = {
+  key: 'gabe',
+  number: '01',
+  firstName: 'Gabe',
+  name: 'Gabriel Dalessandro',
+  role: 'Co-founder',
+  portrait: filesImage('our_founder.jpg', {
+    v: 1759817321,
+    width: 2724,
+    height: 1816,
+    alt: 'Gabriel Dalessandro',
+  }),
+  training: {
+    label: 'Watch him train',
+    still: filesImage('gabe-training-still.jpg', {
+      v: 1798591732,
+      width: 1080,
+      height: 1920,
+      alt: 'Gabe pushing a loaded sled on turf',
+    }),
+  },
+  questions: [
+    {
+      question: 'What did competing teach you?',
+      answer:
+        "To love the hard moments as much as the fun ones. Every loss was a major lesson, and without them I wouldn't be where I am today.",
+    },
+    {
+      question: 'What do you obsess over at 7Pacific?',
+      answer:
+        'Where sweat and heat go. Thinking about how hot you are interferes with your next rep.',
+    },
+    {
+      question: 'What are you chasing now?',
+      answer:
+        "A 40-inch vertical for volleyball. I'm at 28 now, so it's all explosive work and strength training.",
+    },
+  ],
+  bio: 'Gabe moved from Pennsylvania to California at 18 to play football. He skied competitively, studied at USC and led an engineering team before 7Pacific. He plays volleyball every week.',
+};
+
+const CHRISTINE: Founder = {
+  key: 'christine',
+  number: '02',
+  firstName: 'Christine',
+  name: 'Christine Simone',
+  role: 'Co-founder',
+  questions: [
+    {
+      question: 'What did competing teach you?',
+      answer:
+        "No one can want it for you. If you don't want it for yourself, it's not going to happen.",
+    },
+    {
+      question: 'What do you obsess over at 7Pacific?',
+      answer:
+        'The fit in any movement. It has to feel as secure in a squat as it does in a sprint.',
+    },
+    {
+      question: 'What are you chasing now?',
+      answer:
+        "HYROX San Diego, May 2027. I couldn't run for six years after an injury, so running is my biggest gap and my biggest focus.",
+    },
+  ],
+  bio: 'Christine grew up in Toronto, played competitive soccer and thought she wanted to be a doctor until startups pulled her in. She founded and sold her first company in her 20s, making Forbes 30 Under 30 in Healthcare. Today she mostly strength trains, and she recently swam from Alcatraz.',
+};
 
 export const OUR_STORY = {
-  /** The `<title>` — `buildMeta` adds the brand prefix. */
   seoTitle: 'Our Story',
+  chapterCount: '03',
+
   hero: {
-    title: ['We train here too.'],
-    /** Mono readout that types on under the header — steps(30) in
-        --animate-type-on is tuned to roughly this length. */
-    readout: 'File 01 · Our Story · San Francisco',
-    // Decorative — the headline carries the meaning.
-    image: filesImage('face-on-shot-zach.jpg', {
-      v: 1785783370,
-      width: 2048,
-      height: 1638,
-      alt: '',
-    }),
-    // The page's only CTA — the story page carries no Ember moment (7PA-230).
-    cta: { label: 'Shop', href: STORE_LINKS.shopShorts },
-  },
-  status: {
-    number: '01',
-    title: 'About',
-    open: 'Somewhere along the way, the jerseys came off. Practices became meetings, teammates became coworkers, and competing for something bigger became something you used to do.',
-    media: image(
-      filesImage('chirstian-on-stairs.jpg', {
-        v: 1785783387,
-        width: 1638,
-        height: 2048,
-        alt: 'Athlete on a stone stairway, hands on hips',
-      })
-    ),
-    statement: 'But the athlete never left.',
-    after: [
-      'You still know what it feels like to be the first one there, to chase a number nobody else cares about, to be exhausted but find it in you to go again.',
-      "That part of you doesn't need to disappear when the season ends.",
-    ],
-    callout: '7Pacific exists to bring it back.',
-    close: [
-      "You don't need a contract, a coach, or a stadium full of fans to be an athlete.",
-      "You need to keep showing up, keep pushing your limits, and have gear that's built to keep up.",
-    ],
-  },
-  mission: {
-    number: '02',
-    title: 'Our Mission',
-    statement: 'Keep the athlete in you alive.',
-    body: [
-      'We believe being an athlete is something you carry with you long after the final whistle.',
-      "It's how you approach a challenge. How you respond when someone raises the standard. How you hold yourself accountable, chase improvement, and push the people around you to do the same.",
-      "We build high-performance training apparel for athletes who approach every session with intention. Technical fabrics, considered construction, and functional details designed to support the way you move, whether you're lifting heavier, running faster, or training for your next competition.",
-    ],
-    close: 'Because the work deserves gear that takes it just as seriously.',
-  },
-  kit: {
-    number: '03',
-    title: 'Built for the session',
-    headingLines: ['Built for the session.', 'Not the sidelines.'],
-    banner: image(
-      filesImage('potential_hero_image.jpg', {
-        width: 2048,
-        height: 1365,
-        alt: 'Two athletes walking out to train, fog behind them',
-      }),
-      'upper'
-    ),
-    // The photos are 4:5 portraits in a landscape cell, so each names the
-    // window that keeps the heads in frame.
-    strip: [
-      {
-        caption: 'Explosive training',
-        media: image(
-          filesImage('mo_lunging_with_sandbag.jpg', {
-            v: 1794339448,
-            width: 3968,
-            height: 4960,
-            alt: 'Athlete lunging with a sandbag on his shoulder, another pushing a sled behind him',
-          }),
-          'upper'
-        ),
-      },
-      {
-        caption: 'Conditioning',
-        media: image(
-          filesImage('mo_on_ski_erg.jpg', {
-            v: 1794339449,
-            width: 3968,
-            height: 4960,
-            alt: 'Athlete pulling down on a ski erg',
-          }),
-          'top'
-        ),
-      },
-      {
-        caption: 'Whatever training you have next',
-        media: image(
-          filesImage('chris_and_zak_from_back_at_gym.jpg', {
-            v: 1794339449,
-            width: 3968,
-            height: 4960,
-            alt: 'Two athletes standing at a squat rack, hands on hips, seen from behind',
-          }),
-          'upper'
-        ),
-      },
-    ],
-    body: [
-      '7Pacific creates technical performance apparel for weight training, strength training, HYROX, running, and everything in between. Gear built for athletes who demand more from their clothing because they demand more from themselves.',
-      'We obsess over the details that make a difference during training. Four-way stretch that moves through every squat, sprint, and lift. Lightweight fabrics and strategically placed ventilation to manage heat. Bonded construction that reduces unnecessary bulk, with functional details designed to keep distractions to a minimum.',
-      'Every feature has a purpose, and every piece has to earn its place in your rotation.',
-      'Designed in San Francisco and developed for the demands of real training, our gear is built to perform when the work gets serious.',
-    ],
-  },
-  roster: {
-    number: '04',
-    title: 'Our Story',
-    card: {
-      // Landscape source, framed right so the whole face stays in the crop.
-      media: image(
-        filesImage('our_founder.jpg', {
-          width: 2724,
-          height: 1816,
-          alt: 'Gabriel Dalessandro',
-        }),
-        'right'
-      ),
-      fields: [
-        { label: 'Name', value: 'Dalessandro, Gabriel' },
-        { label: 'Role', value: 'Founder and CEO' },
-        { label: 'Base', value: 'San Francisco' },
-        { label: 'Status', value: 'Active', live: true },
-      ],
+    label: 'Our story',
+    titleLines: ['We founded 7Pacific for', 'the Modern-day Athlete'],
+    video: {
+      kind: 'video' as const,
+      src: shopifyVideo(HERO_VIDEO_ID, 'HD-1080p-7.2Mbps-107450520'),
+      label: 'Athletes training in 7Pacific',
     },
-    lede: 'I came to California to play football.',
-    body: [
-      'At the time, sport was the center of everything. The schedule, the people, the goals, the way I measured progress. I knew what it meant to belong to a team and to work toward something with people who wanted it just as badly as I did.',
-      "What I didn't realize was how much of that would stay with me.",
-      "Training introduced me to my wife on a volleyball court. It's taken me down ski lines that probably deserved a second thought. It's given me friends, routines, and some of my favorite memories.",
-      "And as life evolved, I kept finding the same thing: I didn't need to be playing organized sports to feel like an athlete. I just needed a reason to compete.",
-      "These days, the goals look a little different. Maybe it's adding another plate to the bar, getting a few inches back on my vertical, or signing up for something that gives me a reason to train harder. Sometimes it's as simple as having someone next to me who refuses to let me take it easy.",
-      'When performing at my best, I notice how much the right gear matters. So I built apparel that was as intentional as the training itself, where the fit, fabric, and construction all had a reason for being there. That became the foundation for 7Pacific.',
-      "There's no season schedule anymore, no coach telling me where to be. But there's always something to work toward, and I still get that same feeling chasing it.",
-      "I don't believe the best version of an athlete is the one they used to be.",
-    ],
-    pull: "It's the one they're becoming",
-    close: 'See you out there.',
-    founder: { name: 'Gabriel Dalessandro', role: 'Founder and CEO' },
+    /** The film's first frame: what shows until it plays, and under reduced motion. */
+    still: {
+      src: shopifyVideoThumbnail(HERO_VIDEO_ID, { v: 1798749049 }),
+      width: 1920,
+      height: 1080,
+      alt: '',
+    } satisfies FilesImage,
   },
-} as const;
+
+  mission: {
+    number: '01',
+    label: 'Our mission',
+    title: 'Make every athlete feel part of a team',
+    body: 'The early mornings. The pre-game nerves. The shared ambition. The teammates who held you accountable. The push to go beyond what you thought you were capable of. The losses that brought you closer. The thrill of winning together.',
+    question: 'Do you remember the feeling?',
+    galleryLabel: 'A team that',
+    previousLabel: 'Previous photo',
+    nextLabel: 'Next photo',
+    photos: [
+      {
+        phrase: 'Picks you back up',
+        caption: 'Support',
+        image: filesImage('hug-at-bakery-run.jpg', {
+          v: 1798750031,
+          width: 3736,
+          height: 4670,
+          alt: 'Two athletes hugging at a 7Pacific bakery run',
+        }),
+      },
+      {
+        phrase: 'Makes you earn it',
+        caption: 'Competition',
+        image: filesImage('runners-on-california-street.jpg', {
+          v: 1798750031,
+          width: 3968,
+          height: 4960,
+          alt: 'Two athletes running side by side up California Street in San Francisco',
+        }),
+      },
+      {
+        phrase: "Won't let you quit",
+        caption: 'Accountability',
+        image: filesImage('two-athletes-talking-by-the-water.jpg', {
+          v: 1798750031,
+          width: 3968,
+          height: 4960,
+          alt: 'Two athletes talking by the water, one holding a phone',
+        }),
+      },
+    ] satisfies ReadonlyArray<MissionPhoto>,
+  },
+
+  founders: {
+    number: '02',
+    label: 'The founders',
+    title: 'We do.',
+    body: 'We still chase it every day. 7Pacific is for everyone who does too.',
+    switchLabel: 'Switch founder',
+    panelLabel: 'Meet',
+    instagramLabel: 'Watch on Instagram',
+    people: { gabe: GABE, christine: CHRISTINE },
+  },
+
+  why: {
+    number: '03',
+    label: 'Why we built this',
+    title: 'To celebrate competition, and every door it opened for us.',
+    body: [
+      "One of those doors led to each other. We never gave up the pursuit of being athletes, and that's how we met: in a volleyball league in 2022. We've been competing ever since. Now we're married and building 7Pacific together.",
+      'Years of competing across different sports taught us what athletes need from their gear. We design performance apparel that considers every detail, every movement, and every demand of training. We build for the athlete you never stopped being.',
+      'We never had a last game. We keep finding the next one, and we want you on our team.',
+    ],
+    feelings: [
+      {
+        text: 'The excitement of chasing something you care about.',
+        focus: 'object-[50%_20%]',
+        image: filesImage('runner-crossing-california-street.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete in a dusty rose quarter-zip running across a San Francisco street',
+        }),
+      },
+      {
+        text: 'The nerves before you compete, or before you go for that PR.',
+        focus: 'object-[50%_22%]',
+        image: filesImage('hands-behind-head-at-the-gym.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete from behind, hands clasped behind their head',
+        }),
+      },
+      {
+        text: 'Doing whatever it takes to win.',
+        focus: 'object-[50%_76%]',
+        image: filesImage('athlete-pushing-a-loaded-sled.jpg', {
+          v: 1798756657,
+          width: 1536,
+          height: 1920,
+          alt: 'An athlete pushing a loaded sled across a gym floor',
+        }),
+      },
+    ] satisfies ReadonlyArray<Feeling>,
+    photoDesktop: filesImage('chris_in_qz_at_gym.jpg', {
+      v: 1794266813,
+      width: 3968,
+      height: 4960,
+      alt: 'An athlete in the quarter-zip at the gym',
+    }),
+    photoMobile: filesImage('chris-stretching-at-kezar-arch.jpg', {
+      v: 1794549547,
+      width: 3999,
+      height: 4998,
+      alt: 'An athlete stretching at the Kezar Stadium arch',
+    }),
+  },
+};

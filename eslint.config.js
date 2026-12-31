@@ -282,6 +282,7 @@ const ELEMENT_RULES = [
           'app/components/common/MediaSlot.tsx',
           'app/components/home/Hero.tsx',
           'app/components/content/athlete-signing/FounderVideo.tsx',
+          'app/components/content/our-story/TrainingVideo.tsx',
         ].includes(f)
       ),
     'video',

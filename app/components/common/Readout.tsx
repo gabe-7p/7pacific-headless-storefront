@@ -5,7 +5,7 @@ import { cn } from '~/lib/cn';
 
 /**
  * The file/HUD readout devices. `SectionLabel` and `CornerBrackets` belong to the
- * night-surface editorial pages (athlete signings, Our Story) and assume a
+ * night-surface editorial pages (athlete signings) and assume a
  * `field-night` ground; `Caret` and `TypeOnReadout` work on either ground.
  */
 
