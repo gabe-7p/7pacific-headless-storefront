@@ -12,7 +12,7 @@ import {
  * render as written until the real ones replace them here.
  */
 
-const HERO_VIDEO_ID = '5c09c05c0f2b40d3860dea87e1696394';
+const HERO_VIDEO_ID = '8892387c6a704e159c765428c14cc8ab';
 
 export type MissionPhoto = { phrase: string; caption: string; image: FilesImage };
 
@@ -122,12 +122,12 @@ export const OUR_STORY = {
     title: 'Premium training for athletes who compete.',
     video: {
       kind: 'video' as const,
-      src: shopifyVideo(HERO_VIDEO_ID, 'HD-1080p-7.2Mbps-107180342'),
+      src: shopifyVideo(HERO_VIDEO_ID, 'HD-1080p-7.2Mbps-107450520'),
       label: 'Athletes training in 7Pacific',
     },
     /** The film's first frame: what shows until it plays, and under reduced motion. */
     still: {
-      src: shopifyVideoThumbnail(HERO_VIDEO_ID, { v: 1798591757 }),
+      src: shopifyVideoThumbnail(HERO_VIDEO_ID, { v: 1798749049 }),
       width: 1920,
       height: 1080,
       alt: '',
