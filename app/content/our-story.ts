@@ -15,7 +15,7 @@ const HERO_VIDEO_ID = '8892387c6a704e159c765428c14cc8ab';
 
 export type MissionPhoto = { phrase: string; caption: string; image: FilesImage };
 
-/** One feeling in the closing chapter. From `lg` its photo opens under the line; `focus` places the crop. */
+/** One feeling in the closing chapter. Its photo opens under the line; `focus` places the crop. */
 export type Feeling = { text: string; image: FilesImage; focus: string };
 
 /** The founder's training clip. Without `video` the still shows and its play mark is decorative. */

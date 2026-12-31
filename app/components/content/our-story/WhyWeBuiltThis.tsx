@@ -13,7 +13,7 @@ import { IMAGE_SIZES } from '~/lib/imageSizes';
 export const WhyWeBuiltThis = () => {
   const { why } = OUR_STORY;
   return (
-    <section className="bg-story-night relative flex min-h-280 flex-col overflow-hidden text-white lg:min-h-215">
+    <section className="group/why bg-story-night relative flex min-h-285 flex-col overflow-hidden text-white lg:min-h-215">
       {/* Hung below the copy, its top edge faded out: at the band's full height the
           athlete's face would sit behind the paragraph. */}
       <div className="absolute inset-x-0 top-96 bottom-0 lg:hidden">
@@ -25,6 +25,11 @@ export const WhyWeBuiltThis = () => {
         <div
           aria-hidden
           className="from-story-night absolute inset-x-0 top-0 h-32 bg-linear-to-b to-transparent"
+        />
+        {/* An open feeling slides the list up over the athlete, so the photo dims behind it. */}
+        <div
+          aria-hidden
+          className="bg-story-night/80 absolute inset-0 opacity-0 transition-opacity duration-500 group-has-aria-expanded/why:opacity-100 motion-reduce:transition-none"
         />
       </div>
       {/* Wider than the band and hung from the left, which puts the athlete right of

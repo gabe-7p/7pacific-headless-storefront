@@ -6,11 +6,26 @@ import { Feelings } from '~/components/content/our-story/Feelings';
 
 afterEach(cleanup);
 
-/** Hover is CSS; this is the tap and keyboard path. */
+/** Both layouts are in the DOM and CSS shows one: the phone list comes first. */
 describe('Feelings', () => {
-  it('opens on press, and closes on a second press or when the pointer leaves', () => {
+  it('opens one photo at a time on phones', () => {
     render(<Feelings />);
-    const line = screen.getByRole('button', { name: /Doing whatever it takes/ });
+    const first = screen.getAllByRole('button', { name: /excitement/ })[0]!;
+    const third = screen.getAllByRole('button', { name: /whatever it takes/ })[0]!;
+    const expanded = () => [first, third].map((line) => line.getAttribute('aria-expanded'));
+
+    fireEvent.click(first);
+    expect(expanded()).toEqual(['true', 'false']);
+    fireEvent.click(third);
+    expect(expanded()).toEqual(['false', 'true']);
+    fireEvent.click(third);
+    expect(expanded()).toEqual(['false', 'false']);
+  });
+
+  // Hover is CSS; this is the tap and keyboard path.
+  it('on desktop opens on press, and closes on a second press or when the pointer leaves', () => {
+    render(<Feelings />);
+    const line = screen.getAllByRole('button', { name: /Doing whatever it takes/ })[1]!;
     const expanded = () => line.getAttribute('aria-expanded');
     expect(expanded()).toBe('false');
 

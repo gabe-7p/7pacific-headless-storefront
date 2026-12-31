@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { ContentMedia } from '~/components/common/ContentMedia';
+import { GridMark } from '~/components/content/our-story/GridMark';
 import { STORY_BODY, STORY_LABEL } from '~/components/content/our-story/styles';
 import { type Feeling, OUR_STORY } from '~/content/our-story';
 import { cn } from '~/lib/cn';
 import { IMAGE_SIZES } from '~/lib/imageSizes';
 
-const NOTE = 'border-t border-white/25 py-3.5';
 const NOTE_LABEL = cn(STORY_LABEL, 'text-white/55');
 const NOTE_TEXT = cn(STORY_BODY, 'text-white/92 lg:mt-3 lg:text-[0.8125rem]');
 
@@ -75,24 +75,84 @@ const FeelingReveal = ({ feeling, index }: { feeling: Feeling; index: number }) 
   );
 };
 
-/** The three feelings: plain numbered lines on phones, photo reveals from `lg`. */
-export const Feelings = () => {
+/**
+ * The feelings below `lg`: a tap opens a line's photo under it, one at a time. The
+ * list hangs from the bottom of the chapter, so an opening line slides up. The photo
+ * sits at the bottom of its row, so it holds still while the row uncovers it.
+ */
+const FeelingsMobile = () => {
   const { feelings } = OUR_STORY.why;
+  const [open, setOpen] = useState<number | null>(null);
+  const id = useId();
   return (
-    <>
-      <ol className="lg:hidden">
-        {feelings.map(({ text }, index) => (
-          <li key={text} className={cn(NOTE, 'grid grid-cols-[2.125rem_1fr]')}>
-            <span className={cn(NOTE_LABEL, 'pt-1')}>{number(index)}</span>
-            <p className={NOTE_TEXT}>{text}</p>
+    <ol className="space-y-6 lg:hidden">
+      {feelings.map(({ text, image, focus }, index) => {
+        const isOpen = open === index;
+        return (
+          <li key={text} className="relative border-t border-white/28">
+            <span
+              aria-hidden
+              className={cn(
+                'absolute inset-x-0 -top-px h-px origin-left bg-white transition-transform',
+                MOVE,
+                !isOpen && 'scale-x-0'
+              )}
+            />
+            {/* `after` stretches the target over the photo, so tapping that closes it too. */}
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={`${id}-${index}`}
+              onClick={() => setOpen(isOpen ? null : index)}
+              className="block w-full cursor-pointer pt-3.5 text-left after:absolute after:inset-0 after:z-1"
+            >
+              <span className="flex items-center justify-between">
+                <span className={NOTE_LABEL}>{number(index)}</span>
+                <GridMark
+                  className={cn(
+                    'after:transition-opacity after:duration-500',
+                    isOpen && 'after:opacity-0'
+                  )}
+                />
+              </span>
+              <span className={cn(NOTE_TEXT, 'mt-2 block')}>{text}</span>
+            </button>
+            <div
+              id={`${id}-${index}`}
+              inert={!isOpen}
+              className={cn(
+                'grid transition-[grid-template-rows]',
+                MOVE,
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+              )}
+            >
+              <div className="flex min-h-0 flex-col justify-end overflow-hidden">
+                <div className="rounded-brand relative mt-3.5 aspect-7/4 w-full shrink-0 overflow-hidden md:w-87.5">
+                  {/* The first tap loads all three, so the other two open without a wait. */}
+                  <ContentMedia
+                    media={{ kind: 'image', ...image }}
+                    sizes={IMAGE_SIZES.storyFeeling}
+                    eager={open !== null}
+                    className={cn('absolute inset-0 size-full object-cover', focus)}
+                  />
+                </div>
+              </div>
+            </div>
           </li>
-        ))}
-      </ol>
-      <ol className="hidden lg:grid lg:grid-cols-3 lg:gap-x-8">
-        {feelings.map((feeling, index) => (
-          <FeelingReveal key={feeling.text} feeling={feeling} index={index} />
-        ))}
-      </ol>
-    </>
+        );
+      })}
+    </ol>
   );
 };
+
+/** The three feelings: a tap-to-open list on phones, hover reveals from `lg`. */
+export const Feelings = () => (
+  <>
+    <FeelingsMobile />
+    <ol className="hidden lg:grid lg:grid-cols-3 lg:gap-x-8">
+      {OUR_STORY.why.feelings.map((feeling, index) => (
+        <FeelingReveal key={feeling.text} feeling={feeling} index={index} />
+      ))}
+    </ol>
+  </>
+);
